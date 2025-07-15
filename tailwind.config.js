@@ -5,6 +5,33 @@ export default {
         './layouts/**/*.vue',
         './app.vue',
     ],
-    theme: {},
-    plugins: []
+    theme: {
+        extend: {
+            colors: {
+                gray: {
+                    50: '#F5F5F5',
+                    100: '#D9DFE3',
+                    200: '#B6BBC4',
+                    300: '#888A8F',
+                },
+                purpler: '#9052CE',
+                teal: '#2DAA9E',
+                red: '#E95C5C',
+                black: '#2D2D2D',
+            },
+            fontFamily: {
+                sans: ['Radio Canada', 'sans-serif']
+            },
+            fontSize: {
+                '10': '10px',
+                '12': '12px',
+                '14': '14px',
+                '16': '16px',
+                '18': '18px',
+                '24': '24px',
+                '32': '32px'
+            }
+        },
+    },
+    plugins: [],
 }
