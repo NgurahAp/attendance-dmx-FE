@@ -15,7 +15,7 @@ export default {
                     200: '#B6BBC4',
                     300: '#888A8F',
                 },
-                purpler: '#9052CE',
+                purple: '#9052CE',
                 teal: '#2DAA9E',
                 red: '#E95C5C',
                 black: '#2D2D2D',

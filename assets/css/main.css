@@ -45,3 +45,7 @@ a {
         @apply brightness-0
     }
 }
+
+.center {
+    @apply flex justify-center items-center
+}

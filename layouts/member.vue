@@ -3,7 +3,7 @@
         <div class="main-container bg-white">
             <slot></slot>
         </div>
-        <div class="fixed inset-x-0 bottom-0 border-t-4">
+        <div class="fixed inset-x-0 bottom-0 border-t-4 bg-white">
             <div class="navbar-container">
                 <div class="grid grid-cols-3 -mt-1 w-full text-center text-12 text-gray-300">
                     <NuxtLink to="/member" active-class="task-active" class="py-5 border-t-4">
