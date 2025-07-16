@@ -9,6 +9,7 @@ export default {
         extend: {
             colors: {
                 gray: {
+                    25: '#FAFAFA',
                     50: '#F5F5F5',
                     100: '#D9DFE3',
                     200: '#B6BBC4',

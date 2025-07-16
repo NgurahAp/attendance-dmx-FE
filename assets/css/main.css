@@ -13,3 +13,35 @@ svg {
 a {
     @apply cursor-pointer
 }
+
+.btn-main {
+    @apply bg-black text-white text-16 font-bold h-[50px] w-full rounded-lg flex items-center justify-center
+}
+
+.btn-second {
+    @apply bg-white text-black border-black text-16 font-bold
+}
+
+.auth-container {
+    @apply max-w-[390px] min-h-screen mx-auto px-6 pb-[52px] flex flex-col justify-end
+}
+
+.main-container {
+    @apply max-w-[390px] min-h-screen mx-auto px-6
+}
+
+.navbar-container {
+    @apply max-w-[390px] mx-auto
+}
+
+.input {
+    @apply h-[50px] w-full pl-12 border border-gray-200 rounded-lg
+}
+
+.task-active {
+    @apply text-black border-black;
+    
+    &>img {
+        @apply brightness-0
+    }
+}
