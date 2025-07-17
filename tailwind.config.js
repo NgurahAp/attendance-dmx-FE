@@ -24,6 +24,7 @@ export default {
                 sans: ['Radio Canada', 'sans-serif']
             },
             fontSize: {
+                '4': '4px',
                 '10': '10px',
                 '12': '12px',
                 '14': '14px',

@@ -15,11 +15,11 @@ a {
 }
 
 .btn-main {
-    @apply bg-black text-white text-16 font-bold h-[50px] w-full rounded-lg flex items-center justify-center
+    @apply bg-black text-white text-16 font-bold w-full h-[50px] rounded-lg flex items-center justify-center cursor-pointer
 }
 
 .btn-second {
-    @apply bg-white text-black border-black text-16 font-bold
+    @apply bg-white text-black text-16 font-bold w-full h-[50px] rounded-lg flex items-center justify-center cursor-pointer border border-black 
 }
 
 .auth-container {
@@ -27,7 +27,7 @@ a {
 }
 
 .main-container {
-    @apply max-w-[390px] min-h-screen mx-auto px-6
+    @apply max-w-[390px] min-h-full mx-auto px-6
 }
 
 .navbar-container {
@@ -41,7 +41,7 @@ a {
 .task-active {
     @apply text-black border-black;
     
-    &>img {
+    & > img {
         @apply brightness-0
     }
 }
