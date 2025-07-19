@@ -1,0 +1,66 @@
+<template>
+    <Transition name="modal">
+        <div v-if="show" @click="closeModal" class="flex fixed z-10 top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.5)] transition-opacity duration-200 ease-[ease] [&.modal-enter-from]:opacity-0 [&.modal-leave-to]:opacity-0">
+            <div @click.stop class="w-[390px] m-auto rounded-2xl bg-white transition-all duration-200 ease-[ease] px-6 py-12 modal-container [.modal-enter-from_&]:scale-110 [.modal-leave-to_&]:scale-110">
+                <div class="text-14 font-semibold flex justify-between mb-3">
+                    <div>
+                        {{ selectedItem?.date }}
+                    </div>
+                    <div class="text-red">
+                        {{ selectedItem?.status.charAt(0).toUpperCase() + selectedItem?.status.slice(1) }}
+                    </div>
+                </div>
+                <div class="text-12 text-gray-300 mb-8">
+                    {{ selectedItem?.description }}
+                </div>
+                <div class="text-14 font-semibold mb-2">
+                    Reason
+                </div>
+                <div class="text-14 p-4 rounded-lg bg-gray-25 mb-6">
+                    {{ selectedItem?.rejectionReason }}
+                </div>
+                <div class="flex items-center gap-8">
+                    <div>
+                        <div class="text-10 font-medium text-gray-300">
+                            Requested
+                        </div>
+                        <div class="text-12">
+                            {{ selectedItem?.requestedDate }}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-10 font-medium text-gray-300">
+                            Rejected
+                        </div>
+                        <div class="text-12">
+                            {{ selectedItem?.processedDate }}
+                        </div>
+                    </div>
+                    <div class="flex gap-2 ml-auto self-end">
+                        <div class="bg-black rounded-full size-4 center">
+                            <div class="text-4 text-white font-bold">
+                                {{ selectedItem?.processorInitials }}
+                            </div>
+                        </div>
+                        <div class="text-12">
+                            {{ selectedItem?.processorName }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </Transition>
+</template>
+
+<script setup>
+const props = defineProps({
+    show: Boolean,
+    selectedItem: Object,
+})
+
+const emit = defineEmits(['close'])
+
+const closeModal = () => {
+    emit('close')
+}
+</script>

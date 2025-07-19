@@ -27,7 +27,7 @@ a {
 }
 
 .main-container {
-    @apply max-w-[390px] min-h-full mx-auto px-6
+    @apply max-w-[390px] min-h-screen mx-auto px-6
 }
 
 .navbar-container {

@@ -43,12 +43,12 @@
                 :class="workType === 'onsite' ? 'border-teal' : 'border-purple'">
                 <div class="center flex-col size-[159px] rounded-full px-[41px] py-[58px] text-white text-center cursor-pointer"
                     :class="workType === 'onsite' ? 'bg-teal' : 'bg-purple'" @click="working = !working">
-                    <di class="text-16 font-bold">
+                    <div class="text-16 font-bold">
                         CLOCK IN
-                    </di>
-                    <di class="text-16">
+                    </div>
+                    <div class="text-16">
                         08:13
-                    </di>
+                    </div>
                 </div>
             </div>
         </div>

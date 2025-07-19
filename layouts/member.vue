@@ -1,3 +1,4 @@
+//layouts/member.vue
 <template>
     <div>
         <div class="main-container bg-white">
@@ -5,12 +6,12 @@
         </div>
         <div class="fixed inset-x-0 bottom-0 border-t-4 bg-white">
             <div class="navbar-container">
-                <div class="grid grid-cols-3 -mt-1 w-full text-center text-12 text-gray-300">
+                <div class="grid grid-cols-3 -mt-[3.5px] w-full text-center text-12 text-gray-300">
                     <NuxtLink to="/member" active-class="task-active" class="py-5 border-t-4">
                         <img src="/public/icons/clock.svg" class="mx-auto mb-2">
                         Clock In/Out
                     </NuxtLink>
-                    <NuxtLink to="/member/time-off" active-class="task-active" class="py-5 border-t-4">
+                    <NuxtLink to="/member/time-off" :class="['py-5 border-t-4', { 'task-active': isTimeOffActive }]">
                         <img src="/public/icons/umbrella.svg" class="mx-auto mb-2">
                         Time Off
                     </NuxtLink>
@@ -25,5 +26,10 @@
 </template>
 
 <script setup>
+import { useRoute } from 'vue-router'
 
+const route = useRoute()
+const isTimeOffActive = computed(() =>
+    route.path.startsWith('/member/time-off')
+)
 </script>

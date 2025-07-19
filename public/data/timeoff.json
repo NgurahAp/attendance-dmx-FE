@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "organizationMemberId": 1440003220,
+        "type": "sickLeave",
+        "rangeDates": ["2025-07-17"],
+        "note": "Go vacation with family",
+        "document": "surat_cuti.pdf",
+        "status": "rejected",
+        "requestLink": "https://company.com/timeoff/1",
+        "createdAt": "2025-07-01T08:30:00Z",
+        "updatedAt": "2025-07-05T10:00:00Z"
+    },
+    {
+        "id": 2,
+        "organizationMemberId": 1440003220,
+        "type": "paidLeave",
+        "rangeDates": ["2025-07-25"],
+        "note": "Passport extension",
+        "document": null,
+        "status": "pending",
+        "requestLink": "https://company.com/timeoff/2",
+        "createdAt": "2025-07-15T12:00:00Z",
+        "updatedAt": "2025-07-15T12:00:00Z"
+    },
+    {
+        "id": 3,
+        "organizationMemberId": 1440003220,
+        "type": "paidLeave",
+        "rangeDates": ["2025-07-25"],
+        "note": "Passport collect",
+        "document": null,
+        "status": "pending",
+        "requestLink": "https://company.com/timeoff/2",
+        "createdAt": "2025-07-15T12:00:00Z",
+        "updatedAt": "2025-07-15T12:00:00Z"
+    }
+]
