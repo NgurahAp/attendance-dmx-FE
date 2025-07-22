@@ -1,0 +1,86 @@
+<template>
+    <div class="w-screen h-screen p-5 flex gap-[15px] bg-gray-75">
+        <div class="w-[264px] h-full flex flex-col bg-white rounded-lg shrink-0">
+            <div class="border-b-2 border-gray-75 center h-[174px] shrink-0">
+                <img src="/public/logo.png" class="h-5 w-[108px]">
+            </div>
+            <div class="my-8 px-4 h-full">
+                <div class="flex flex-col h-full">
+                    <div class="flex flex-col gap-2 flex-grow">
+                        <template v-for="link in sidebarLinks">
+                            <template v-if="link.to != 'break'">
+                                <NuxtLink :to="link.to" class="flex items-center gap-4 py-3 px-4 border rounded-lg">
+                                    <img :src="images[link.icon]" class="size-4">
+                                    <div class="text-14">
+                                        {{ link.name }}
+                                    </div>
+                                </NuxtLink>
+                            </template>
+                        </template>
+                    </div>
+                    <button class="flex items-center gap-4 py-3 px-4 border rounded-lg">
+                        <img src="/public/icons/logout.svg" class="size-4">
+                        <div class="text-14">
+                            Log out
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="w-full h-full bg-white rounded-lg">
+            <slot></slot>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { filename } from 'pathe/utils'
+
+const glob = import.meta.glob('@/public/icons/*', { eager: true })
+
+const images = Object.fromEntries(
+    Object.entries(glob).map(([key, value]) => [filename(key), value.default])
+)
+
+const sidebarLinks = [
+    {
+        to: '/admin/dashboard',
+        icon: 'home',
+        name: 'Dashboard'
+    },
+    {
+        to: '/admin/attendances',
+        icon: 'clock-black',
+        name: 'Attendances'
+    },
+    {
+        to: '/admin/time-off',
+        icon: 'umbrella-black',
+        name: 'Time Off'
+    },
+    {
+        to: '/admin/sick-leave',
+        icon: 'stethoscope-black',
+        name: 'Sick Leave'
+    },
+    {
+        to: '/admin/report',
+        icon: 'file-black',
+        name: 'Report'
+    },
+    {
+        to: '/admin/employee',
+        icon: 'users-black',
+        name: 'Employee'
+    },
+    {
+        to: '/admin/settings',
+        icon: 'gear-black',
+        name: 'Settings'
+    },
+    {
+        to: 'break'
+    }
+]
+
+</script>

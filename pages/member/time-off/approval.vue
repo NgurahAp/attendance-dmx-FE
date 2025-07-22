@@ -20,10 +20,10 @@
         </div>
     </div>
     <div class="fixed bottom-[130px] w-[342px] mx-auto">
-        <div class="btn-main mb-3">
+        <div class="mobile-btn-main mb-3">
             Accept Time Off
         </div>
-        <div class="btn-second" @click="handleShowModal">
+        <div class="mobile-btn-second" @click="handleShowModal">
             Reject
         </div>
     </div>

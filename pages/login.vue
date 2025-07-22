@@ -1,5 +1,5 @@
 <template>
-    <div class="auth-container bg-white">
+    <div class="mobile-auth-container bg-white">
         <div class="text-32 font-bold mb-8 text-left">
             Login
         </div>
@@ -8,15 +8,15 @@
                 <label for="email" class="block text-16 font-medium mb-2">
                     Email
                 </label>
-                <InputText :type="'email'" :name="'email'" classes="input"></InputText>
+                <InputText :type="'email'" :name="'email'" classes="input w-full"></InputText>
             </div>
             <div>
                 <label for="password" class="block text-16 font-medium mb-2">
                     Password
                 </label>
-                <InputText :type="'password'" name="password" classes="input"></InputText>
+                <InputText :type="'password'" name="password" classes="input w-full"></InputText>
             </div>
-            <NuxtLink to="/member" class="btn-main mt-[265px]">
+            <NuxtLink to="/member" class="mobile-btn-main w-full mt-[265px]">
                 Login
             </NuxtLink>
         </form>

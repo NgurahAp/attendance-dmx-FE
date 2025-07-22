@@ -1,0 +1,35 @@
+[
+    {
+        "id": 1,
+        "organizationMemberId": 1440003220,
+        "type": "sickLeave",
+        "rangeDates": ["2025-07-17"],
+        "note": "Go vacation with family",
+        "status": "rejected",
+        "reason": "Another dev will be out for this date too, so I need so of you still in the office",
+        "createdAt": "2025-07-18",
+        "updatedAt": "2025-07-19",
+        "updatedBy": "Victor Osman"
+    },
+    {
+        "id": 2,
+        "organizationMemberId": 1440003220,
+        "type": "paidLeave",
+        "rangeDates": ["2025-07-25"],
+        "note": "Passport extension",
+        "status": "accepted",
+        "createdAt": "2025-07-18",
+        "updatedAt": "2025-07-19",
+        "updatedBy": "Victor Osman"
+    },
+    {
+        "id": 3,
+        "organizationMemberId": 1440003220,
+        "type": "paidLeave",
+        "rangeDates": ["2025-07-26"],
+        "note": "Passport collect",
+        "status": "pending",
+        "createdAt": "2025-07-18",
+        "updatedAt": null
+    }
+]

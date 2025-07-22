@@ -22,25 +22,25 @@
     </div>
     <form class="flex flex-col gap-6 text-left w-full">
         <div>
-            <label for="date" class="block text-16 font-medium mb-2">
+            <label for="date" class="form-label">
                 Select Dates
             </label>
-            <InputDate classes="input"></InputDate>
+            <InputDate classes="input w-full"></InputDate>
         </div>
         <div>
-            <label for="note" class="block text-16 font-medium mb-2">
+            <label for="note" class="form-label">
                 Note
             </label>
             <textarea name="note" class="w-full h-[110px] p-2 border rounded-lg"></textarea>
         </div>
         <div>
-            <label for="document" class="block text-16 font-medium mb-2">
+            <label for="document" class="form-label">
                 Document<span class="text-12 text-gray-200 ml-2">Optional</span>
             </label>
             <InputFileUpload></InputFileUpload>
         </div>
         <div class="fixed bottom-[130px] w-[342px] mx-auto">
-            <div class="btn-main">
+            <div class="mobile-btn-main">
                 Request Time Off
             </div>
         </div>

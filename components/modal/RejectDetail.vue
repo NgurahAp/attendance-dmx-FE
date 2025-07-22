@@ -4,20 +4,20 @@
             <div @click.stop class="w-[390px] m-auto rounded-2xl bg-white transition-all duration-200 ease-[ease] px-6 py-12 modal-container [.modal-enter-from_&]:scale-110 [.modal-leave-to_&]:scale-110">
                 <div class="text-14 font-semibold flex justify-between mb-3">
                     <div>
-                        {{ selectedItem?.date }}
+                        {{ formatRangeDates(selectedItem?.rangeDates) }}
                     </div>
                     <div class="text-red">
                         {{ selectedItem?.status.charAt(0).toUpperCase() + selectedItem?.status.slice(1) }}
                     </div>
                 </div>
                 <div class="text-12 text-gray-300 mb-8">
-                    {{ selectedItem?.description }}
+                    {{ selectedItem?.note }}
                 </div>
                 <div class="text-14 font-semibold mb-2">
                     Reason
                 </div>
                 <div class="text-14 p-4 rounded-lg bg-gray-25 mb-6">
-                    {{ selectedItem?.rejectionReason }}
+                    {{ selectedItem?.reason }}
                 </div>
                 <div class="flex items-center gap-8">
                     <div>
@@ -25,7 +25,7 @@
                             Requested
                         </div>
                         <div class="text-12">
-                            {{ selectedItem?.requestedDate }}
+                            {{ selectedItem?.createdAt }}
                         </div>
                     </div>
                     <div>
@@ -33,17 +33,17 @@
                             Rejected
                         </div>
                         <div class="text-12">
-                            {{ selectedItem?.processedDate }}
+                            {{ selectedItem?.updatedAt }}
                         </div>
                     </div>
                     <div class="flex gap-2 ml-auto self-end">
                         <div class="bg-black rounded-full size-4 center">
                             <div class="text-4 text-white font-bold">
-                                {{ selectedItem?.processorInitials }}
+                                VO
                             </div>
                         </div>
                         <div class="text-12">
-                            {{ selectedItem?.processorName }}
+                            {{ selectedItem?.updatedBy }}
                         </div>
                     </div>
                 </div>
@@ -57,6 +57,12 @@ const props = defineProps({
     show: Boolean,
     selectedItem: Object,
 })
+
+function formatRangeDates(dates) {
+    if (!dates || dates.length === 0) return '-'
+    if (dates.length === 1) return dates[0]
+    return `${dates[0]} to ${dates[dates.length - 1]}`
+}
 
 const emit = defineEmits(['close'])
 
