@@ -24,13 +24,13 @@
                     <label for="email" class="form-label">
                         Email
                     </label>
-                    <InputText name="email" type="email" classes="input w-full" />
+                    <InputText name="email" type="email" classes="input w-full pl-12" />
                 </div>
                 <div>
                     <label for="password" class="form-label">
                         Password
                     </label>
-                    <InputText name="password" type="password" classes="input w-full" />
+                    <InputText name="password" type="password" classes="input w-full pl-12" />
                 </div>
                 <div class="text-16 font-semibold text-right">
                     Forget Password?

@@ -19,11 +19,15 @@ a {
 }
 
 .desktop-btn-main {
-    @apply bg-blue text-white text-18 font-bold h-[50px] rounded-lg flex items-center justify-center cursor-pointer
+    @apply bg-blue text-white text-14 font-medium h-[50px] rounded-lg flex items-center justify-center cursor-pointer
 }
 
 .mobile-btn-second {
     @apply bg-white text-black text-16 font-bold h-[50px] rounded-lg flex items-center justify-center cursor-pointer border border-black 
+}
+
+.desktop-btn-second {
+    @apply bg-white text-blue text-14 font-medium h-[50px] rounded-lg flex items-center justify-center cursor-pointer border border-gray-100
 }
 
 .mobile-auth-container {
@@ -43,7 +47,7 @@ a {
 }
 
 .input {
-    @apply h-[50px] pl-12 border border-gray-200 rounded-lg
+    @apply h-[50px] border border-gray-200 rounded-lg
 }
 
 .mobile-task-active {

@@ -24,25 +24,25 @@
                     <label for="email" class="form-label">
                         Email
                     </label>
-                    <InputText name="email" type="email" classes="input w-full" />
+                    <InputText name="email" type="email" classes="input w-full pl-12" />
                 </div>
                 <div>
                     <label for="name" class="form-label">
                         Name
                     </label>
-                    <InputText name="name" type="text" classes="input w-full !pl-2" />
+                    <InputText name="name" type="text" classes="input w-full pl-2" />
                 </div>
                 <div>
                     <label for="password" class="form-label">
                         Password
                     </label>
-                    <InputText name="password" type="password" classes="input w-full" />
+                    <InputText name="password" type="password" classes="input w-full pl-12" />
                 </div>
                 <div>
                     <label for="password_confirmation" class="form-label">
                         Confirm Password
                     </label>
-                    <InputText name="password_confirmation" type="password" classes="input w-full" />
+                    <InputText name="password_confirmation" type="password" classes="input w-full pl-12" />
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="text-10 font-medium text-gray-300 text-nowrap">
@@ -54,22 +54,22 @@
                     <label for="company_name" class="form-label">
                         Company Name
                     </label>
-                    <InputText name="company_name" type="text" classes="input w-full !pl-2" />
+                    <InputText name="company_name" type="text" classes="input w-full pl-2" />
                 </div>
                 <div>
                     <label for="phone_number" class="form-label">
                         Phone Number
                     </label>
-                    <InputText name="phone_number" type="text" classes="input w-full !pl-2" />
+                    <InputText name="phone_number" type="text" classes="input w-full pl-2" />
                 </div>
                 <div>
                     <label for="logo" class="form-label">
                         Logo
                     </label>
-                    <InputText name="logo" type="text" classes="input w-full !pl-2" />
+                    <InputText name="logo" type="text" classes="input w-full pl-2" />
                 </div>
                 <div>
-                    <button class="desktop-btn-main w-full">
+                    <button class="desktop-btn-main w-full mt-6">
                         Sign Up
                     </button>
                 </div>

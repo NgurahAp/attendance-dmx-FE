@@ -25,7 +25,7 @@
             <label for="date" class="form-label">
                 Select Dates
             </label>
-            <InputDate classes="input w-full"></InputDate>
+            <InputDate classes="input w-full pl-12"></InputDate>
         </div>
         <div>
             <label for="note" class="form-label">

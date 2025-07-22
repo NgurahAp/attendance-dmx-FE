@@ -10,7 +10,7 @@
     <div class="w-full h-1 bg-gray-75 relative mb-20">
         <div class="absolute left-0 top-0 h-1 bg-green" style="width: 50%;"></div>
     </div>
-    <div class="px-[150px]">
+    <div class="px-20 lg:px-[150px]">
         <div class="text-24 font-semibold mb-3">
             Invite your team
         </div>
@@ -36,14 +36,14 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
-                    <input type="text" class="input !h-[42px]">
-                    <input type="text" class="input !h-[42px]">
-                    <input type="text" class="input !h-[42px]">
+                    <input type="text" class="input !h-[42px] px-4">
+                    <input type="text" class="input !h-[42px] px-4">
+                    <input type="text" class="input !h-[42px] px-4">
                 </div>
                 <div class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
-                    <input type="text" class="input !h-[42px]">
-                    <input type="text" class="input !h-[42px]">
-                    <input type="text" class="input !h-[42px]">
+                    <input type="text" class="input !h-[42px] px-4">
+                    <input type="text" class="input !h-[42px] px-4">
+                    <input type="text" class="input !h-[42px] px-4">
                 </div>
                 <div class="px-5 py-6 flex gap-[10px] cursor-pointer w-fit">
                     <img src="/public/icons/plus.svg">
@@ -53,10 +53,10 @@
                 </div>
             </div>
             <div class="text-14 font-medium flex items-center justify-end gap-3">
-                <button class="desktop-btn-second">
+                <button class="desktop-btn-second px-6">
                     Skip This Step
                 </button>
-                <button class="desktop-btn-main">
+                <button class="desktop-btn-main px-6">
                     Invite 2 People
                 </button>
             </div>

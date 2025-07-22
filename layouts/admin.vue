@@ -27,7 +27,7 @@
                 </div>
             </div>
         </div>
-        <div class="w-full h-full bg-white rounded-lg">
+        <div class="w-full h-full bg-white rounded-lg overflow-y-auto">
             <slot></slot>
         </div>
     </div>

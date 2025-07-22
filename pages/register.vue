@@ -7,18 +7,18 @@
             Setting Up Account
         </div>
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-6 text-left w-full">
-            <InputText :type="'email'" :name="'email'" classes="input w-full bg-gray-25"></InputText>
+            <InputText :type="'email'" :name="'email'" classes="input w-full pl-12 bg-gray-25"></InputText>
             <div>
                 <label for="password" class="block text-16 font-medium mb-2">
                     Password
                 </label>
-                <InputText :type="'password'" :name="'password'" classes="input w-full"></InputText>
+                <InputText :type="'password'" :name="'password'" classes="input w-full pl-12"></InputText>
             </div>
             <div>
                 <label for="password" class="block text-16 font-medium mb-2">
                     Confirm Password
                 </label>
-                <InputText :type="'password'" name="password_confirmation" classes="input w-full"></InputText>
+                <InputText :type="'password'" name="password_confirmation" classes="input w-full pl-12"></InputText>
             </div>
             <div class="mt-[108px] text-12 text-gray-300 text-center">
                 Invitation expired in 2 Days 2 Hours
