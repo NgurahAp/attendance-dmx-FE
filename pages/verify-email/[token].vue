@@ -18,13 +18,10 @@
 
       <!-- Success State -->
       <div v-else-if="status === 'success'" class="text-center">
-        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
-          <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-          </svg>
+        <div class="mx-auto flex items-center justify-center h-16 w-16">
+          <img src="/icons/blue-check.svg" alt="Success" class="h-16 w-16" />
         </div>
         <h3 class="mt-4 text-lg font-medium text-gray-900">Email Verified Successfully!</h3>
-        <p class="mt-2 text-sm text-gray-600">{{ message }}</p>
         <p class="mt-2 text-sm text-gray-500">Redirecting to login page...</p>
       </div>
 
@@ -37,10 +34,10 @@
         </div>
         <h3 class="mt-4 text-lg font-medium text-gray-900">Verification Failed</h3>
         <p class="mt-2 text-sm text-gray-600">{{ message }}</p>
-        <button @click="goToLogin"
+        <NuxtLink to="/login"
           class="mt-4 w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
           Go to Login
-        </button>
+        </NuxtLink>
       </div>
     </div>
   </div>
@@ -50,7 +47,6 @@
 import { useAuthService } from '~/service/authService'
 
 const route = useRoute()
-const router = useRouter()
 
 // Reactive state
 const status = ref('loading')
@@ -90,7 +86,8 @@ const verifyEmail = async (token) => {
 
       // Redirect to login after 3 seconds
       setTimeout(() => {
-        router.push('/login')
+        navigateTo('/login');
+
       }, 3000)
     } else {
       status.value = 'error'
@@ -103,18 +100,4 @@ const verifyEmail = async (token) => {
     message.value = 'An error occurred during verification. Please try again.'
   }
 }
-
-// Function to manually go to login
-const goToLogin = () => {
-  router.push('/login')
-}
-
-// SEO Meta
-useHead({
-  title: 'Verify Email',
-  meta: [
-    { name: 'description', content: 'Email verification page' },
-    { name: 'robots', content: 'noindex, nofollow' }
-  ]
-})
 </script>

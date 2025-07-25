@@ -50,12 +50,8 @@ export class AuthService {
 
       let errorMessage = "Email verification failed";
 
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.response?.status === 404) {
-        errorMessage = "Verification token not found or expired";
-      } else if (error.response?.status === 400) {
-        errorMessage = "Invalid verification token";
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
       } else if (error.request) {
         errorMessage = "Network error. Please check your connection.";
       } else {
