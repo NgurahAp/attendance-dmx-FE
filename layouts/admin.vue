@@ -9,7 +9,7 @@
                     <div class="flex flex-col gap-2 flex-grow">
                         <template v-for="link in sidebarLinks">
                             <template v-if="link.to != 'break'">
-                                <NuxtLink :to="link.to" class="flex items-center gap-4 py-3 px-4 border rounded-lg">
+                                <NuxtLink :to="link.to" class='flex items-center gap-4 py-3 px-4 rounded-lg' active-class="desktop-task-active">
                                     <img :src="images[link.icon]" class="size-4">
                                     <div class="text-14">
                                         {{ link.name }}
@@ -18,7 +18,7 @@
                             </template>
                         </template>
                     </div>
-                    <button class="flex items-center gap-4 py-3 px-4 border rounded-lg">
+                    <button class="flex items-center gap-4 px-4 rounded-lg">
                         <img src="/public/icons/logout.svg" class="size-4">
                         <div class="text-14">
                             Log out
@@ -49,32 +49,32 @@ const sidebarLinks = [
         name: 'Dashboard'
     },
     {
-        to: '/admin/attendances',
+        to: '/admin/dashboard/attendances',
         icon: 'clock-black',
         name: 'Attendances'
     },
     {
-        to: '/admin/time-off',
+        to: '/admin/dashboard/time-off',
         icon: 'umbrella-black',
         name: 'Time Off'
     },
     {
-        to: '/admin/sick-leave',
+        to: '/admin/dashboard/sick-leave',
         icon: 'stethoscope-black',
         name: 'Sick Leave'
     },
     {
-        to: '/admin/report',
+        to: '/admin/dashboard/report',
         icon: 'file-black',
         name: 'Report'
     },
     {
-        to: '/admin/employee',
+        to: '/admin/dashboard/employee',
         icon: 'users-black',
         name: 'Employee'
     },
     {
-        to: '/admin/settings',
+        to: '/admin/dashboard/settings',
         icon: 'gear-black',
         name: 'Settings'
     },

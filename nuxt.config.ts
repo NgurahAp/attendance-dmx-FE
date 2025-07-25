@@ -1,5 +1,15 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+    plugins: ['~/plugins/axios.js'],
+    runtimeConfig: {
+        public: {
+        apiBase: process.env.API_BASE_URL 
+        }
+    },
+    // Fix untuk FormData error
+    build: {
+        transpile: ['form-data']
+    },
     compatibilityDate: "2025-05-15",
     devtools: {
         enabled: true,

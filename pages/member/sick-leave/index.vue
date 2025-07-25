@@ -1,0 +1,131 @@
+<template>
+    <div>
+        <div class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
+            <div class="bg-black rounded-full size-10 center">
+                <div class="text-12 text-white font-bold">
+                    {{ acronym(member.data.firstName, member.data.lastName) }}
+                </div>
+            </div>
+            <div>
+                <div class="text-14 font-medium">
+                    {{ member.data.firstName }} {{ member.data.lastName }}
+                </div>
+                <div class="text-12 text-gray-300">
+                    {{ member.data.position }}
+                </div>
+            </div>
+            <div class="ml-auto flex flex-col items-center">
+                <div class="text-10 font-medium text-gray-300">
+                    Off Balance
+                </div>
+                <div class="flex items-center gap-2">
+                    <img src="/public/icons/umbrella.svg" class="w-3 h-[11px]" />
+                    <div class="text-14 font-medium">
+                        {{ member.data.balance }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-14 font-semibold mb-[21px]">
+            TSick Leave History
+        </div>
+        <div v-for="(item, index) in timeoff.data" :key="index" @click="handleCardClick(item)"
+            class="w-full border-b border-b-gray-100 pt-4 pb-6"
+            :class="{ 'cursor-pointer': item.status === 'rejected' }">
+            <div class="flex justify-between mb-[10px]">
+                <div class="text-14 font-semibold">
+                    {{ formatRangeDates(item.rangeDates) }}
+                </div>
+                <div class="text-14 font-semibold" :class="getStatusClass(item.status)">
+                    {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
+                </div>
+            </div>
+            <div class="text-12 text-gray-300 mb-6">
+                {{ item.note }}
+            </div>
+            <div class="flex items-center gap-8">
+                <div>
+                    <div class="text-10 font-medium text-gray-300">
+                        Requested
+                    </div>
+                    <div class="text-12">
+                        {{ item.createdAt }}
+                    </div>
+                </div>
+                <div v-if="item.status !== 'pending'">
+                    <div class="text-10 font-medium text-gray-300">
+                        {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
+                    </div>
+                    <div class="text-12">
+                        {{ item.updatedAt }}
+                    </div>
+                </div>
+                <div class="flex gap-2 ml-auto self-end" v-if="item.status !== 'pending'">
+                    <div class="bg-black rounded-full size-4 center">
+                        <div class="text-4 text-white font-bold">
+                            VO
+                        </div>
+                    </div>
+                    <div class="text-12">
+                        {{ item.updatedBy }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="fixed bottom-[130px] w-[342px] mx-auto">
+            <NuxtLink to="/member/time-off/request" class="mobile-btn-second">
+                Request Sick Leave
+            </NuxtLink>
+        </div>
+    </div>
+    <teleport to="body">
+        <ModalRejectDetail :show="showModal" :selectedItem="selectedItem" @close="closeModal" />
+    </teleport>
+</template>
+
+<script setup>
+const showModal = ref(false)
+const selectedItem = ref(null)
+
+const { data: member } = await useFetch('/api/members', { method: 'get' });
+const { data: timeoff } = await useFetch('/api/timeoff', { method: 'get' });
+
+const acronym = (firstName, lastName) => {
+    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+};
+
+function formatRangeDates(dates) {
+    if (!dates || dates.length === 0) return '-'
+    if (dates.length === 1) return dates[0]
+    return `${dates[0]} to ${dates[dates.length - 1]}`
+}
+
+const handleCardClick = (item) => {
+    if (item.status === 'rejected') {
+        selectedItem.value = item
+        showModal.value = true
+    }
+}
+
+const closeModal = () => {
+    showModal.value = false
+    selectedItem.value = null
+}
+
+const getStatusClass = (status) => {
+    switch (status) {
+        case 'rejected':
+            return 'text-red'
+        case 'accepted':
+            return 'text-teal'
+        case 'pending':
+            return 'text-gray-200'
+        default:
+            return ''
+    }
+}
+
+definePageMeta({
+    layout: 'member'
+})
+</script>
