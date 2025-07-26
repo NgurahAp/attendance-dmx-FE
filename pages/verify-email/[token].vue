@@ -52,19 +52,11 @@ const route = useRoute()
 const status = ref('loading')
 const message = ref('')
 
-// Get token from route path - ambil dari URL path langsung
-const getTokenFromPath = () => {
-  const path = route.path
-  // Extract token from /verify-email/TOKEN_HERE
-  const parts = path.split('/')
-  return parts[parts.length - 1] // Ambil bagian terakhir dari URL
-}
-
-const token = getTokenFromPath()
-
 // Verify email on component mount
 onMounted(async () => {
-  if (!token || token === 'verify-email') {
+  const token = route.params.token;
+
+  if (!token) {
     status.value = 'error'
     message.value = 'Invalid verification token'
     return
@@ -87,7 +79,6 @@ const verifyEmail = async (token) => {
       // Redirect to login after 3 seconds
       setTimeout(() => {
         navigateTo('/login');
-
       }, 3000)
     } else {
       status.value = 'error'
@@ -100,4 +91,11 @@ const verifyEmail = async (token) => {
     message.value = 'An error occurred during verification. Please try again.'
   }
 }
+
+// Watch for route changes (in case token parameter changes)
+watch(() => route.params.token, (newToken) => {
+  if (newToken) {
+    verifyEmail(newToken);
+  }
+});
 </script>
