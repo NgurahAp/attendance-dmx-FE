@@ -96,6 +96,35 @@ export class AuthService {
     }
   }
 
+  async createPassword(userId, passworrd) {
+      try {
+      const response = await this.api.post(`/updatePassword/${userId}`, passworrd);
+      return {
+        success: true,
+        data: response.data,
+        message: "Create Passworrd successful",
+      };
+    } catch (error) {
+      console.error("Crerate Password error:", error);
+
+      let errorMessage = "Crerate Password failed";
+
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
+      } else if (error.request) {
+        errorMessage = "Network error. Please check your connection.";
+      } else {
+        errorMessage = "An unexpected error occurred";
+      }
+
+      return {
+        success: false,
+        error: error.response?.data || error.message,
+        message: errorMessage,
+      };
+    }
+  }
+
   async login(credentials) {
     try {
       const response = await this.api.post("/admin/login", credentials);

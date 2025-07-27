@@ -34,6 +34,9 @@
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
+const userEmail = computed(() => route.query.email || '');
+const invitationCode = computed(() => route.query.invitation_code || '');
+
 const { handleSubmit } = useForm({
     validationSchema: yup.object({
         email: yup.string().required('Email is required'),

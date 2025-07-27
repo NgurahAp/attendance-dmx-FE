@@ -82,7 +82,6 @@ const invitationCode = computed(() => route.params.code);
 const status = ref('loading');
 const message = ref('');
 const invitation = ref(null);
-const acceptInvitation = ref(null);
 const joiningInProgress = ref(false);
 
 const organizationLogoUrl = computed(() => {
@@ -148,8 +147,13 @@ const handleJoinOrganization = async () => {
     const response = await organizationService.acceptInvitation(invitationCode.value);
 
     if (response.success) {
-      acceptInvitation.value = response.data;
-      navigateTo('/register');
+      navigateTo({
+        path: '/register',
+        query: {
+          email: response.data.data.user.email,
+          user_id: response.data.data.user.id,
+        }
+      });
     } else {
       alert(response.message || 'Failed to join organization');
     }
@@ -169,12 +173,5 @@ const handleImageError = () => {
 // Lifecycle
 onMounted(() => {
   fetchInvitation();
-});
-
-// Watch for route changes (in case code parameter changes)
-watch(invitationCode, (newCode) => {
-  if (newCode) {
-    fetchInvitation();
-  }
 });
 </script>

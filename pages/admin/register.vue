@@ -166,11 +166,4 @@ const onSubmit = handleSubmit(async (formValues) => {
         isSubmitting.value = false;
     }
 });
-
-// Optional: Watch for form errors to clear error message
-watch(values, () => {
-    if (errorMessage.value) {
-        errorMessage.value = '';
-    }
-}, { deep: true });
 </script>
