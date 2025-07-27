@@ -47,30 +47,22 @@
 import { useAuthService } from '~/service/authService'
 
 const route = useRoute()
+const authService = useAuthService()
 
 // Reactive state
 const status = ref('loading')
 const message = ref('')
 
-// Verify email on component mount
-onMounted(async () => {
-  const token = route.params.token;
-
-  if (!token) {
-    status.value = 'error'
-    message.value = 'Invalid verification token'
-    return
-  }
-
-  await verifyEmail(token)
-})
+const verificationToken = computed(() => route.params.token);
 
 // Function to verify email
-const verifyEmail = async (token) => {
+const verifyEmail = async () => {
   try {
-    const authService = useAuthService()
+    if (!verificationToken.value) {
+      throw new Error('Invitation code is required');
+    }
 
-    const result = await authService.verifyEmail(token)
+    const result = await authService.verifyEmail(verificationToken.value)
 
     if (result.success) {
       status.value = 'success'
@@ -92,10 +84,8 @@ const verifyEmail = async (token) => {
   }
 }
 
-// Watch for route changes (in case token parameter changes)
-watch(() => route.params.token, (newToken) => {
-  if (newToken) {
-    verifyEmail(newToken);
-  }
-});
+// Verify email on component mount
+onMounted(async () => {
+  await verifyEmail()
+})
 </script>

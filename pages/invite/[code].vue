@@ -14,7 +14,7 @@
     <div v-else-if="status === 'success'">
       <div v-if="invitation">
         <div class="size-[100px] border rounded-2xl center mb-5 mx-auto">
-          <img :src="organizationLogoUrl" :alt="`${invitation.data.organization.name} logo`" class="h-[13px]"
+          <img :src="organizationLogoUrl" :alt="`${invitation.data.organization.name} logo`" class=""
             @error="handleImageError">
         </div>
 
@@ -23,7 +23,7 @@
         </div>
 
         <div class="mb-[114px] text-16 w-64 mx-auto">
-          You're invited to be {{ invitation.data.organization.name }} Organization Member
+          You're invited to be <br> {{ invitation.data.organization.name }} <br> Organization Member
         </div>
 
         <!-- Show expiration info only if not expired -->
@@ -36,16 +36,29 @@
           This invitation has expired
         </div>
 
-        <!-- Join button - only show if invitation is valid and not expired -->
-        <button v-if="invitation.data.invitation.is_valid && !invitation.data.invitation.is_expired"
-          @click="handleJoinOrganization" :disabled="joiningInProgress"
-          class="mobile-btn-main w-full disabled:opacity-50 disabled:cursor-not-allowed">
-          {{ joiningInProgress ? 'Joining...' : 'Join' }}
-        </button>
+        <!-- Show different content based on invitation status -->
+        <div v-if="invitation.data.invitation.status === 'pending'">
+          <!-- Join button - only show if invitation is pending and not expired -->
+          <button v-if="!invitation.data.invitation.is_expired"
+            @click="handleJoinOrganization" :disabled="joiningInProgress"
+            class="mobile-btn-main w-full disabled:opacity-50 disabled:cursor-not-allowed">
+            {{ joiningInProgress ? 'Joining...' : 'Join' }}
+          </button>
+        </div>
 
-        <!-- Show message if invitation is not valid -->
-        <div v-else-if="!invitation.data.invitation.is_valid" class="text-red-500">
-          This invitation is no longer valid
+        <!-- Show message if invitation status is success -->
+        <div v-else-if="invitation.data.invitation.status === 'success'" class="text-green-600">
+          <div class="text-16">You have already joined this organization</div>
+        </div>
+
+        <!-- Show message if invitation status is failed -->
+        <div v-else-if="invitation.data.invitation.status === 'failed'" class="text-red-500">
+          <div class="text-16">This invitation has failed and is no longer valid</div>
+        </div>
+
+        <!-- Unknown status fallback -->
+        <div v-else class="text-gray-500">
+          <div class="text-16">Unknown invitation status: {{ invitation.data.invitation.status }}</div>
         </div>
       </div>
 
@@ -63,10 +76,13 @@ import { useOrganizationService } from '~/service/organizationService';
 const route = useRoute();
 const organizationService = useOrganizationService();
 
+const invitationCode = computed(() => route.params.code);
+
 // Reactive data - using status system like email verification
 const status = ref('loading');
 const message = ref('');
 const invitation = ref(null);
+const acceptInvitation = ref(null);
 const joiningInProgress = ref(false);
 
 const organizationLogoUrl = computed(() => {
@@ -101,15 +117,11 @@ const timeRemaining = computed(() => {
 // Methods
 const fetchInvitation = async () => {
   try {
-    status.value = 'loading';
-    message.value = '';
-
-    const code = route.params.code;
-    if (!code) {
+    if (!invitationCode.value) {
       throw new Error('Invitation code is required');
     }
 
-    const response = await organizationService.getInvitation(code);
+    const response = await organizationService.getInvitation(invitationCode.value);
 
     if (response.success) {
       invitation.value = response.data;
@@ -129,14 +141,15 @@ const handleJoinOrganization = async () => {
   try {
     joiningInProgress.value = true;
 
-    const code = route.params.code;
-    const response = await organizationService.acceptInvitation(code);
+    if (!invitationCode.value) {
+      throw new Error('Invitation code is required');
+    }
+
+    const response = await organizationService.acceptInvitation(invitationCode.value);
 
     if (response.success) {
-      // Show success message or redirect
-      alert(response.message || 'Successfully joined the organization!');
-      // You can redirect to dashboard or another page
-      // router.push('/dashboard');
+      acceptInvitation.value = response.data;
+      navigateTo('/register');
     } else {
       alert(response.message || 'Failed to join organization');
     }
@@ -149,7 +162,6 @@ const handleJoinOrganization = async () => {
 };
 
 const handleImageError = () => {
-  // Fallback to default logo if organization logo fails to load
   const img = event.target;
   img.src = '/public/logo.png';
 };
@@ -160,7 +172,7 @@ onMounted(() => {
 });
 
 // Watch for route changes (in case code parameter changes)
-watch(() => route.params.code, (newCode) => {
+watch(invitationCode, (newCode) => {
   if (newCode) {
     fetchInvitation();
   }
