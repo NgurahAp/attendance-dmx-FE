@@ -6,8 +6,15 @@
         <div class="text-24 font-bold mb-12">
             Setting Up Account
         </div>
-        <form @submit.prevent="handleSubmit" class="flex flex-col gap-6 text-left w-full">
-            <InputText :type="'email'" :name="'email'" classes="input w-full pl-12 bg-gray-25"></InputText>
+
+        <form @submit="onSubmit" class="flex flex-col gap-6 text-left w-full">
+            <div>
+                <label for="email" class="block text-16 font-medium mb-2">
+                    Email
+                </label>
+                <InputText :type="'email'" :name="'email'" :value="userEmail" classes="input w-full pl-12 bg-gray-25"
+                    :disabled="true" />
+            </div>
             <div>
                 <label for="password" class="block text-16 font-medium mb-2">
                     Password
@@ -15,7 +22,7 @@
                 <InputText :type="'password'" :name="'password'" classes="input w-full pl-12"></InputText>
             </div>
             <div>
-                <label for="password" class="block text-16 font-medium mb-2">
+                <label for="password_confirmation" class="block text-16 font-medium mb-2">
                     Confirm Password
                 </label>
                 <InputText :type="'password'" name="password_confirmation" classes="input w-full pl-12"></InputText>
@@ -23,9 +30,15 @@
             <div class="mt-[108px] text-12 text-gray-300 text-center">
                 Invitation expired in 2 Days 2 Hours
             </div>
-            <NuxtLink to="/login" class="mobile-btn-main w-full">
-                Create Account
-            </NuxtLink>
+            <button type="submit" :disabled="isSubmitting" class="mobile-btn-main w-full"
+                :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }">
+                {{ isSubmitting ? 'Creating Account...' : 'Create Account' }}
+            </button>
+
+            <!-- Error Message Display - dibawah tombol create account -->
+            <div v-if="errorMessage" class="text-red text-sm mt-3 text-center">
+                {{ errorMessage }}
+            </div>
         </form>
     </div>
 </template>
@@ -33,15 +46,62 @@
 <script setup>
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
+import { useAuthService } from '~/service/authService'
+
+const route = useRoute();
+const authService = useAuthService();
+
+// State untuk loading dan error handling (simplified)
+const isSubmitting = ref(false);
+const errorMessage = ref('');
 
 const userEmail = computed(() => route.query.email || '');
-const invitationCode = computed(() => route.query.invitation_code || '');
+const userId = computed(() => route.query.user_id || '');
 
 const { handleSubmit } = useForm({
     validationSchema: yup.object({
-        email: yup.string().required('Email is required'),
         password: yup.string().required('Password is required').min(6, 'Minimum 6 characters').typeError('Password is required'),
-        password_confirmation: yup.string().required('Password is required').min(6, 'Minimum 6 characters').typeError('Password is required'),
-    })
-})
+        password_confirmation: yup.string()
+            .required('Password confirmation is required')
+            .min(6, 'Minimum 6 characters')
+            .oneOf([yup.ref('password')], 'Passwords must match'),
+    }),
+    initialValues: {
+        email: userEmail.value
+    },
+});
+
+// Function to create password/account (simplified)
+const onSubmit = handleSubmit(async (formData) => {
+    try {
+        isSubmitting.value = true;
+        errorMessage.value = '';
+
+        if (!userId.value) {
+            throw new Error('User ID is required');
+        }
+
+        const passwordData = {
+            password: formData.password
+        };
+
+        const result = await authService.createPassword(userId.value, passwordData);
+
+        if (result.success) {
+            // Success handling - langsung redirect tanpa delay
+            console.log('Account created successfully:', result.data);
+            await navigateTo('/login');
+        } else {
+            // Error handling - menampilkan error message dari API
+            console.error('Account creation failed:', result.error);
+            errorMessage.value = result.message;
+        }
+
+    } catch (error) {
+        console.error('Account creation error:', error);
+        errorMessage.value = 'An error occurred during account creation. Please try again.';
+    } finally {
+        isSubmitting.value = false;
+    }
+});
 </script>
