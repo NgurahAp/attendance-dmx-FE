@@ -9,7 +9,10 @@
                     <div class="flex flex-col gap-2 flex-grow">
                         <template v-for="link in sidebarLinks">
                             <template v-if="link.to != 'break'">
-                                <NuxtLink :to="link.to" class='flex items-center gap-4 py-3 px-4 rounded-lg' active-class="desktop-task-active">
+                                <NuxtLink :to="link.to" :class="[
+                                    'flex items-center gap-4 py-3 px-4 rounded-lg',
+                                    isActive(link.to) ? 'desktop-task-active' : ''
+                                ]">
                                     <img :src="images[link.icon]" class="size-4">
                                     <div class="text-14">
                                         {{ link.name }}
@@ -35,6 +38,15 @@
 
 <script setup>
 import { filename } from 'pathe/utils'
+
+const route = useRoute()
+
+const isActive = (to) => {
+    if (to === '/admin/dashboard') {
+        return route.path === to
+    }
+    return route.path.startsWith(to)
+}
 
 const glob = import.meta.glob('@/public/icons/*', { eager: true })
 

@@ -75,5 +75,5 @@ a {
 }
 
 .form-control{
-    @apply inline-flex items-center justify-center gap-3 h-10 border border-gray-200 rounded-lg px-4 py-1 outline-0 transition-all focus:border-blue focus:shadow-[0_0_0_4px_rgba(25,167,206,0.1)]
+    @apply inline-flex items-center justify-center gap-3 h-10 border border-gray-100 rounded-lg px-4 py-1 outline-0 transition-all focus:border-blue focus:shadow-[0_0_0_4px_rgba(25,167,206,0.1)]
 }

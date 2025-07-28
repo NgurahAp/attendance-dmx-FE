@@ -10,16 +10,16 @@
     <div class="border-b-2 border-gray-50 px-12 mb-8">
         <div class="">
             <div class="flex gap-2">
-                <a href="javascript:void(0)" class="p-4"
+                <NuxtLink to="/admin/dashboard/time-off" class="p-4"
                     :class="status == 'Time Off Request' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
                     @click="status = 'Time Off Request'">
                     Time Off Request
-                </a>
-                <a href="javascript:void(0)" class="p-4"
+                </NuxtLink>
+                <NuxtLink to="/admin/dashboard/time-off/balance" class="p-4"
                     :class="status == 'Balance' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
                     @click="status = 'Balance'">
                     Balance
-                </a>
+                </NuxtLink>
             </div>
         </div>
     </div>
