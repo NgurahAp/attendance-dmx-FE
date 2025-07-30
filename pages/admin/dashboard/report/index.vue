@@ -35,7 +35,7 @@
                 </div>
             </div>
         </div>
-        <div class="mb-12 flex flex-col gap-4">
+        <div class="mb-6 flex flex-col gap-4">
             <div class="border border-gray-100 rounded-2xl pl-6 pr-8 py-6" v-for="n in 3">
                 <div class="flex justify-between gap-1">
                     <div class="flex items-center mb-auto gap-4">
@@ -151,6 +151,7 @@
                 </div>
             </div>
         </div>
+        <Pagination></Pagination>
     </div>
 </template>
 

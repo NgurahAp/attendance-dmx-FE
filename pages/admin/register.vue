@@ -54,7 +54,7 @@
                     <div class="text-10 font-medium text-gray-300 text-nowrap">
                         Organization Detail
                     </div>
-                    <div class="h-[2px] bg-gray-50 w-[292px]"></div>
+                    <div class="h-[2px] bg-gray-50 w-full"></div>
                 </div>
                 <div>
                     <label for="organization_name" class="form-label">

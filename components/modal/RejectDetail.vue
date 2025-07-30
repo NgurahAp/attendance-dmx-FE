@@ -19,13 +19,13 @@
                 <div class="text-14 p-4 rounded-lg bg-gray-25 mb-6">
                     {{ selectedItem?.reason }}
                 </div>
-                <div class="flex items-center gap-8">
+                <div class="flex items-center justify-between">
                     <div>
                         <div class="text-10 font-medium text-gray-300">
                             Requested
                         </div>
                         <div class="text-12">
-                            {{ selectedItem?.createdAt }}
+                            {{ formatRangeDates(selectedItem?.createdAt) }}
                         </div>
                     </div>
                     <div>
@@ -33,13 +33,13 @@
                             Rejected
                         </div>
                         <div class="text-12">
-                            {{ selectedItem?.updatedAt }}
+                            {{ formatRangeDates(selectedItem?.updatedAt) }}
                         </div>
                     </div>
-                    <div class="flex gap-2 ml-auto self-end">
+                    <div class="flex gap-2 self-end">
                         <div class="bg-black rounded-full size-4 center">
                             <div class="text-4 text-white font-bold">
-                                VO
+                                {{ acronym(selectedItem?.updatedBy) }}
                             </div>
                         </div>
                         <div class="text-12">
@@ -58,11 +58,29 @@ const props = defineProps({
     selectedItem: Object,
 })
 
-function formatRangeDates(dates) {
-    if (!dates || dates.length === 0) return '-'
-    if (dates.length === 1) return dates[0]
-    return `${dates[0]} to ${dates[dates.length - 1]}`
+const acronym = (name) => {
+    const names = name.split(' ')
+    return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
 }
+
+const formatRangeDates = (dates) => {
+    const options = { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' };
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+};
 
 const emit = defineEmits(['close'])
 

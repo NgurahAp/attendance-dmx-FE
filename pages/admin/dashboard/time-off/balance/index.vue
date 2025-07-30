@@ -37,7 +37,7 @@
             </div>
         </div>
     </div>
-    <div class="px-12 flex justify-between flex-wrap gap-6">
+    <div class="px-12 mb-6 flex justify-between flex-wrap gap-6">
         <template v-for="n in 12">
             <div class="border border-gray-100 rounded-2xl w-[326px]">
                 <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
@@ -73,6 +73,7 @@
                 </div>
             </div>
         </template>
+        <Pagination></Pagination>
     </div>
 </template>
 

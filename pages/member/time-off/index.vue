@@ -1,6 +1,7 @@
 <template>
     <div>
-        <div class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
+        <div
+            class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
             <div class="bg-black rounded-full size-10 center">
                 <div class="text-12 text-white font-bold">
                     {{ acronym(member.data.firstName, member.data.lastName) }}
@@ -43,13 +44,13 @@
             <div class="text-12 text-gray-300 mb-6">
                 {{ item.note }}
             </div>
-            <div class="flex items-center gap-8">
+            <div class="flex items-center justify-between">
                 <div>
                     <div class="text-10 font-medium text-gray-300">
                         Requested
                     </div>
                     <div class="text-12">
-                        {{ item.createdAt }}
+                        {{ formatRangeDates(item.createdAt) }}
                     </div>
                 </div>
                 <div v-if="item.status !== 'pending'">
@@ -57,13 +58,13 @@
                         {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
                     </div>
                     <div class="text-12">
-                        {{ item.updatedAt }}
+                        {{ formatRangeDates(item.updatedAt) }}
                     </div>
                 </div>
-                <div class="flex gap-2 ml-auto self-end" v-if="item.status !== 'pending'">
+                <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
                     <div class="bg-black rounded-full size-4 center">
                         <div class="text-4 text-white font-bold">
-                            VO
+                            {{ supervisorAcronym(item.updatedBy) }}
                         </div>
                     </div>
                     <div class="text-12">
@@ -94,11 +95,30 @@ const acronym = (firstName, lastName) => {
     return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
 };
 
-function formatRangeDates(dates) {
-    if (!dates || dates.length === 0) return '-'
-    if (dates.length === 1) return dates[0]
-    return `${dates[0]} to ${dates[dates.length - 1]}`
+const supervisorAcronym = (name) => {
+    const names = name.split(' ')
+    return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
 }
+
+const formatRangeDates = (dates) => {
+    const options = { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' };
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+};
+
 
 const handleCardClick = (item) => {
     if (item.status === 'rejected') {

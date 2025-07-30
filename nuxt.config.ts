@@ -14,10 +14,7 @@ export default defineNuxtConfig({
     devtools: {
         enabled: true,
     },
-    modules: [
-        "@nuxtjs/tailwindcss",
-        "@nuxtjs/google-fonts",
-    ],
+    modules: ["@nuxtjs/tailwindcss", "@nuxtjs/google-fonts", "dayjs-nuxt"],
     tailwindcss: {
         cssPath: ["~/assets/css/main.css", { injectPosition: "first" }],
     },

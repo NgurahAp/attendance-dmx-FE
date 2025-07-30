@@ -118,6 +118,7 @@
                 </div>
             </div>
         </div>
+        <Pagination></Pagination>
     </div>
 </template>
 

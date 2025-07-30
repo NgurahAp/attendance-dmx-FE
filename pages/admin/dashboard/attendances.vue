@@ -291,6 +291,7 @@
                 </div>
             </div>
         </div>
+        <Pagination></Pagination>
     </div>
     <teleport to="body">
         <ModalEditAttendance :show="showModal" @close="closeModal"></ModalEditAttendance>
