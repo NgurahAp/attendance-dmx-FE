@@ -3,7 +3,7 @@ export class OrganizationService {
     this.api = api;
   }
 
-   async getInvitation(code) {
+  async getInvitation(code) {
     try {
       const response = await this.api.get(`/invitations/${code}`);
       return {

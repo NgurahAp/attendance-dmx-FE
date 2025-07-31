@@ -96,13 +96,13 @@ export class AuthService {
     }
   }
 
-  async createPassword(userId, passworrd) {
+  async createPassword(userId, password) {
       try {
-      const response = await this.api.post(`/updatePassword/${userId}`, passworrd);
+      const response = await this.api.post(`/updatePassword/${userId}`, password);
       return {
         success: true,
         data: response.data,
-        message: "Create Passworrd successful",
+        message: "Create Password successful",
       };
     } catch (error) {
       console.error("Crerate Password error:", error);
@@ -127,7 +127,7 @@ export class AuthService {
 
   async login(credentials) {
     try {
-      const response = await this.api.post("/admin/login", credentials);
+      const response = await this.api.post("/login", credentials);
       return {
         success: true,
         data: response.data,

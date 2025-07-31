@@ -11,7 +11,7 @@
                 <button
                     class="center gap-3 w-full h-[50px] font-medium border border-gray-200 rounded-lg px-4 cursor-pointer">
                     <div>
-                        <img src="/public/icons/google.png" alt="google" class="h-6">
+                        <img src="/public/icons/google.png" alt="google" class="h-6" />
                     </div>
                     <div class="text-16 font-semibold">
                         Sign up with google
@@ -36,14 +36,18 @@
                     Forget Password?
                 </div>
                 <div>
-                    <button class="desktop-btn-main w-full">
-                        Sign In
+                    <button type="submit" class="desktop-btn-main w-full !text-18 !font-bold" :disabled="isSubmitting"
+                        :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }">
+                        {{ isSubmitting ? 'Signing In...' : 'Sign In' }}
                     </button>
+                    <div v-if="errorMessage" class="text-red text-14 mt-3 text-center">
+                        {{ errorMessage }}
+                    </div>
                 </div>
             </form>
             <div class="mt-12">
                 Don’t you have an account?
-                <NuxtLink to="/" class="font-semibold">
+                <NuxtLink to="/admin/register" class="font-semibold">
                     Sign Up
                 </NuxtLink>
             </div>
@@ -52,16 +56,51 @@
 </template>
 
 <script setup>
+    import { useForm } from 'vee-validate';
+    import * as yup from 'yup';
+    import { useAuthService } from '~/service/authService';
 
-import { useForm } from 'vee-validate';
-import * as yup from 'yup';
+    const isSubmitting = ref(false);
+    const errorMessage = ref('');
 
-const { handleSubmit } = useForm({
-    validationSchema: yup.object({
-        username: yup.string().required('Username is required'),
-        password: yup.string().required('Password is required').min(6, 'Minimum 6 characters').typeError('Password is required'),
-        password_confirmation: yup.string().required('Password is required').min(6, 'Minimum 6 characters').typeError('Password must match'),
+    const authService = useAuthService();
+
+    const { handleSubmit } = useForm({
+        validationSchema: yup.object({
+            email: yup.string().email('Invalid email format').required('Email is required'),
+            password: yup.string().required('Password is required').min(6, 'Minimum 6 characters'),
+        }),
+    });
+
+    const onSubmit = handleSubmit(async (formValues) => {
+        try {
+            isSubmitting.value = true;
+            errorMessage.value = '';
+
+            const result = await authService.login({
+                email: formValues.email,
+                password: formValues.password,
+            })
+
+            if (result.success) {
+                console.log(result.data);
+
+                const token = useCookie('auth-token');
+                token.value = result.data.data.session_key;
+
+                const role = useCookie('role');
+                role.value = result.data.data.role;
+                
+                await navigateTo('/admin/dashboard');
+            } else {
+                console.error(result.error);
+                errorMessage.value = result.message;
+            }
+        } catch (error) {
+            console.error(error);
+            errorMessage.value = 'An unexpected error occurred. Please try again.'
+        } finally {
+            isSubmitting.value = false
+        }
     })
-})
-
 </script>

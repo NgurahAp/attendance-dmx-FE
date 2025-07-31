@@ -88,7 +88,7 @@
             </form>
             <div class="mt-12">
                 Already have an account?
-                <NuxtLink to="/" class="font-semibold">
+                <NuxtLink to="/admin/" class="font-semibold">
                     Sign In
                 </NuxtLink>
             </div>
