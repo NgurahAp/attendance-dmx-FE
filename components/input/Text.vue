@@ -2,12 +2,11 @@
     <div class="relative">
         <img src="/public/icons/mail.svg" class="absolute inset-y-[19px] left-4" v-if="props.type === 'email'" />
         <img src="/public/icons/key.svg" class="absolute inset-y-[19px] left-4" v-if="props.type === 'password'" />
-        <input v-model="value" :type="inputType" :class="[classes, { 'cursor-not-allowed': disabled }]" :id="id"
+        <input v-model="value" :type="inputType" class="outline-none focus:border-2 focus:border-black" :class="[classes, { 'cursor-not-allowed': disabled }]" :id="id"
             :disabled="disabled" />
-        <button v-if="props.type === 'password'" type="button" @click="togglePassword"
-            class="absolute inset-y-[19px] right-4 text-gray-400">
+        <div v-if="props.type === 'password'" @click="togglePassword" class="absolute inset-y-[19px] right-4 text-gray-400 cursor-pointer">
             <img src="/public/icons/eye.svg">
-        </button>
+        </div>
     </div>
     <div class="text-red mt-1 text-12" v-if="errorMessage">
         {{ errorMessage }}
