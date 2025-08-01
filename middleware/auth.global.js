@@ -1,12 +1,17 @@
 export default defineNuxtRouteMiddleware((to) => {
     const token = useCookie('auth-token');
-    const role = useCookie('role');
 
     if (!token.value) {
-        return navigateTo('/login');
-    }
+        if (to.path === '/admin' || to.path === '/login') {
+            return;
+        }
 
-    if (role.value === 'member' && to.path.startsWith('/admin')) {
-        return navigateTo('/member');
+        if (to.path.startsWith('/admin')) {
+            return navigateTo('/admin');
+        }
+
+        if (to.path.startsWith('/member')) {
+            return navigateTo('/login');
+        }
     }
 });

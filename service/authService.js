@@ -105,9 +105,9 @@ export class AuthService {
         message: "Create Password successful",
       };
     } catch (error) {
-      console.error("Crerate Password error:", error);
+      console.error("Create Password error:", error);
 
-      let errorMessage = "Crerate Password failed";
+      let errorMessage = "Create Password failed";
 
       if (error.response?.data?.errors) {
         errorMessage = error.response.data.errors;
@@ -128,6 +128,10 @@ export class AuthService {
   async login(credentials) {
     try {
       const response = await this.api.post("/login", credentials);
+      
+      const token = useCookie('auth-token', {maxAge: 60 * 60 * 24});
+      token.value = response.data.data.session_key;
+
       return {
         success: true,
         data: response.data,

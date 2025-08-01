@@ -21,7 +21,7 @@
                             </template>
                         </template>
                     </div>
-                    <button class="flex items-center gap-4 px-4 rounded-lg">
+                    <button class="flex items-center gap-4 px-4 rounded-lg" @click="logout">
                         <img src="/public/icons/logout.svg" class="size-4">
                         <div class="text-14">
                             Log out
@@ -94,5 +94,12 @@ const sidebarLinks = [
         to: 'break'
     }
 ]
+
+const logout = () => {
+    const token = useCookie('auth-token')
+    token.value = null
+
+    return navigateTo('/admin')
+}
 
 </script>

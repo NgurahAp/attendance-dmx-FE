@@ -29,9 +29,13 @@ export default defineNuxtPlugin(() => {
             return response;
         },
         (error) => {
-            if (error.response?.status === 401) {
-                navigateTo("/login");
+            const isAuthError = error.response?.status === 401;
+            const isWrongCredentials = error.response?.data?.errors === 'Email or password is wrong';
+
+            if (isAuthError && !isWrongCredentials) {
+                navigateTo('/login');
             }
+
             return Promise.reject(error);
         }
     );

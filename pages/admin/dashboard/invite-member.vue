@@ -17,7 +17,7 @@
         <div class="text-12 text-gray-300 mb-20">
             Empower your team by sending personalized invites in just a few clicks.
         </div>
-        <form>
+        <form @submit.prevent="handleSubmit">
             <div class="w-full border-2 border-gray-75 rounded-lg mb-[140px]">
                 <div class="bg-gray-75">
                     <div class="text-12 font-semibold text-gray-300 px-[22px] py-4">
@@ -35,17 +35,12 @@
                         Position
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
-                    <input type="text" class="input !h-[42px] px-4">
-                    <input type="text" class="input !h-[42px] px-4">
-                    <input type="text" class="input !h-[42px] px-4">
+                <div v-for="(item, index) in formData" :key="index" class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
+                    <input v-model="item.email" type="text" class="input !h-[42px] px-4">
+                    <input v-model="item.fullname" type="text" class="input !h-[42px] px-4">
+                    <input v-model="item.position" type="text" class="input !h-[42px] px-4">
                 </div>
-                <div class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
-                    <input type="text" class="input !h-[42px] px-4">
-                    <input type="text" class="input !h-[42px] px-4">
-                    <input type="text" class="input !h-[42px] px-4">
-                </div>
-                <div class="px-5 py-6 flex gap-[10px] cursor-pointer w-fit">
+                <div class="px-5 py-6 flex gap-[10px] cursor-pointer w-fit" @click="addInput">
                     <img src="/public/icons/plus.svg">
                     <div class="text-14 text-gray-300">
                         Add Email Address
@@ -56,8 +51,8 @@
                 <button class="desktop-btn-second px-6">
                     Skip This Step
                 </button>
-                <button class="desktop-btn-main px-6">
-                    Invite 2 People
+                <button class="desktop-btn-main px-6" type="submit">
+                    Invite {{ count }} People
                 </button>
             </div>
         </form>
@@ -65,6 +60,29 @@
 </template>
 
 <script setup>
+const count = ref(2)
+
+const formData = ref(
+    Array.from({ length: count.value }, () => ({
+        email: '',
+        fullname: '',
+        position: '',
+    }))
+)
+
+const addInput = () => {
+    count.value++
+    formData.value.push({
+        email: '',
+        fullname: '',
+        position: '',
+    })
+}
+
+const handleSubmit = () => {
+    console.log('Form data: ', formData.value)
+}
+
 definePageMeta({
     layout: 'admin',
 })

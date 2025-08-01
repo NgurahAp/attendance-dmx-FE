@@ -83,15 +83,11 @@
             })
 
             if (result.success) {
-                console.log(result.data);
-
-                const token = useCookie('auth-token');
-                token.value = result.data.data.session_key;
-
-                const role = useCookie('role');
-                role.value = result.data.data.role;
-                
-                await navigateTo('/admin/dashboard');
+                if (result.data.data.role === 'admin') {
+                    await navigateTo('/admin/dashboard')
+                } else {
+                    await navigateTo('/login')
+                }
             } else {
                 console.error(result.error);
                 errorMessage.value = result.message;
