@@ -120,6 +120,12 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+
+const status = ref('loading')
+const message = ref('')
 
 const workType = ref("wfo");
 const working = ref(false);
@@ -176,6 +182,23 @@ const handleClockToggle = () => {
     }
 };
 
+const fetchMemberDashboard = async () => {
+    try {
+        const response = await dashboardService.getMemberDashboard()
+        if (response.success) {
+            invitation.value = response.data;
+            status.value = 'success';
+        } else {
+            status.value = 'error';
+            message.value = response.message || 'Failed to load dashboard';
+        }
+    } catch (err) {
+        console.error('Error fetching dashboard:', err);
+        status.value = 'error';
+        message.value = err.message || 'An error occurred while loading the invitation';
+    }
+}
+
 onMounted(() => {
     const updateClock = () => {
         const date = new Date();
@@ -186,6 +209,8 @@ onMounted(() => {
 
     updateClock();
     intervalId = setInterval(updateClock, 1000);
+
+    fetchMemberDashboard()
 });
 
 onBeforeUnmount(() => {

@@ -21,7 +21,7 @@ export default defineNuxtPlugin(() => {
         },
         (error) => {
             return Promise.reject(error);
-        }
+        }   
     );
 
     api.interceptors.response.use(
