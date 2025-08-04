@@ -134,12 +134,7 @@
             </div>
         </div>
 
-        <!-- Toast/Alert Message -->
-        <div v-if="alertMessage"
-            class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-white font-medium"
-            :class="alertType === 'success' ? 'bg-green-500' : 'bg-red-500'">
-            {{ alertMessage }}
-        </div>
+
     </div>
 </template>
 
@@ -155,8 +150,6 @@ const status = ref('loading')
 const message = ref('')
 const dashboard = ref(null);
 const attendanceLoading = ref(false);
-const alertMessage = ref('');
-const alertType = ref('success'); 
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
 
@@ -314,21 +307,10 @@ const getRemainingTime = () => {
     return `Remaining ${hours}h ${minutes}m`;
 };
 
-// Show alert message
-const showAlert = (message, type = 'success') => {
-    alertMessage.value = message;
-    alertType.value = type;
-
-    // Auto hide after 3 seconds
-    setTimeout(() => {
-        alertMessage.value = '';
-    }, 3000);
-};
-
 // Clock In function
 const clockIn = async () => {
     if (!dashboard.value?.organizationMember?.id) {
-        showAlert('Organization member ID not found', 'error');
+        console.error('Organization member ID not found');
         return;
     }
 
@@ -346,15 +328,14 @@ const clockIn = async () => {
         );
 
         if (response.success) {
-            showAlert('Clock in successful!', 'success');
+            console.log('Clock in successful!');
             // Refresh dashboard data
             await fetchMemberDashboard();
         } else {
-            showAlert(response.message || 'Clock in failed', 'error');
+            console.error('Clock in failed:', response.message);
         }
     } catch (error) {
         console.error('Clock in error:', error);
-        showAlert('An error occurred during clock in', 'error');
     } finally {
         attendanceLoading.value = false;
     }
@@ -363,7 +344,7 @@ const clockIn = async () => {
 // Clock Out function
 const clockOut = async () => {
     if (!dashboard.value?.organizationMember?.id) {
-        showAlert('Organization member ID not found', 'error');
+        console.error('Organization member ID not found');
         return;
     }
 
@@ -381,14 +362,13 @@ const clockOut = async () => {
         );
 
         if (response.success) {
-            showAlert('Clock out successful!', 'success');
+            console.log('Clock out successful!');
             await fetchMemberDashboard();
         } else {
-            showAlert(response.message || 'Clock out failed', 'error');
+            console.error('Clock out failed:', response.message);
         }
     } catch (error) {
         console.error('Clock out error:', error);
-        showAlert('An error occurred during clock out', 'error');
     } finally {
         attendanceLoading.value = false;
     }
@@ -400,7 +380,7 @@ const handleClockToggle = () => {
         return;
     }
     if (attendanceLoading.value) {
-        return; // Prevent multiple clicks during loading
+        return; 
     }
     if (working.value) {
         clockOut();
