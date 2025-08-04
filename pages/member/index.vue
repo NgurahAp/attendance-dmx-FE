@@ -26,7 +26,7 @@
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
                 </div>
                 <div class="text-12 text-gray-300">
-                    {{ dashboard.organization.member_position }}
+                    {{ dashboard.organizationMember.position }}
                 </div>
             </div>
             <div class="ml-auto flex flex-col items-center">
@@ -57,11 +57,11 @@
                 :class="getRingColor()">
                 <div class="center size-[213px] rounded-full border-4 border-opacity-[0.09]" :class="getRingColor()">
                     <div class="center flex-col size-[159px] rounded-full text-white text-center cursor-pointer"
-                        :class="getButtonColor()" @click="handleClockToggle">
+                        :class="getButtonColor()" :disabled="attendanceLoading" @click="handleClockToggle">
                         <div class="text-16 font-bold">
-                            {{ getButtonText() }}
+                            {{ attendanceLoading ? 'LOADING...' : getButtonText() }}
                         </div>
-                        <div class="text-16">
+                        <div v-if="!attendanceLoading" class="text-16">
                             {{ currentTime }}
                         </div>
                     </div>
@@ -133,18 +133,30 @@
                 </div>
             </div>
         </div>
+
+        <!-- Toast/Alert Message -->
+        <div v-if="alertMessage"
+            class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-white font-medium"
+            :class="alertType === 'success' ? 'bg-green-500' : 'bg-red-500'">
+            {{ alertMessage }}
+        </div>
     </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useDashboardService } from '~/service/dashboardService';
+import { useAttendanceService } from '~/service/attendanceService';
 
 const dashboardService = useDashboardService()
+const attendanceService = useAttendanceService()
 
 const status = ref('loading')
 const message = ref('')
 const dashboard = ref(null);
+const attendanceLoading = ref(false);
+const alertMessage = ref('');
+const alertType = ref('success'); 
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
 
@@ -181,7 +193,7 @@ const workType = ref("wfo");
 const currentTime = ref('');
 let intervalId;
 
-// Computed properties untuk menentukan status berdasarkan today_attendance
+// Computed attendance properties
 const todayAttendance = computed(() => {
     return dashboard.value?.today_attendance || [];
 });
@@ -195,17 +207,14 @@ const clockOutRecord = computed(() => {
 });
 
 const working = computed(() => {
-    // User sedang bekerja jika sudah clock in tapi belum clock out
     return clockInRecord.value && !clockOutRecord.value;
 });
 
 const isWorkFinished = computed(() => {
-    // User sudah selesai bekerja jika sudah clock in dan clock out
     return clockInRecord.value && clockOutRecord.value;
 });
 
 const currentWorkType = computed(() => {
-    // Ambil work type dari record clock in jika ada
     if (clockInRecord.value) {
         return clockInRecord.value.type;
     }
@@ -305,22 +314,98 @@ const getRemainingTime = () => {
     return `Remaining ${hours}h ${minutes}m`;
 };
 
-const handleClockToggle = () => {
-    if (isWorkFinished.value) {
-        // Reset untuk hari baru (ini mungkin perlu disesuaikan dengan logika bisnis Anda)
-        // Biasanya ini akan memanggil API untuk reset atau tidak melakukan apa-apa
-        console.log('Work finished - no action needed');
+// Show alert message
+const showAlert = (message, type = 'success') => {
+    alertMessage.value = message;
+    alertType.value = type;
+
+    // Auto hide after 3 seconds
+    setTimeout(() => {
+        alertMessage.value = '';
+    }, 3000);
+};
+
+// Clock In function
+const clockIn = async () => {
+    if (!dashboard.value?.organizationMember?.id) {
+        showAlert('Organization member ID not found', 'error');
         return;
     }
 
+    attendanceLoading.value = true;
+
+    try {
+        const request = {
+            type: workType.value,
+            in_out: "in"
+        };
+
+        const response = await attendanceService.postAttendance(
+            dashboard.value.organizationMember.id,
+            request
+        );
+
+        if (response.success) {
+            showAlert('Clock in successful!', 'success');
+            // Refresh dashboard data
+            await fetchMemberDashboard();
+        } else {
+            showAlert(response.message || 'Clock in failed', 'error');
+        }
+    } catch (error) {
+        console.error('Clock in error:', error);
+        showAlert('An error occurred during clock in', 'error');
+    } finally {
+        attendanceLoading.value = false;
+    }
+};
+
+// Clock Out function
+const clockOut = async () => {
+    if (!dashboard.value?.organizationMember?.id) {
+        showAlert('Organization member ID not found', 'error');
+        return;
+    }
+
+    attendanceLoading.value = true;
+
+    try {
+        const request = {
+            type: currentWorkType.value,
+            in_out: "out"
+        };
+
+        const response = await attendanceService.postAttendance(
+            dashboard.value.organizationMember.id,
+            request
+        );
+
+        if (response.success) {
+            showAlert('Clock out successful!', 'success');
+            await fetchMemberDashboard();
+        } else {
+            showAlert(response.message || 'Clock out failed', 'error');
+        }
+    } catch (error) {
+        console.error('Clock out error:', error);
+        showAlert('An error occurred during clock out', 'error');
+    } finally {
+        attendanceLoading.value = false;
+    }
+};
+
+const handleClockToggle = () => {
+    if (isWorkFinished.value) {
+        console.log('Work finished - no action needed');
+        return;
+    }
+    if (attendanceLoading.value) {
+        return; // Prevent multiple clicks during loading
+    }
     if (working.value) {
-        // User ingin clock out - panggil API clock out
-        console.log('Clock out');
-        // Panggil API clock out di sini
+        clockOut();
     } else {
-        // User ingin clock in - panggil API clock in dengan workType yang dipilih
-        console.log('Clock in with type:', workType.value);
-        // Panggil API clock in di sini
+        clockIn();
     }
 };
 
