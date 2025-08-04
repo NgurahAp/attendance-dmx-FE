@@ -89,9 +89,9 @@
             </div>
         </div>
 
-        <div v-if="(working || isWorkFinished) && workType" class="center flex-col gap-3 mt-11">
+        <div v-if="(working || isWorkFinished) && currentWorkType" class="center flex-col gap-3 mt-11">
             <div v-if="working" class="text-12 font-medium text-gray-300 text-center">
-                Remaining 1h 17m
+                {{ getRemainingTime() }}
             </div>
             <div class="flex items-center justify-between w-[290px] h-[72px] p-4 border border-gray-100 rounded-xl">
                 <div class="flex flex-col gap-3">
@@ -99,10 +99,11 @@
                         Type
                     </div>
                     <div class="flex items-center gap-1">
-                        <div class="size-[7px] rounded-full" :class="workType === 'wfo' ? 'bg-teal' : 'bg-purple'">
+                        <div class="size-[7px] rounded-full"
+                            :class="currentWorkType === 'wfo' ? 'bg-teal' : 'bg-purple'">
                         </div>
                         <div class="text-12 font-medium">
-                            {{ workType === 'wfo' ? 'On-site' : 'Remote' }}
+                            {{ currentWorkType === 'wfo' ? 'On-site' : 'Remote' }}
                         </div>
                     </div>
                 </div>
@@ -111,7 +112,7 @@
                         In
                     </div>
                     <div class="text-12 font-bold">
-                        08:13
+                        {{ getClockInTime() }}
                     </div>
                 </div>
                 <div class="flex flex-col gap-3 text-center">
@@ -119,7 +120,7 @@
                         Out
                     </div>
                     <div class="text-12 font-bold">
-                        {{ isWorkFinished ? '17:35' : '--:--' }}
+                        {{ getClockOutTime() }}
                     </div>
                 </div>
                 <div class="flex flex-col gap-3 text-center">
@@ -127,7 +128,7 @@
                         Hour
                     </div>
                     <div class="text-12 font-bold">
-                        {{ isWorkFinished ? '9h 22m' : '--h --m' }}
+                        {{ getWorkDuration() }}
                     </div>
                 </div>
             </div>
@@ -177,10 +178,39 @@ const formatWorkHours = computed(() => {
 });
 
 const workType = ref("wfo");
-const working = ref(false);
-const isWorkFinished = ref(false);
 const currentTime = ref('');
 let intervalId;
+
+// Computed properties untuk menentukan status berdasarkan today_attendance
+const todayAttendance = computed(() => {
+    return dashboard.value?.today_attendance || [];
+});
+
+const clockInRecord = computed(() => {
+    return todayAttendance.value.find(record => record.in_out === 'in');
+});
+
+const clockOutRecord = computed(() => {
+    return todayAttendance.value.find(record => record.in_out === 'out');
+});
+
+const working = computed(() => {
+    // User sedang bekerja jika sudah clock in tapi belum clock out
+    return clockInRecord.value && !clockOutRecord.value;
+});
+
+const isWorkFinished = computed(() => {
+    // User sudah selesai bekerja jika sudah clock in dan clock out
+    return clockInRecord.value && clockOutRecord.value;
+});
+
+const currentWorkType = computed(() => {
+    // Ambil work type dari record clock in jika ada
+    if (clockInRecord.value) {
+        return clockInRecord.value.type;
+    }
+    return workType.value;
+});
 
 const acronym = (firstName, lastName) => {
     return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
@@ -195,7 +225,7 @@ const getCurrentDate = () => {
 const getRingColor = () => {
     if (working.value) {
         return 'border-black';
-    } else if (workType.value === 'wfo') {
+    } else if (currentWorkType.value === 'wfo') {
         return 'border-teal';
     } else {
         return 'border-purple';
@@ -205,7 +235,7 @@ const getRingColor = () => {
 const getButtonColor = () => {
     if (working.value) {
         return 'bg-black';
-    } else if (workType.value === 'wfo') {
+    } else if (currentWorkType.value === 'wfo') {
         return 'bg-teal';
     } else {
         return 'bg-purple';
@@ -216,16 +246,81 @@ const getButtonText = () => {
     return working.value ? 'CLOCK OUT' : 'CLOCK IN';
 };
 
+const getClockInTime = () => {
+    if (clockInRecord.value) {
+        const time = new Date(clockInRecord.value.time);
+        const hours = String(time.getHours()).padStart(2, '0');
+        const minutes = String(time.getMinutes()).padStart(2, '0');
+        return `${hours}:${minutes}`;
+    }
+    return '--:--';
+};
+
+const getClockOutTime = () => {
+    if (clockOutRecord.value) {
+        const time = new Date(clockOutRecord.value.time);
+        const hours = String(time.getHours()).padStart(2, '0');
+        const minutes = String(time.getMinutes()).padStart(2, '0');
+        return `${hours}:${minutes}`;
+    }
+    return '--:--';
+};
+
+const getWorkDuration = () => {
+    if (clockInRecord.value && clockOutRecord.value) {
+        const clockIn = new Date(clockInRecord.value.time);
+        const clockOut = new Date(clockOutRecord.value.time);
+        const diff = clockOut - clockIn;
+
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+        return `${hours}h ${minutes}m`;
+    }
+    return '--h --m';
+};
+
+const getRemainingTime = () => {
+    if (!clockInRecord.value || !dashboard.value?.organization?.end_hours) {
+        return 'Remaining time not available';
+    }
+
+    const clockIn = new Date(clockInRecord.value.time);
+    const today = new Date();
+    const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':');
+
+    const endTime = new Date(today);
+    endTime.setHours(parseInt(endHour), parseInt(endMinute), 0, 0);
+
+    const now = new Date();
+    const remaining = endTime - now;
+
+    if (remaining <= 0) {
+        return 'Overtime';
+    }
+
+    const hours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+
+    return `Remaining ${hours}h ${minutes}m`;
+};
+
 const handleClockToggle = () => {
     if (isWorkFinished.value) {
-        working.value = false;
-        isWorkFinished.value = false;
-        workType.value = 'wfo';
-    } else if (working.value) {
-        working.value = false;
-        isWorkFinished.value = true;
+        // Reset untuk hari baru (ini mungkin perlu disesuaikan dengan logika bisnis Anda)
+        // Biasanya ini akan memanggil API untuk reset atau tidak melakukan apa-apa
+        console.log('Work finished - no action needed');
+        return;
+    }
+
+    if (working.value) {
+        // User ingin clock out - panggil API clock out
+        console.log('Clock out');
+        // Panggil API clock out di sini
     } else {
-        working.value = true;
+        // User ingin clock in - panggil API clock in dengan workType yang dipilih
+        console.log('Clock in with type:', workType.value);
+        // Panggil API clock in di sini
     }
 };
 
