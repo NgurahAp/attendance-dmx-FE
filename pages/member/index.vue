@@ -133,9 +133,11 @@
                 </div>
             </div>
         </div>
-
-
     </div>
+
+    <!-- Modal Clock Out -->
+    <ModalClockOut :show="showClockOutModal" :remaining-time="getRemainingTime()" :loading="attendanceLoading"
+        @close="showClockOutModal = false" @confirm="handleConfirmClockOut" />
 </template>
 
 <script setup>
@@ -150,6 +152,7 @@ const status = ref('loading')
 const message = ref('')
 const dashboard = ref(null);
 const attendanceLoading = ref(false);
+const showClockOutModal = ref(false);
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
 
@@ -212,6 +215,22 @@ const currentWorkType = computed(() => {
         return clockInRecord.value.type;
     }
     return workType.value;
+});
+
+// Check if current time is before end hours
+const isBeforeEndHours = computed(() => {
+    if (!dashboard.value?.organization?.end_hours) {
+        return false;
+    }
+
+    const now = new Date();
+    const today = new Date();
+    const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':');
+
+    const endTime = new Date(today);
+    endTime.setHours(parseInt(endHour), parseInt(endMinute), 0, 0);
+
+    return now < endTime;
 });
 
 const acronym = (firstName, lastName) => {
@@ -304,7 +323,7 @@ const getRemainingTime = () => {
     const hours = Math.floor(remaining / (1000 * 60 * 60));
     const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
 
-    return `Remaining ${hours}h ${minutes}m`;
+    return `${hours}h ${minutes}m`;
 };
 
 // Clock In function
@@ -364,6 +383,7 @@ const clockOut = async () => {
         if (response.success) {
             console.log('Clock out successful!');
             await fetchMemberDashboard();
+            showClockOutModal.value = false;
         } else {
             console.error('Clock out failed:', response.message);
         }
@@ -380,13 +400,22 @@ const handleClockToggle = () => {
         return;
     }
     if (attendanceLoading.value) {
-        return; 
+        return;
     }
     if (working.value) {
-        clockOut();
+        // Check if it's before end hours
+        if (isBeforeEndHours.value) {
+            showClockOutModal.value = true;
+        } else {
+            clockOut();
+        }
     } else {
         clockIn();
     }
+};
+
+const handleConfirmClockOut = () => {
+    clockOut();
 };
 
 const fetchMemberDashboard = async () => {
