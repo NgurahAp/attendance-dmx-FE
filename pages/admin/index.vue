@@ -59,7 +59,8 @@
     import { useForm } from 'vee-validate';
     import * as yup from 'yup';
     import { useAuthService } from '~/service/authService';
-
+    
+    const router = useRouter();
     const isSubmitting = ref(false);
     const errorMessage = ref('');
 
@@ -82,11 +83,34 @@
                 password: formValues.password,
             })
 
-            if (result.success) {
+            if (result.success) {                
+                const organization = result.data.data.organizations[0];
+                
+                const orgData = useCookie('organization-data', { 
+                    maxAge: 60 * 60 * 24,
+                    serialize: JSON.stringify,
+                    deserialize: JSON.parse
+                });
+                orgData.value = organization;
+                
+                const userData = useCookie('user-data', { 
+                    maxAge: 60 * 60 * 24,
+                    serialize: JSON.stringify,
+                    deserialize: JSON.parse
+                });
+                userData.value = {
+                    email: result.data.data.email,
+                    role: result.data.data.role,
+                };
+                
                 if (result.data.data.role === 'admin') {
-                    await navigateTo('/admin/dashboard')
+                    if (!organization.start_hours) {
+                        await router.push('/admin/dashboard/invite-member')
+                    } else {
+                        await router.push('/admin/dashboard')
+                    }
                 } else {
-                    await navigateTo('/login')
+                    await router.push('/login')
                 }
             } else {
                 console.error(result.error);

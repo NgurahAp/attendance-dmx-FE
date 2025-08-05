@@ -60,6 +60,35 @@ export class OrganizationService {
       };
     }
   }
+
+  async inviteMember(organizationId, formData) {
+    try {
+      const response = await this.api.post(`/organizations/${organizationId}/invite`, formData);
+      return {
+        success: true,
+        data: response.data,
+        message: 'Invite member successful',
+      }
+    } catch (error) {
+      console.error('Invite member error:', error)
+
+      let errorMessage = 'Invite member failed';
+
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
+      } else if (error.request) {
+        errorMessage = 'Network error. Please check your connection.';
+      } else {
+        errorMessage = 'An unexpected error occurred'
+      }
+
+      return {
+        success: false,
+        error: error.response?.data || error.message,
+        message: errorMessage,
+      }
+    }
+  }
 }
 
 export const useOrganizationService = () => {

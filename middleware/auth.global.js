@@ -6,7 +6,7 @@ export default defineNuxtRouteMiddleware((to) => {
             return;
         }
 
-        if (to.path.startsWith('/admin')) {
+        if (to.path.startsWith('/admin/dashboard')) {
             return navigateTo('/admin');
         }
 

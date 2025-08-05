@@ -96,10 +96,14 @@ const sidebarLinks = [
 ]
 
 const logout = () => {
-    const token = useCookie('auth-token')
-    token.value = null
+    const token = useCookie('auth-token');
+    const organization = useCookie('organization-data');
+    const user = useCookie('user-data');
+    token.value = null;
+    organization.value = null;
+    user.value = null;
 
-    return navigateTo('/admin')
+    return navigateTo('/admin');
 }
 
 </script>
