@@ -57,13 +57,13 @@
                 </div>
             </div>  
             <div class="flex items-center justify-between">
-                <div class="text-blue font-medium">
+                <NuxtLink to="/admin/dashboard/invite-member" class="text-blue font-medium">
                     Back to Invite
-                </div>
+                </NuxtLink>
                 <div class="flex gap-3">
-                    <button class="desktop-btn-second px-6">
+                    <NuxtLink to="/admin/dashboard" class="desktop-btn-second px-6">
                         Skip This Step
-                    </button>
+                    </NuxtLink>
                     <button class="desktop-btn-main px-6">
                         Update Work Detail
                     </button>
@@ -74,6 +74,7 @@
 </template>
 
 <script setup>
+
 definePageMeta({
     layout: 'admin'
 })
