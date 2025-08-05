@@ -83,25 +83,12 @@
                 password: formValues.password,
             })
 
-            if (result.success) {                
+            if (result.success) {
+                console.log(result.data)
                 const organization = result.data.data.organizations[0];
-                
-                const orgData = useCookie('organization-data', { 
-                    maxAge: 60 * 60 * 24,
-                    serialize: JSON.stringify,
-                    deserialize: JSON.parse
-                });
-                orgData.value = organization;
-                
-                const userData = useCookie('user-data', { 
-                    maxAge: 60 * 60 * 24,
-                    serialize: JSON.stringify,
-                    deserialize: JSON.parse
-                });
-                userData.value = {
-                    email: result.data.data.email,
-                    role: result.data.data.role,
-                };
+                const phoneNumber = result.data.data.phone_number;
+                localStorage.setItem('organization-data', JSON.stringify(organization));
+                localStorage.setItem('phone-number', phoneNumber);
                 
                 if (result.data.data.role === 'admin') {
                     if (!organization.start_hours) {

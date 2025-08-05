@@ -17,24 +17,30 @@
         <div class="text-12 text-gray-300 mb-20">
             Enter your organization’s work detail to proceed with setup.
         </div>
-        <form>
+        <div v-if="errorMessage" class="text-red text-14 mb-4 p-3">
+            {{ errorMessage }}
+        </div>
+        <div v-if="successMessage" class="text-teal text-14 mb-4 p-3">
+            {{ successMessage }}
+        </div>
+        <form @submit="onSubmit">
             <div class="flex justify-between mb-[140px]">
                 <div class="flex flex-col gap-6">
                     <div>
-                        <label for="" class="form-label">
+                        <label for="start_hours" class="form-label">
                             Working Hours
                         </label>
                         <div class="flex items-center gap-5">
-                            <input type="text" class="w-[178px] input px-4">
+                            <InputTime name="start_hours" classes="w-[178px] input px-4" />
                             <div>:</div>
-                            <input type="text" class="w-[178px] input px-4">
+                            <InputTime name="end_hours" classes="w-[178px] input px-4" />
                         </div>
                     </div>
                     <div>
-                        <label for="" class="form-label">
+                        <label for="cut_off_date" class="form-label">
                             Cut Off Date
                         </label>
-                        <input type="text" class="w-[400px] input px-4">
+                        <InputText type="text" name="cut_off_date" classes="w-[400px] input px-4" />
                     </div>
                 </div>
                 <div class="border-2 border-gray-75 rounded-lg w-[327px] h-fit">
@@ -43,19 +49,19 @@
                     </div>
                     <div class="p-6 flex items-center gap-6">
                         <div class="size-[70px] center border-2 border-gray-75 rounded-lg">
-                            <img src="/public/logo.png" class="h-[10px]">
+                            <img :src="organizationInfo.logoUrl" class="h-[10px]">
                         </div>
                         <div>
                             <div class="font-medium">
-                                Dreamaxtion
+                                {{ organizationInfo.name }}
                             </div>
                             <div class="text-12 font-semibold text-gray-300">
-                                +628 88300 0093
+                                {{ organizationNumber }}
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>  
+            </div>
             <div class="flex items-center justify-between">
                 <NuxtLink to="/admin/dashboard/invite-member" class="text-blue font-medium">
                     Back to Invite
@@ -64,8 +70,9 @@
                     <NuxtLink to="/admin/dashboard" class="desktop-btn-second px-6">
                         Skip This Step
                     </NuxtLink>
-                    <button class="desktop-btn-main px-6">
-                        Update Work Detail
+                    <button class="desktop-btn-main px-6" :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }"
+                        type="submit" :disabled="isSubmitting">
+                        {{ isSubmitting ? 'Updating...' : 'Update Work Detail' }}
                     </button>
                 </div>
             </div>
@@ -74,6 +81,101 @@
 </template>
 
 <script setup>
+import { useForm } from 'vee-validate';
+import * as yup from 'yup';
+import { useOrganizationService } from '~/service/organizationService';
+
+const organizationService = useOrganizationService();
+const router = useRouter();
+
+const isSubmitting = ref(false);
+const errorMessage = ref('');
+const successMessage = ref('');
+const orgData = ref(null);
+const phoneNumber = ref(null)
+
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data');
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        router.push('/admin');
+        return;
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+
+    try {
+        const number = localStorage.getItem('phone-number');
+        phoneNumber.value = number;
+    } catch (error) {
+        console.error('Failed to get phone number from localStorage:', error);
+        phoneNumber.value = null;
+    }
+})
+
+const organizationId = computed(() => {
+    return orgData.value?.id;
+});
+
+const organizationInfo = computed(() => {
+    return {
+        logoUrl: orgData.value?.logo
+            ? `http://localhost:5005/uploads/${orgData.value.logo}`
+            : '/logo.png',
+        name: orgData.value?.name || 'Loading...'
+    };
+});
+
+const organizationNumber = computed(() => phoneNumber.value || 'N/A');
+
+const { handleSubmit } = useForm({
+    validationSchema: yup.object({
+        start_hours: yup.string(),
+        end_hours: yup.string(),
+        cut_off_date: yup.string().required('Cut off date is required')
+    })
+})
+
+const onSubmit = handleSubmit(async (formValues) => {
+    try {
+        isSubmitting.value = true;
+        errorMessage.value = '';
+        successMessage.value = '';
+
+        if (!organizationId.value) {
+            errorMessage.value = 'Organization ID not found. Please login again.';
+            return;
+        }
+
+        const formatTime = (time) => {
+            return time.length === 5 ? `${time}:00` : time;
+        };
+
+        const result = await organizationService.updateOrganization(organizationId.value, {
+            start_hours: formatTime(formValues.start_hours),
+            end_hours: formatTime(formValues.end_hours),
+            cut_off_date: formValues.cut_off_date,
+        });
+
+        if (result.success) {
+            successMessage.value = result.message || 'Organization updated successfully!';
+            setTimeout(() => {
+                router.push('/admin/dashboard');
+            }, 2000);
+        } else {
+            errorMessage.value = result.message || 'Failed to update organization. Please try again.';
+        }
+    } catch (error) {
+        console.error('Update organization error:', error)
+        errorMessage.value = 'An unexpected error occurred. Please try again.';
+    } finally {
+        isSubmitting.value = false;
+    }
+});
 
 definePageMeta({
     layout: 'admin'

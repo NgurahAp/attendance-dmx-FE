@@ -83,16 +83,26 @@ const organizationService = useOrganizationService();
 const isSubmitting = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
-
+const orgData = ref(null);
 const members = ref([
     { email: '', fullname: '', position: '' },
     { email: '', fullname: '', position: '' },
 ]);
 
-const orgData = useCookie('organization-data', {
-    serialize: JSON.stringify,
-    deserialize: JSON.parse,
-});
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data');
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        router.push('/admin');
+        return;
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+})
 
 const organizationId = computed(() => {
     return orgData.value?.id;

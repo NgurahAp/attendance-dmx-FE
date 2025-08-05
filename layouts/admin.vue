@@ -97,11 +97,10 @@ const sidebarLinks = [
 
 const logout = () => {
     const token = useCookie('auth-token');
-    const organization = useCookie('organization-data');
-    const user = useCookie('user-data');
     token.value = null;
-    organization.value = null;
-    user.value = null;
+
+    localStorage.removeItem('organization-data')
+    localStorage.removeItem('phone-number')
 
     return navigateTo('/admin');
 }

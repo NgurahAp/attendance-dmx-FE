@@ -89,6 +89,64 @@ export class OrganizationService {
       }
     }
   }
+
+  async getOrganization() {
+    try {
+      const response = await this.api.get('/organizations');
+      return {
+        success: true,
+        data: response.data,
+        message: 'Get organization successful'
+      }
+    } catch (error) {
+      console.error('Get organization error', error);
+
+      let errorMessage = 'Get organization failed';
+
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
+      } else if (error.request) {
+        errorMessage = 'Network error. Please check your connection.';
+      } else {
+        errorMessage = 'An unexpected error occurred';
+      }
+
+      return {
+        success: false,
+        error: error.response?.data || error.message,
+        message: errorMessage,
+      }
+    }
+  }
+
+  async updateOrganization(organizationId, formData) {
+    try {
+      const response = await this.api.put(`/organizations/${organizationId}`, formData);
+      return {
+        success: true,
+        data: response.data,
+        message: 'Update organization succesful'
+      }
+    } catch (error) {
+      console.error('Update organization error', error);
+
+      let errorMessage = 'Update organization failed';
+
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
+      } else if (error.request) {
+        errorMessage = 'Network error. Please check your connection.';
+      } else {
+        errorMessage = 'An unexpected error occurred';
+      }
+
+      return {
+        success: true,
+        error: error.response?.data || error.message,
+        message: errorMessage,
+      }
+    }
+  }
 }
 
 export const useOrganizationService = () => {
