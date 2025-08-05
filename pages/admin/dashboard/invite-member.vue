@@ -41,11 +41,16 @@
                         Position
                     </div>
                 </div>
-                <div v-for="(item, index) in members" :key="index"
-                    class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
-                    <InputText :name="`members[${index}].email`" type="text" classes="input w-full !h-[42px] px-4" />
-                    <InputText :name="`members[${index}].fullname`" type="text" classes="input w-full !h-[42px] px-4" />
-                    <InputText :name="`members[${index}].position`" type="text" classes="input w-full !h-[42px] px-4" />
+                <div v-for="(item, index) in members" :key="index" class="grid grid-cols-3 gap-5 px-5 py-3 border-t border-t-gray-75">
+                    <div class="flex flex-col">
+                        <InputText :name="`members[${index}].email`" type="text" classes="input w-full !h-[42px] px-4" />
+                    </div>
+                    <div class="flex flex-col">
+                        <InputText :name="`members[${index}].fullname`" type="text" classes="input w-full !h-[42px] px-4" />
+                    </div>
+                    <div class="flex flex-col">
+                        <InputText :name="`members[${index}].position`" type="text" classes="input w-full !h-[42px] px-4" />
+                    </div>
                 </div>
                 <div class="px-5 py-6 flex gap-[10px] cursor-pointer w-fit" @click="addMember">
                     <img src="/public/icons/plus.svg">
