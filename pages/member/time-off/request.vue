@@ -25,7 +25,7 @@
             <label for="date" class="form-label">
                 Select Dates
             </label>
-            <InputDate classes="input w-full pl-12"></InputDate>
+            <VueDatePicker v-model="date" :enable-time-picker="false" utc></VueDatePicker>
         </div>
         <div>
             <label for="note" class="form-label">
@@ -39,7 +39,7 @@
             </label>
             <InputFileUpload></InputFileUpload>
         </div>
-        <div class="fixed bottom-[130px] w-[342px] mx-auto">
+        <div class="fixed bottom-[130px] w-[342px] mx-auto" @click="testValue">
             <div class="mobile-btn-main">
                 Request Time Off
             </div>
@@ -48,6 +48,12 @@
 </template>
 
 <script setup>
+const date = ref();
+
+const testValue = () => {
+    console.log(date.value)
+}
+
 definePageMeta({
     layout: 'member'
 })

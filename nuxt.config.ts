@@ -8,7 +8,7 @@ export default defineNuxtConfig({
     },
     // Fix untuk FormData error
     build: {
-        transpile: ['form-data']
+        transpile: ['form-data', '@vuepic/vue-datepicker']
     },
     compatibilityDate: "2025-05-15",
     devtools: {
