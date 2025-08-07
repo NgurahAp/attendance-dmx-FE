@@ -1,18 +1,28 @@
 <template>
-    <div>
+    <!-- Loading State -->
+    <div v-if="status === 'loading'" class="flex items-center justify-center min-h-screen">
+        <div class="text-16">Loading ...</div>
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="status === 'error'" class="flex flex-col items-center justify-center min-h-screen">
+        <div class="text-16 text-red-500 mb-4">{{ message }}</div>
+    </div>
+
+    <div v-else-if="status === 'success'">
         <div
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
             <div class="bg-black rounded-full size-10 center">
                 <div class="text-12 text-white font-bold">
-                    {{ acronym(member.data.firstName, member.data.lastName) }}
+                    {{ acronym(dashboard.user.first_name, dashboard.user.last_name) }}
                 </div>
             </div>
             <div>
                 <div class="text-14 font-medium">
-                    {{ member.data.firstName }} {{ member.data.lastName }}
+                    {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
                 </div>
                 <div class="text-12 text-gray-300">
-                    {{ member.data.position }}
+                    {{ dashboard.organizationMember.position }}
                 </div>
             </div>
             <div class="ml-auto flex flex-col items-center">
@@ -22,7 +32,7 @@
                 <div class="flex items-center gap-2">
                     <img src="/public/icons/umbrella.svg" class="w-3 h-[11px]" />
                     <div class="text-14 font-medium">
-                        {{ member.data.balance }}
+                        {{ dashboard.off_balance }}
                     </div>
                 </div>
             </div>
@@ -85,10 +95,16 @@
 </template>
 
 <script setup>
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+
+const status = ref('loading')
+const message = ref('')
+const dashboard = ref(null)
 const showModal = ref(false)
 const selectedItem = ref(null)
 
-const { data: member } = await useFetch('/api/members', { method: 'get' });
 const { data: timeoff } = await useFetch('/api/timeoff', { method: 'get' });
 
 const acronym = (firstName, lastName) => {
@@ -119,7 +135,6 @@ const formatRangeDates = (dates) => {
     return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
 };
 
-
 const handleCardClick = (item) => {
     if (item.status === 'rejected') {
         selectedItem.value = item
@@ -144,6 +159,27 @@ const getStatusClass = (status) => {
             return ''
     }
 }
+
+const fetchMemberDashboard = async () => {
+    try {
+        const response = await dashboardService.getMemberDashboard()
+        if (response.success) {
+            dashboard.value = response.data.data;
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load dashboard'
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard:', err)
+        status.value = 'error'
+        message.value = error.message || 'An error occurred while loading the dashboard'
+    }
+}
+
+onMounted(() => {
+    fetchMemberDashboard()
+})
 
 definePageMeta({
     layout: 'member'

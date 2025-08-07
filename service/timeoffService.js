@@ -1,0 +1,43 @@
+export class timeOffService {
+    constructor(api) {
+        this.api = api;
+    }
+
+    async requestTimeOff(organizationId, formData) {
+        try {
+            const response = await this.api.post(`/organizations/${organizationId}/time-off`, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+            return {
+                success: true,
+                data: response.data,
+                message: 'Request time off successful',
+            };
+        } catch (error) {
+            console.error('Request time off error:', error);
+
+            let errorMessage = 'Request time off failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
+}
+
+export const useTimeOffService = () => {
+    const { $api } = useNuxtApp();
+    return new timeOffService($api);
+};
