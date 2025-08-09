@@ -46,7 +46,7 @@
                 <label for="date" class="form-label">
                     Select Dates
                 </label>
-                <Field name="date" :rules="validateDate" v-slot="{ field, errorMessage }">
+                <Field name="date" v-slot="{ field, errorMessage }">
                     <VueDatePicker 
                         v-model="field.value" 
                         :name="field.name"
@@ -64,7 +64,7 @@
                 <label for="note" class="form-label">
                     Note
                 </label>
-                <Field name="note" :rules="validateNote" v-slot="{ field, errorMessage }">
+                <Field name="note" v-slot="{ field, errorMessage }">
                     <textarea 
                         v-model="field.value"
                         :name="field.name"
@@ -83,7 +83,7 @@
                 <label for="document" class="form-label">
                     Document<span class="text-12 text-gray-200 ml-2">Optional</span>
                 </label>
-                <Field name="document" :rules="validateDocument" v-slot="{ field, errorMessage }">
+                <Field name="document" v-slot="{ field, errorMessage }">
                     <InputFileUpload 
                         :name="field.name"
                         @update:model-value="field.onChange"
@@ -145,6 +145,7 @@ const validationSchema = yup.object({
     document: yup
         .mixed()
         .optional()
+        .nullable()
         .test('file-type', 'Please upload a valid file (PDF, JPG, PNG)', function(value) {
             if (!value) return true;
             const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
