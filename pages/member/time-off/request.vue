@@ -41,7 +41,7 @@
             {{ successMessage }}
         </div>
 
-        <Form @submit="onSubmit" class="flex flex-col gap-6 text-left w-full" v-slot="{ errors, values }">
+        <Form @submit="onSubmit" :validation-schema="validationSchema" class="flex flex-col gap-6 text-left w-full" v-slot="{ errors, values }">
             <div>
                 <label for="date" class="form-label">
                     Select Dates
@@ -125,59 +125,6 @@ const errorMessage = ref('');
 const successMessage = ref('');
 const status = ref('loading');
 const dashboard = ref(null);
-
-const validateDate = (value) => {
-    if (!value) {
-        return 'Please select a date';
-    }
-    
-    const selectedDate = new Date(value);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    if (selectedDate < today) {
-        return 'Please select a future date';
-    }
-    
-    return true;
-};
-
-const validateNote = (value) => {
-    if (!value || value.trim().length === 0) {
-        return 'Please provide a reason for your time off';
-    }
-    
-    if (value.trim().length < 10) {
-        return 'Note must be at least 10 characters long';
-    }
-    
-    if (value.trim().length > 500) {
-        return 'Note must not exceed 500 characters';
-    }
-    
-    return true;
-};
-
-const validateDocument = (value) => {
-    if (!value) {
-        return true;
-    }
-    
-    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    
-    if (value instanceof File) {
-        if (!allowedTypes.includes(value.type)) {
-            return 'Please upload a valid file (PDF, JPG, PNG)';
-        }
-        
-        if (value.size > maxSize) {
-            return 'File size must not exceed 5MB';
-        }
-    }
-    
-    return true;
-};
 
 const validationSchema = yup.object({
     date: yup
