@@ -269,30 +269,34 @@ const getButtonText = () => {
 
 const getClockInTime = () => {
     if (clockInRecord.value) {
-        const time = new Date(clockInRecord.value.time);
-        const hours = String(time.getHours()).padStart(2, '0');
-        const minutes = String(time.getMinutes()).padStart(2, '0');
-        return `${hours}:${minutes}`;
+        const [hours, minutes] = clockInRecord.value.time.split(':');
+        return `${hours}:${minutes}`
     }
     return '--:--';
 };
 
 const getClockOutTime = () => {
     if (clockOutRecord.value) {
-        const time = new Date(clockOutRecord.value.time);
-        const hours = String(time.getHours()).padStart(2, '0');
-        const minutes = String(time.getMinutes()).padStart(2, '0');
-        return `${hours}:${minutes}`;
+        const [hours, minutes] = clockOutRecord.value.time.split(':');
+        return `${hours}:${minutes}`
     }
     return '--:--';
 };
 
+const toDateTime = (dateInput, timeStr) => {
+    const dateObj = new Date(dateInput);
+    const yyyy = dateObj.getFullYear();
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    return new Date(`${yyyy}-${mm}-${dd}T${timeStr}`);
+};
+
 const getWorkDuration = () => {
     if (clockInRecord.value && clockOutRecord.value) {
-        const clockIn = new Date(clockInRecord.value.time);
-        const clockOut = new Date(clockOutRecord.value.time);
-        const diff = clockOut - clockIn;
+        const clockIn = toDateTime(clockInRecord.value.date, clockInRecord.value.time);
+        const clockOut = toDateTime(clockOutRecord.value.date, clockOutRecord.value.time);
 
+        const diff = clockOut - clockIn;
         const hours = Math.floor(diff / (1000 * 60 * 60));
         const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 

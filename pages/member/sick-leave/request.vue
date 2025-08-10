@@ -97,10 +97,10 @@
 
             <button 
                 type="submit" 
-                :disabled="isSubmitting || Object.keys(errors).length > 0" 
+                :disabled="isSubmitting || dashboard.off_balance === 0" 
                 class="fixed bottom-[130px] w-[342px] mx-auto"
                 :class="{ 
-                    'opacity-50 cursor-not-allowed': isSubmitting || Object.keys(errors).length > 0 
+                    'opacity-50 cursor-not-allowed': isSubmitting || dashboard.off_balance === 0 
                 }"
             >
                 <div class="mobile-btn-main">
