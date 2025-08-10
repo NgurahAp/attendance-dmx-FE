@@ -40,12 +40,12 @@
         <div class="text-14 font-semibold mb-[21px]">
             Sick Leave History
         </div>
-        <div v-for="(item, index) in timeoff.data" :key="index" @click="handleCardClick(item)"
+        <div v-for="(item, index) in timeOffHistory.data" :key="index" @click="handleCardClick(item)"
             class="w-full border-b border-b-gray-100 pt-4 pb-6"
             :class="{ 'cursor-pointer': item.status === 'rejected' }">
             <div class="flex justify-between mb-[10px]">
                 <div class="text-14 font-semibold">
-                    {{ formatRangeDates(item.rangeDates) }}
+                    {{ formatRangeDates(item.range_dates) }}
                 </div>
                 <div class="text-14 font-semibold" :class="getStatusClass(item.status)">
                     {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
@@ -60,7 +60,7 @@
                         Requested
                     </div>
                     <div class="text-12">
-                        {{ formatRangeDates(item.createdAt) }}
+                        {{ formatRangeDates(item.created_at) }}
                     </div>
                 </div>
                 <div v-if="item.status !== 'pending'">
@@ -68,7 +68,7 @@
                         {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
                     </div>
                     <div class="text-12">
-                        {{ formatRangeDates(item.updatedAt) }}
+                        {{ formatRangeDates(item.updated_at) }}
                     </div>
                 </div>
                 <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
@@ -96,16 +96,17 @@
 
 <script setup>
 import { useDashboardService } from '~/service/dashboardService';
+import { useTimeOffService } from '~/service/timeoffService';
 
 const dashboardService = useDashboardService()
+const timeOffService = useTimeOffService()
 
 const status = ref('loading')
 const message = ref('')
 const dashboard = ref(null)
 const showModal = ref(false)
 const selectedItem = ref(null)
-
-const { data: timeoff } = await useFetch('/api/timeoff', { method: 'get' });
+const timeOffHistory = ref([])
 
 const acronym = (firstName, lastName) => {
     return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
@@ -171,14 +172,32 @@ const fetchMemberDashboard = async () => {
             message.value = response.message || 'Failed to load dashboard'
         }
     } catch (error) {
-        console.error('Error fetching dashboard:', err)
+        console.error('Error fetching dashboard:', error)
         status.value = 'error'
         message.value = error.message || 'An error occurred while loading the dashboard'
     }
 }
 
-onMounted(() => {
-    fetchMemberDashboard()
+const fetchTimeOffHistory = async () => {
+    try {
+        const response = await timeOffService.retrievedTimeOff(dashboard.value.organization.id, 'sick_leave')
+        if (response.success) {
+            timeOffHistory.value = response.data;
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to retrieved sick leave'
+        }
+    } catch (error) {
+        console.error('Error retrieved sick leave:', error)
+        status.value = 'error'
+        message.value = error.message || 'An error occurred while loading the dashboard'
+    }
+}
+
+onMounted(async () => {
+    await fetchMemberDashboard()
+    await fetchTimeOffHistory()
 })
 
 definePageMeta({
