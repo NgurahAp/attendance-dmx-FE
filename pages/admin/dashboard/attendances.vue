@@ -1,5 +1,5 @@
 <template>
-    <div class="p-12">
+    <div class="p-12" v-if="dashboard">
         <div class="flex items-center justify-between mb-12">
             <div>
                 <div class="text-24 font-semibold mb-2">
@@ -9,12 +9,12 @@
                     View and manage daily check-ins, absences, and working hours
                 </div>
             </div>
-            <div class="px-12 py-4 border rounded-lg">
-                <input type="date">
+            <div>
+                <VueDatePicker v-model="date" :enable-time-picker="false" utc />
             </div>
         </div>
-        <div class="grid grid-cols-3 gap-6 mb-6">
-            <div class="col-span-2 p-6 border border-gray-100 rounded-2xl">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+            <div class="xl:col-span-2 p-6 border border-gray-100 rounded-2xl">
                 <div class="flex items-center gap-3 mb-8">
                     <div class="size-8 border rounded center">
                         <img src="/public/icons/clock-black.svg">
@@ -27,14 +27,14 @@
                     <div>
                         <div class="flex items-center gap-5">
                             <div class="text-32 font-semibold">
-                                08:46
+                                {{ getCurrentTime }}
                             </div>
                             <div class="text-12 font-medium text-gray-300 bg-gray-75 px-2 py-1 rounded-2xl">
-                                On Work
+                                {{ handleWorkStatus }}
                             </div>
                         </div>
                         <div class="text-12 font-medium text-gray-300">
-                            -8h 14m
+                            {{ getRemainingTime }}
                         </div>
                     </div>
                     <div class="center flex-col gap-3">
@@ -113,7 +113,7 @@
                             Time Off
                         </div>
                         <div class="font-semibold">
-                            1
+                            {{ dashboard.todays_off.paid_leave.count }}
                         </div>
                     </div>
                     <div class="flex justify-between border-y border-y-gray-75 px-6 py-4">
@@ -121,13 +121,13 @@
                             Sick Leave
                         </div>
                         <div class="font-semibold">
-                            2
+                            {{ dashboard.todays_off.sick_leave.count }}
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="border border-gray-100 rounded-2xl py-6 mb-6">
+        <div class="border border-gray-100 rounded-2xl py-6 mb-6 overflow-x-auto">
             <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
                 <div class="w-1/6">
                     Employee ID
@@ -145,22 +145,22 @@
                     Status
                 </div>
             </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
+            <div v-for="(item, index) in dashboard.todays_attendance.clocked_in" :key="index" class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
                 <div class="w-1/6">
-                    1440003220
+                    {{ index }}
                 </div>
                 <div class="w-1/6 flex gap-3 items-center">
                     <div class="size-8 rounded-full bg-gray-100"></div>
                     <div>
-                        Fiqri Suminto
+                        {{ item.first_name }} {{ item.last_name }}
                     </div>
                 </div>
                 <div class="w-1/6">
-                    Frontend Developer
+                    {{ item.position }}
                 </div>
                 <div class="w-2/6 flex items-center relative">
                     <div>
-                        08:13
+                        {{ getClockInTime(item.attendance.time) }}
                     </div>
                     <div class="flex items-center relative mx-2">
                         <div class="w-[121px] border-t border-gray-200"></div>
@@ -299,11 +299,109 @@
 </template>
 
 <script setup>
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+
 const showModal = ref(false)
+const status = ref('loading')
+const message = ref('')
+const dashboard = ref(null)
+const date = ref(new Date())
+
+let intervalId;
+
+const getCurrentTime = computed(() =>
+    date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+);
+
+const getRemainingTime = computed(() => {
+    if (!dashboard.value?.organization?.end_hours) {
+        return 'Remaining time not available';
+    }
+
+    const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':');
+    const endTime = new Date(date.value);
+    endTime.setHours(parseInt(endHour), parseInt(endMinute), 0, 0);
+
+    const remaining = endTime - date.value;
+    if (remaining <= 0) return 'Work hours ended';
+
+    const hours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+
+    return `-${hours}h ${minutes}m`;
+});
+
+const handleWorkStatus = computed(() => {
+    if (getRemainingTime.value === 'Work hours ended') {
+        return 'Off Work'
+    } else if (getRemainingTime.value === 'Remaining time not available') {
+        return 'Holiday'
+    } else {
+        return 'On Work'
+    }
+})
+
+const formatRangeDates = computed(() => (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+});
+
+const getClockInTime = (clock_in) => {
+    if (!clock_in) return '-';
+    const [hours, minutes] = clock_in.split(':');
+    return `${hours}:${minutes}`;
+};
 
 const closeModal = () => {
     showModal.value = false
 }
+
+const fetchAdminDashboard = async () => {
+    try {
+        const response = await dashboardService.getAdminDashboard()
+        if (response.success) {
+            console.log(response.data)
+            dashboard.value = response.data.data
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load dashboard'
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard:', error);
+        status.value = 'error';
+        message.value = error.message || 'An error occurred while loading the dashboard';
+    }
+}
+
+onMounted(() => {
+    intervalId = setInterval(() => {
+        date.value = new Date();
+    }, 1000);
+
+    fetchAdminDashboard();
+});
+
+onUnmounted(() => {
+    clearInterval(intervalId);
+});
 
 definePageMeta({
     layout: 'admin'

@@ -47,8 +47,8 @@
                 <div class="text-14 font-semibold">
                     {{ formatRangeDates(item.range_dates) }}
                 </div>
-                <div class="text-14 font-semibold" :class="getStatusClass(item.status)">
-                    {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
+                <div class="text-14 font-semibold capitalize" :class="getStatusClass(item.status)">
+                    {{ item.status }}
                 </div>
             </div>
             <div class="text-12 text-gray-300 mb-6">
@@ -64,8 +64,8 @@
                     </div>
                 </div>
                 <div v-if="item.status !== 'pending'">
-                    <div class="text-10 font-medium text-gray-300">
-                        {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
+                    <div class="text-10 font-medium text-gray-300 capitalize">
+                        {{ item.status }}
                     </div>
                     <div class="text-12">
                         {{ formatRangeDates(item.updated_at) }}

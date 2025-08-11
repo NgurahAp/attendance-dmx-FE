@@ -1,6 +1,6 @@
 <template>
-    <div class="p-12">
-        <div class="flex items-center justify-between mb-12">
+    <div class="p-12" v-if="dashboard">
+        <div class="flex items-center justify-between gap-5 mb-12">
             <div>
                 <div class="text-24 font-semibold mb-2">
                     Dashboard
@@ -9,11 +9,11 @@
                     Easily monitor your team's activity in one place
                 </div>
             </div>
-            <div class="px-12 py-4 border rounded-lg">
-                <input type="date">
+            <div>
+                <VueDatePicker v-model="date" :enable-time-picker="false" utc />
             </div>
         </div>
-        <div class="grid grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div class="py-6 border border-gray-100 rounded-2xl">
                 <div class="flex items-center gap-3 mb-8 px-6">
                     <div class="size-8 border rounded center">
@@ -22,22 +22,22 @@
                     <div class="text-16 font-medium">
                         Today's Attendance
                     </div>
-                    <div class="text-blue text-12 font-medium ml-auto">
+                    <NuxtLink to="/admin/dashboard/attendances" class="text-blue text-12 font-medium ml-auto">
                         See Detail
-                    </div>
+                    </NuxtLink>
                 </div>
                 <div class="flex justify-between mb-4 px-6">
                     <div>
                         <div class="flex items-center gap-5">
                             <div class="text-32 font-semibold">
-                                08:46
+                                {{ getCurrentTime }}
                             </div>
                             <div class="text-12 font-medium text-gray-300 bg-gray-75 px-2 py-1 rounded-2xl">
-                                On Work
+                                {{ handleWorkStatus }}
                             </div>
                         </div>
                         <div class="text-12 font-medium text-gray-300">
-                            -8h 14m
+                            {{ getRemainingTime }}
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -49,7 +49,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                3
+                                {{dashboard.todays_attendance.clocked_in.filter(item => item.attendance.type === 'wfo').length}}
                             </div>
                         </div>
                         <div>
@@ -60,7 +60,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                1
+                                {{dashboard.todays_attendance.clocked_in.filter(item => item.attendance.type === 'wfh').length}}
                             </div>
                         </div>
                         <div>
@@ -71,7 +71,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                4
+                                {{ dashboard.attendance_summary.not_attend_yet }}
                             </div>
                         </div>
                         <div>
@@ -82,7 +82,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                1
+                                {{dashboard.todays_attendance.clocked_in.filter(item => item.attendance.status === 'late').length}}
                             </div>
                         </div>
                     </div>
@@ -91,39 +91,21 @@
                     Clocked In
                 </div>
                 <div class="mb-8">
-                    <div class="px-6 py-3 border-y border-y-gray-75 flex items-center">
+                    <div v-for="(item, index) in dashboard.todays_attendance.clocked_in" :key="index"
+                        class="px-6 py-3 border-y border-y-gray-75 flex items-center">
                         <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                         <div class="text-14 font-medium">
-                            Fiqri Suminto
+                            {{ item.first_name }} {{ item.last_name }}
                         </div>
                         <div class="text-12 font-medium text-gray-300 ml-auto mr-4">
-                            08:03
+                            {{ getClockInTime(item.latest_checkin) }}
                         </div>
-                        <div class="text-12 font-medium text-white text-center bg-teal w-[65px] py-1 rounded-full">
+                        <div v-if="item.attendance.type === 'wfo'"
+                            class="text-12 font-medium text-white text-center bg-teal w-[65px] py-1 rounded-full">
                             On Site
                         </div>
-                    </div>
-                    <div class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                        <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
-                        <div class="text-14 font-medium">
-                            Fiqri Suminto
-                        </div>
-                        <div class="text-12 font-medium text-gray-300 ml-auto mr-4">
-                            08:03
-                        </div>
-                        <div class="text-12 font-medium text-white text-center bg-teal w-[65px] py-1 rounded-full">
-                            On Site
-                        </div>
-                    </div>
-                    <div class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                        <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
-                        <div class="text-14 font-medium">
-                            Fiqri Suminto
-                        </div>
-                        <div class="text-12 font-medium text-gray-300 ml-auto mr-4">
-                            08:03
-                        </div>
-                        <div class="text-12 font-medium text-white text-center bg-purple w-[65px] py-1 rounded-full">
+                        <div v-else-if="item.attendance.type === 'wfh'"
+                            class="text-12 font-medium text-white text-center bg-purple w-[65px] py-1 rounded-full">
                             Remote
                         </div>
                     </div>
@@ -132,22 +114,11 @@
                     Not Attend Yet
                 </div>
                 <div class="opacity-30">
-                    <div class="px-6 py-3 border-y border-y-gray-100 flex items-center">
+                    <div v-for="(item, index) in dashboard.todays_attendance.not_attendance" :key="index"
+                        class="px-6 py-3 border-y border-y-gray-100 flex items-center">
                         <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                         <div class="text-14 font-medium">
-                            Fiqri Suminto
-                        </div>
-                    </div>
-                    <div class="px-6 py-3 border-y border-y-gray-100 flex items-center">
-                        <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
-                        <div class="text-14 font-medium">
-                            Fiqri Suminto
-                        </div>
-                    </div>
-                    <div class="px-6 py-3 border-y border-y-gray-100 flex items-center">
-                        <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
-                        <div class="text-14 font-medium">
-                            Fiqri Suminto
+                            {{ item.first_name }} {{ item.last_name }}
                         </div>
                     </div>
                 </div>
@@ -164,30 +135,31 @@
                         <div class="center px-4 py-1 border border-gray-75 rounded mr-2">
                             <img src="/public/icons/umbrella.svg" class="size-3 mr-3">
                             <div class="text-16 font-semibold">
-                                1
+                                {{ dashboard.todays_off.paid_leave.count }}
                             </div>
                         </div>
                         <div class="center px-4 py-1 border border-gray-75 rounded">
                             <img src="/public/icons/stethoscope.svg" class="size-3 mr-3">
                             <div class="text-16 font-semibold">
-                                1
+                                {{ dashboard.todays_off.sick_leave.count }}
                             </div>
                         </div>
-                        <div class="text-blue text-12 font-medium ml-auto">
+                        <NuxtLink to="/admin/dashboard/time-off" class="text-blue text-12 font-medium ml-auto">
                             See Detail
-                        </div>
+                        </NuxtLink>
                     </div>
                     <div class="text-12 font-semibold text-gray-300 mb-4 px-6">
                         Time Off
                     </div>
                     <div class="mb-6">
-                        <div class="px-6 py-3 border-y border-y-gray-75 flex items-center">
+                        <div v-for="(item, index) in dashboard.todays_off.paid_leave.members" :key="index"
+                            class="px-6 py-3 border-y border-y-gray-75 flex items-center">
                             <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                             <div class="text-14 font-medium">
-                                Fiqri Suminto
+                                {{ item.first_name }} {{ item.last_name }}
                             </div>
                             <div class="ml-auto text-12 font-medium text-gray-300">
-                                14-16 July 2025
+                                {{ formatRangeDates(item.date, false) }}
                             </div>
                         </div>
                     </div>
@@ -195,10 +167,14 @@
                         Sick Leave
                     </div>
                     <div>
-                        <div class="px-6 py-3 border-y border-y-gray-75 flex items-center">
+                        <div v-for="(item, index) in dashboard.todays_off.sick_leave.members" :key="index"
+                            class="px-6 py-3 border-y border-y-gray-75 flex items-center">
                             <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                             <div class="text-14 font-medium">
-                                Fiqri Suminto
+                                {{ item.first_name }} {{ item.last_name }}
+                            </div>
+                            <div class="ml-auto text-12 font-medium text-gray-300">
+                                {{ formatRangeDates(item.date, false) }}
                             </div>
                         </div>
                     </div>
@@ -257,6 +233,105 @@
 </template>
 
 <script setup>
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+
+const status = ref('loading')
+const message = ref('')
+const dashboard = ref(null)
+const date = ref(new Date())
+
+let intervalId;
+
+const getCurrentTime = computed(() =>
+    date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+);
+
+const getRemainingTime = computed(() => {
+    if (!dashboard.value?.organization?.end_hours) {
+        return 'Remaining time not available';
+    }
+
+    const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':');
+    const endTime = new Date(date.value);
+    endTime.setHours(parseInt(endHour), parseInt(endMinute), 0, 0);
+
+    const remaining = endTime - date.value;
+    if (remaining <= 0) return 'Work hours ended';
+
+    const hours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+
+    return `-${hours}h ${minutes}m`;
+});
+
+const handleWorkStatus = computed(() => {
+    if (getRemainingTime.value === 'Work hours ended') {
+        return 'Off Work'
+    } else if (getRemainingTime.value === 'Remaining time not available') {
+        return 'Holiday'
+    } else {
+        return 'On Work'
+    }
+})
+
+const formatRangeDates = computed(() => (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+});
+
+const getClockInTime = (clock_in) => {
+    if (!clock_in) return '-';
+    const [hours, minutes] = clock_in.split(':');
+    return `${hours}:${minutes}`;
+};
+
+const fetchAdminDashboard = async () => {
+    try {
+        const response = await dashboardService.getAdminDashboard()
+        if (response.success) {
+            console.log(response.data)
+            dashboard.value = response.data.data
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load dashboard'
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard:', error);
+        status.value = 'error';
+        message.value = error.message || 'An error occurred while loading the dashboard';
+    }
+}
+
+onMounted(() => {
+    intervalId = setInterval(() => {
+        date.value = new Date();
+    }, 1000);
+
+    fetchAdminDashboard();
+});
+
+onUnmounted(() => {
+    clearInterval(intervalId);
+});
+
 definePageMeta({
     layout: 'admin'
 })
