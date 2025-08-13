@@ -117,7 +117,7 @@ const supervisorAcronym = (name) => {
     return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
 }
 
-const formatRangeDates = computed(() => (dates, withWeekday = true) => {
+const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };
     if (withWeekday) options.weekday = 'short';
 
@@ -135,7 +135,7 @@ const formatRangeDates = computed(() => (dates, withWeekday = true) => {
     const startDate = new Date(dates[0]);
     const endDate = new Date(dates[dates.length - 1]);
     return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
-});
+};
 
 const handleCardClick = (item) => {
     if (item.status === 'rejected') {
@@ -183,6 +183,7 @@ const fetchTimeOffHistory = async () => {
     try {
         const response = await timeOffService.retrievedTimeOff(dashboard.value.organization.id, 'paid_leave')
         if (response.success) {
+            console.log(response.data)
             timeOffHistory.value = response.data;
             status.value = 'success'
         } else {

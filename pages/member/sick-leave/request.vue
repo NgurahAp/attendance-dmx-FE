@@ -188,8 +188,8 @@ const onSubmit = async (values) => {
         });
 
         if (result.success) {
-            console.log(result.data);
             successMessage.value = result.message || 'Request sick leave success!';
+            await navigateTo('/member/sick-leave')
         } else {
             errorMessage.value = result.message || 'Failed to request sick leave. Please try again.';
         }

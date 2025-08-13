@@ -188,8 +188,8 @@ const onSubmit = async (values) => {
         });
 
         if (result.success) {
-            console.log(result.data);
             successMessage.value = result.message || 'Request time off success!';
+            await navigateTo('/member/time-off')
         } else {
             errorMessage.value = result.message || 'Failed to request time off. Please try again.';
         }
@@ -226,3 +226,9 @@ definePageMeta({
     layout: 'member',
 });
 </script>
+
+<style scoped>
+.dp__input {
+    border-radius: 16px;
+}
+</style>

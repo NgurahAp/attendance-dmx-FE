@@ -426,7 +426,6 @@ const fetchMemberDashboard = async () => {
     try {
         const response = await dashboardService.getMemberDashboard()
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data;
             status.value = 'success';
         } else {

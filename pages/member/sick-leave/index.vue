@@ -60,7 +60,7 @@
                         Requested
                     </div>
                     <div class="text-12">
-                        {{ formatRangeDates(item.created_at) }}
+                        {{ formatRangeDates(item.created_at, false) }}
                     </div>
                 </div>
                 <div v-if="item.status !== 'pending'">
@@ -68,17 +68,17 @@
                         {{ item.status }}
                     </div>
                     <div class="text-12">
-                        {{ formatRangeDates(item.updated_at) }}
+                        {{ formatRangeDates(item.updated_at, false) }}
                     </div>
                 </div>
                 <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
                     <div class="bg-black rounded-full size-4 center">
                         <div class="text-4 text-white font-bold">
-                            {{ supervisorAcronym(item.updatedBy) }}
+                            {{ supervisorAcronym('Victor Osman') }}
                         </div>
                     </div>
                     <div class="text-12">
-                        {{ item.updatedBy }}
+                        Victor Osman
                     </div>
                 </div>
             </div>
@@ -117,8 +117,9 @@ const supervisorAcronym = (name) => {
     return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
 }
 
-const formatRangeDates = (dates) => {
-    const options = { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' };
+const formatRangeDates = (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
 
     if (!dates || dates.length === 0) return '-';
 

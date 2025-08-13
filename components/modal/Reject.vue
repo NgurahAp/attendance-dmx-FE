@@ -7,12 +7,12 @@
                 </div>
                 <form>
                     <div class="mb-12">
-                        <label for="reason" class="block text-16 font-medium mb-2">
+                        <label for="reason" class="form-label">
                             Reason
                         </label>
                         <textarea name="reason" class="w-full h-[110px] p-2 border rounded-lg"></textarea>
                     </div>
-                    <button class="btn-main">
+                    <button class="mobile-btn-main w-full">
                         Reject Time Off
                     </button>
                 </form>
