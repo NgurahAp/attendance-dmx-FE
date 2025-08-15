@@ -1,7 +1,9 @@
 <template>
     <Transition name="modal">
-        <div v-if="show" @click="closeModal" class="flex fixed z-10 top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.5)] transition-opacity duration-200 ease-[ease] [&.modal-enter-from]:opacity-0 [&.modal-leave-to]:opacity-0">
-            <div @click.stop class="w-[496px] m-auto rounded-3xl bg-white transition-all duration-200 ease-[ease] p-12 modal-container [.modal-enter-from_&]:scale-110 [.modal-leave-to_&]:scale-110">
+        <div v-if="show" @click="closeModal"
+            class="flex fixed z-10 top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.5)] transition-opacity duration-200 ease-[ease] [&.modal-enter-from]:opacity-0 [&.modal-leave-to]:opacity-0">
+            <div @click.stop
+                class="w-[496px] m-auto rounded-3xl bg-white transition-all duration-200 ease-[ease] p-12 modal-container [.modal-enter-from_&]:scale-110 [.modal-leave-to_&]:scale-110">
                 <div class="text-24 font-semibold mb-8">
                     Edit Attendance
                 </div>
@@ -9,41 +11,44 @@
                     <div class="size-8 bg-black rounded-full mr-4"></div>
                     <div class="font-medium">
                         <div class="text-16">
-                            Ilham Setiady
+                            {{ employee?.first_name }} {{ employee?.last_name }}
                         </div>
                         <div class="text-gray-400">
-                            1440003233
+                            {{ employee?.member_id || 'N/A' }}
                         </div>
                     </div>
                     <div class="ml-auto font-medium">
-                        Digital Marketing
+                        {{ employee?.position || 'N/A' }}
                     </div>
                 </div>
-                <form>
+                <form @submit.prevent="handleSubmit">
                     <div class="flex justify-between items-center mb-6">
                         <div>
-                            <label for="clock_in" class="form-label">
+                            <label for="clock_in_time" class="form-label">
                                 Clock In
                             </label>
-                            <input type="text" class="input w-[178px]">
+                            <input type="time" id="clock_in_time" v-model="formData.clock_in_time"
+                                class="input w-[178px] outline-none focus:border-2 focus:border-black mx-auto text-center">
                         </div>
                         <div class="mt-7">
                             :
                         </div>
                         <div>
-                            <label for="clock_out" class="form-label">
+                            <label for="clock_out_time" class="form-label">
                                 Clock Out
                             </label>
-                            <input type="text" class="input w-[178px]">
+                            <input type="time" id="clock_out_time" v-model="formData.clock_out_time"
+                                class="input w-[178px] outline-none focus:border-2 focus:border-black mx-auto text-center">
                         </div>
                     </div>
                     <div class="mb-12">
                         <label for="status" class="form-label">
                             Status
                         </label>
-                        <DropdownSelectStatus></DropdownSelectStatus>
+                        <DropdownSelectStatus v-model="formData.status" :initial-value="formData.status">
+                        </DropdownSelectStatus>
                     </div>
-                    <button class="desktop-btn-main w-full mb-10">
+                    <button type="submit" :disabled="isSubmitting" class="desktop-btn-main w-full mb-10">
                         Edit Attendance
                     </button>
                     <div class="text-blue text-14 font-medium text-center cursor-pointer" @click="closeModal">
@@ -55,14 +60,103 @@
     </Transition>
 </template>
 
+
 <script setup>
 const props = defineProps({
-    show: Boolean,
+    show: {
+        type: Boolean,
+        default: false
+    },
+    employee: {
+        type: Object,
+        default: null
+    }
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'save'])
+
+const formData = ref({
+    clock_in: '',
+    clock_out: '',
+    status: 'wfo'
+})
+
+const isSubmitting = ref(false)
+
+watch(() => props.employee, (newEmployee) => {
+    if (newEmployee) {
+        populateForm(newEmployee)
+    }
+}, { immediate: true, deep: true })
+
+const populateForm = (employee) => {
+    if (!employee) return
+
+    const formatTimeForInput = (time) => {
+        if (!time) return ''
+        if (time.includes(':') && time.split(':').length === 3) {
+            return time.substring(0, 5)
+        }
+        return time
+    }
+
+    formData.value = {
+        clock_in: formatTimeForInput(employee.attendance?.clock_in?.time) || '',
+        clock_out: formatTimeForInput(employee.attendance?.clock_out?.time) || '',
+        status: employee.attendance?.clock_in?.type || 'wfo'
+    }
+}
 
 const closeModal = () => {
     emit('close')
 }
+
+const handleSubmit = async () => {
+    if (isSubmitting.value) return
+
+    isSubmitting.value = true
+
+    try {
+        if (!formData.value.clock_in) {
+            alert('Please enter clock in time')
+            return
+        }
+
+        const formatTimeForAPI = (time) => {
+            if (!time) return null
+            if (time.includes(':') && time.split(':').length === 3) {
+                return time
+            }
+            if (time.includes(':') && time.split(':').length === 2) {
+                return time + ':00'
+            }
+            return time
+        }
+
+        const submitData = {
+            clock_in_time: formatTimeForAPI(formData.value.clock_in),
+            clock_out_time: formData.value.clock_out ? formatTimeForAPI(formData.value.clock_out) : null,
+            type: formData.value.status,
+        }
+
+        emit('save', submitData)
+
+    } catch (error) {
+        console.error('Error submitting form:', error)
+        alert('An error occurred while saving attendance')
+    } finally {
+        isSubmitting.value = false
+    }
+}
+
+watch(() => props.show, (show) => {
+    if (!show) {
+        formData.value = {
+            clock_in: '',
+            clock_out: '',
+            status: 'wfo'
+        }
+        isSubmitting.value = false
+    }
+})
 </script>

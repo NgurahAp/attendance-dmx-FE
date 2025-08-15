@@ -49,7 +49,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                {{dashboard.todays_attendance.clocked_in.filter(item => item.attendance.type === 'wfo').length}}
+                                {{ onSiteCount }}
                             </div>
                         </div>
                         <div>
@@ -60,7 +60,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                {{dashboard.todays_attendance.clocked_in.filter(item => item.attendance.type === 'wfh').length}}
+                                {{ remoteCount }}
                             </div>
                         </div>
                         <div>
@@ -71,7 +71,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                {{ dashboard.attendance_summary.not_attend_yet }}
+                                {{ notAttendCount }}
                             </div>
                         </div>
                         <div>
@@ -82,7 +82,7 @@
                                 </div>
                             </div>
                             <div class="text-16 font-semibold ml-[10px]">
-                                {{dashboard.todays_attendance.clocked_in.filter(item => item.attendance.status === 'late').length}}
+                                {{ lateCount }}
                             </div>
                         </div>
                     </div>
@@ -91,7 +91,7 @@
                     Clocked In
                 </div>
                 <div class="mb-8">
-                    <div v-for="(item, index) in dashboard.todays_attendance.clocked_in" :key="index"
+                    <div v-for="(item, index) in dashboard?.todays_attendance?.clocked_in" :key="index"
                         class="px-6 py-3 border-y border-y-gray-75 flex items-center">
                         <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                         <div class="text-14 font-medium">
@@ -114,7 +114,7 @@
                     Not Attend Yet
                 </div>
                 <div class="opacity-30">
-                    <div v-for="(item, index) in dashboard.todays_attendance.not_attendance" :key="index"
+                    <div v-for="(item, index) in dashboard?.todays_attendance?.not_attendance" :key="index"
                         class="px-6 py-3 border-y border-y-gray-100 flex items-center">
                         <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                         <div class="text-14 font-medium">
@@ -135,13 +135,13 @@
                         <div class="center px-4 py-1 border border-gray-75 rounded mr-2">
                             <img src="/public/icons/umbrella.svg" class="size-3 mr-3">
                             <div class="text-16 font-semibold">
-                                {{ dashboard.todays_off.paid_leave.count }}
+                                {{ dashboard?.todays_off?.paid_leave?.count }}
                             </div>
                         </div>
                         <div class="center px-4 py-1 border border-gray-75 rounded">
                             <img src="/public/icons/stethoscope.svg" class="size-3 mr-3">
                             <div class="text-16 font-semibold">
-                                {{ dashboard.todays_off.sick_leave.count }}
+                                {{ dashboard?.todays_off?.sick_leave?.count }}
                             </div>
                         </div>
                         <NuxtLink to="/admin/dashboard/time-off" class="text-blue text-12 font-medium ml-auto">
@@ -152,7 +152,7 @@
                         Time Off
                     </div>
                     <div class="mb-6">
-                        <div v-for="(item, index) in dashboard.todays_off.paid_leave.members" :key="index"
+                        <div v-for="(item, index) in dashboard?.todays_off?.paid_leave?.members" :key="index"
                             class="px-6 py-3 border-y border-y-gray-75 flex items-center">
                             <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                             <div class="text-14 font-medium">
@@ -167,7 +167,7 @@
                         Sick Leave
                     </div>
                     <div>
-                        <div v-for="(item, index) in dashboard.todays_off.sick_leave.members" :key="index"
+                        <div v-for="(item, index) in dashboard?.todays_off?.sick_leave?.members" :key="index"
                             class="px-6 py-3 border-y border-y-gray-75 flex items-center">
                             <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
                             <div class="text-14 font-medium">
@@ -244,6 +244,22 @@ const date = ref(new Date())
 
 let intervalId;
 
+const onSiteCount = computed(() =>
+    dashboard.value?.todays_attendance?.clocked_in?.filter(item => item.attendance.type === 'wfo').length || 0
+);
+
+const remoteCount = computed(() =>
+    dashboard.value?.todays_attendance?.clocked_in?.filter(item => item.attendance.type === 'wfh').length || 0
+);
+
+const lateCount = computed(() =>
+    dashboard.value?.todays_attendance?.clocked_in?.filter(item => item.attendance.status === 'late').length || 0
+)
+
+const notAttendCount = computed(() =>
+    dashboard.value?.attendance_summary?.not_attend_yet
+)
+
 const getCurrentTime = computed(() =>
     date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 );
@@ -253,17 +269,22 @@ const getRemainingTime = computed(() => {
         return 'Remaining time not available';
     }
 
-    const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':');
-    const endTime = new Date(date.value);
-    endTime.setHours(parseInt(endHour), parseInt(endMinute), 0, 0);
+    try {
+        const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':').map(Number);
+        const endTime = new Date(date.value);
+        endTime.setHours(endHour, endMinute, 0, 0);
 
-    const remaining = endTime - date.value;
-    if (remaining <= 0) return 'Work hours ended';
+        const remaining = endTime - date.value;
+        if (remaining <= 0) return 'Work hours ended';
 
-    const hours = Math.floor(remaining / (1000 * 60 * 60));
-    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+        const hours = Math.floor(remaining / (1000 * 60 * 60));
+        const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
 
-    return `-${hours}h ${minutes}m`;
+        return `-${hours}h ${minutes}m`;
+    } catch (error) {
+        console.error('Error calculating remaining time:', error)
+        return 'Time calculation error'
+    }
 });
 
 const handleWorkStatus = computed(() => {
@@ -276,7 +297,7 @@ const handleWorkStatus = computed(() => {
     }
 })
 
-const formatRangeDates = computed(() => (dates, withWeekday = true) => {
+const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };
     if (withWeekday) options.weekday = 'short';
 
@@ -294,7 +315,7 @@ const formatRangeDates = computed(() => (dates, withWeekday = true) => {
     const startDate = new Date(dates[0]);
     const endDate = new Date(dates[dates.length - 1]);
     return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
-});
+};
 
 const getClockInTime = (clock_in) => {
     if (!clock_in) return '-';

@@ -1,5 +1,11 @@
 <template>
-    <div class="p-12" v-if="dashboard">
+    <div v-if="status === 'loading'" class="p-12 text-center">
+        Loading dashboard...
+    </div>
+    <div v-else-if="status === 'error'" class="p-12 text-center text-red-500">
+        {{ message }}
+    </div>
+    <div v-else-if="dashboard" class="p-12">
         <div class="flex items-center justify-between mb-12">
             <div>
                 <div class="text-24 font-semibold mb-2">
@@ -29,7 +35,7 @@
                             <div class="text-32 font-semibold">
                                 {{ getCurrentTime }}
                             </div>
-                            <div class="text-12 font-medium text-gray-300 bg-gray-75 px-2 py-1 rounded-2xl">
+                            <div class="text-12 text-center font-medium text-gray-300 bg-gray-75 px-2 py-1 rounded-2xl">
                                 {{ handleWorkStatus }}
                             </div>
                         </div>
@@ -50,7 +56,7 @@
                                     </div>
                                 </div>
                                 <div class="text-16 font-semibold">
-                                    80%
+                                    {{ attendanceStats.onSiteRate }}%
                                 </div>
                             </div>
                             <div class="center flex-col">
@@ -61,7 +67,7 @@
                                     </div>
                                 </div>
                                 <div class="text-16 font-semibold">
-                                    10%
+                                    {{ attendanceStats.remoteRate }}%
                                 </div>
                             </div>
                             <div class="center flex-col">
@@ -72,7 +78,7 @@
                                     </div>
                                 </div>
                                 <div class="text-16 font-semibold">
-                                    10%
+                                    {{ attendanceStats.notAttendRate }}%
                                 </div>
                             </div>
                             <div class="center flex-col">
@@ -83,14 +89,14 @@
                                     </div>
                                 </div>
                                 <div class="text-16 font-semibold">
-                                    20%
+                                    {{ attendanceStats.lateRate }}%
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div>
                         <div class="text-18 font-bold">
-                            90%
+                            {{ attendanceStats.attendanceRate }}%
                         </div>
                         <div class="text-12 font-medium text-gray-300">
                             Attendance Rate
@@ -113,7 +119,7 @@
                             Time Off
                         </div>
                         <div class="font-semibold">
-                            {{ dashboard.todays_off.paid_leave.count }}
+                            {{ dashboard?.summary?.paid_leave }}
                         </div>
                     </div>
                     <div class="flex justify-between border-y border-y-gray-75 px-6 py-4">
@@ -121,7 +127,7 @@
                             Sick Leave
                         </div>
                         <div class="font-semibold">
-                            {{ dashboard.todays_off.sick_leave.count }}
+                            {{ dashboard?.summary?.sick_leave }}
                         </div>
                     </div>
                 </div>
@@ -145,171 +151,103 @@
                     Status
                 </div>
             </div>
-            <div v-for="(item, index) in dashboard.todays_attendance.clocked_in" :key="index" class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                <div class="w-1/6">
-                    {{ index }}
-                </div>
-                <div class="w-1/6 flex gap-3 items-center">
-                    <div class="size-8 rounded-full bg-gray-100"></div>
-                    <div>
-                        {{ item.first_name }} {{ item.last_name }}
+            <template v-if="dashboard?.attendance_data?.length > 0">
+                <div v-for="(item, index) in dashboard.attendance_data" :key="index"
+                    class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75"
+                    :class="{ 'opacity-30': !item.attendance?.clock_in }">
+
+                    <div class="w-1/6">
+                        {{ index + 1 }}
                     </div>
-                </div>
-                <div class="w-1/6">
-                    {{ item.position }}
-                </div>
-                <div class="w-2/6 flex items-center relative">
-                    <div>
-                        {{ getClockInTime(item.attendance.time) }}
-                    </div>
-                    <div class="flex items-center relative mx-2">
-                        <div class="w-[121px] border-t border-gray-200"></div>
-                        <div class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                            9h 27m
+
+                    <div class="w-1/6 flex gap-3 items-center cursor-pointer" @click="openModal(item)">
+                        <div class="size-8 rounded-full bg-gray-100"></div>
+                        <div>
+                            {{ item.first_name }} {{ item.last_name }}
                         </div>
                     </div>
-                    <div>
-                        17:30
+
+                    <div class="w-1/6">
+                        {{ item.position || '-' }}
                     </div>
-                </div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-teal text-white">
-                        On Site
+
+                    <div class="w-2/6 flex items-center relative">
+                        <template v-if="item.attendance?.clock_in?.time">
+                            <div :class="item.attendance?.clock_in?.status === 'late' ? 'text-orange' : ''">
+                                {{ getClockInTime(item.attendance?.clock_in?.time) }}
+                            </div>
+                            <div class="flex items-center relative mx-2">
+                                <div class="w-[121px] border-t border-gray-200"></div>
+                                <div v-if="item.attendance?.clock_in?.time && item.attendance?.clock_out?.time"
+                                    class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
+                                    {{ calculateWorkDuration(item.attendance.clock_in.time, item.attendance.clock_out.time)
+                                    }}
+                                </div>
+                            </div>
+                            <div>
+                                {{ getClockInTime(item.attendance?.clock_out?.time) }}
+                            </div>
+                            <div v-if="item?.attendance?.clock_in?.status === 'late'"
+                                class="flex items-center gap-1 ml-[18px]">
+                                <div class="size-[6px] bg-orange rounded-full"></div>
+                                <div class="text-8">
+                                    Late
+                                </div>
+                            </div>
+                        </template>
                     </div>
-                </div>
-            </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                <div class="w-1/6">
-                    1440003222
-                </div>
-                <div class="w-1/6 flex gap-3 items-center">
-                    <div class="size-8 rounded-full bg-gray-100"></div>
-                    <div>
-                        Rais Marasabesy
-                    </div>
-                </div>
-                <div class="w-1/6">
-                    Devops Engineer
-                </div>
-                <div class="w-2/6 flex items-center relative">
-                    <div>
-                        08:13
-                    </div>
-                    <div class="flex items-center relative mx-2">
-                        <div class="w-[121px] border-t border-gray-200"></div>
-                        <div class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                            9h 27m
+                    
+                    <div class="w-1/6 center text-center">
+                        <div v-if="item.attendance?.clock_in?.type === 'wfo'"
+                            class="w-[89px] py-1 rounded-full bg-teal text-white">
+                            On Site
                         </div>
-                    </div>
-                    <div>
-                        17:30
-                    </div>
-                </div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-teal text-white">
-                        On Site
-                    </div>
-                </div>
-            </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                <div class="w-1/6">
-                    1440003233
-                </div>
-                <div class="w-1/6 flex gap-3 items-center">
-                    <div class="size-8 rounded-full bg-gray-100"></div>
-                    <div>
-                        Ilham Setiady
-                    </div>
-                </div>
-                <div class="w-1/6">
-                    Digital Marketing
-                </div>
-                <div class="w-2/6 flex items-center relative">
-                    <div class="text-orange">
-                        09:00
-                    </div>
-                    <div class="flex items-center relative mx-2">
-                        <div class="w-[121px] border-t border-gray-200"></div>
-                        <div class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                            9h 27m
+                        <div v-else-if="item.attendance?.clock_in?.type === 'wfh'"
+                            class="w-[89px] py-1 rounded-full bg-purple text-white">
+                            Remote
                         </div>
-                    </div>
-                    <div>
-                        17:30
-                    </div>
-                    <div class="flex items-center gap-1 ml-[18px]">
-                        <div class="size-[6px] bg-orange rounded-full"></div>
-                        <div class="text-8">
-                            Late
+                        <div v-else-if="!item.attendance.clock_in && item.time_off"
+                            class="w-[89px] py-1 rounded-full bg-black text-white">
+                            {{ formatTimeOffType(item.time_off.type) }}
+                        </div>
+                        <div v-else-if="!item.attendance.clock_in"
+                            class="w-[89px] py-1 rounded-full bg-gray-100 text-gray-500">
+                            Not Attend
                         </div>
                     </div>
                 </div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-purple text-white">
-                        Remote
-                    </div>
-                </div>
-            </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75 opacity-30" @click="showModal = true">
-                <div class="w-1/6">
-                    1440003234
-                </div>
-                <div class="w-1/6 flex gap-3 items-center">
-                    <div class="size-8 rounded-full bg-gray-100"></div>
-                    <div>
-                        Gunawan
-                    </div>
-                </div>
-                <div class="w-1/6">
-                    Digital Marketing
-                </div>
-                <div class="w-2/6 flex items-center relative"></div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-gray-75 text-gray-300">
-                        Not Attend
-                    </div>
-                </div>
-            </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                <div class="w-1/6">
-                    1440003220
-                </div>
-                <div class="w-1/6 flex gap-3 items-center">
-                    <div class="size-8 rounded-full bg-gray-100"></div>
-                    <div>
-                        Fiqri Suminto
-                    </div>
-                </div>
-                <div class="w-1/6">
-                    Frontend Developer
-                </div>
-                <div class="w-2/6 flex items-center relative"></div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-black text-white">
-                        Sick Leave
-                    </div>
-                </div>
+            </template>
+            <div v-else class="text-center py-6 text-gray-400 text-14">
+                No attendance data available
             </div>
         </div>
         <Pagination></Pagination>
     </div>
     <teleport to="body">
-        <ModalEditAttendance :show="showModal" @close="closeModal"></ModalEditAttendance>
+        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal" @save="handleSaveAttendance"></ModalEditAttendance>
     </teleport>
 </template>
 
 <script setup>
 import { useDashboardService } from '~/service/dashboardService';
+import { useAttendanceService } from '~/service/attendanceService';
 
 const dashboardService = useDashboardService()
+const attendanceService = useAttendanceService()
 
 const showModal = ref(false)
+const selectedEmployee = ref(null)
 const status = ref('loading')
 const message = ref('')
+const orgData = ref(null);
 const dashboard = ref(null)
 const date = ref(new Date())
 
 let intervalId;
+
+const organizationId = computed(() => {
+    return orgData.value?.id;
+});
 
 const getCurrentTime = computed(() =>
     date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -320,17 +258,22 @@ const getRemainingTime = computed(() => {
         return 'Remaining time not available';
     }
 
-    const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':');
-    const endTime = new Date(date.value);
-    endTime.setHours(parseInt(endHour), parseInt(endMinute), 0, 0);
+    try {
+        const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':').map(Number);
+        const endTime = new Date(date.value);
+        endTime.setHours(endHour, endMinute, 0, 0);
 
-    const remaining = endTime - date.value;
-    if (remaining <= 0) return 'Work hours ended';
+        const remaining = endTime - date.value;
+        if (remaining <= 0) return 'Work hours ended';
 
-    const hours = Math.floor(remaining / (1000 * 60 * 60));
-    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+        const hours = Math.floor(remaining / (1000 * 60 * 60));
+        const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
 
-    return `-${hours}h ${minutes}m`;
+        return `-${hours}h ${minutes}m`;
+    } catch (error) {
+        console.error('Error calculating remaining time:', error)
+        return 'Time calculation error'
+    }
 });
 
 const handleWorkStatus = computed(() => {
@@ -343,39 +286,97 @@ const handleWorkStatus = computed(() => {
     }
 })
 
-const formatRangeDates = computed(() => (dates, withWeekday = true) => {
-    const options = { day: '2-digit', month: 'long', year: 'numeric' };
-    if (withWeekday) options.weekday = 'short';
+const lateCount = computed(() => {
+    return dashboard.value.attendance_data.filter(item => item.attendance?.clock_in?.status === 'late').length || 0
+})
 
-    if (!dates || dates.length === 0) return '-';
+const attendanceStats = computed(() => {
+    const late = lateCount.value
+    const summary = dashboard.value.summary || {}
+    const onSite = summary.on_site || 0
+    const remote = summary.remote || 0
+    const notAttend = summary.not_attended || 0
+    const totalMembers = summary.total_members || 0
+    const totalAttendance = onSite + remote
 
-    if (typeof dates === 'string') {
-        dates = [dates];
+    return {
+        attendanceRate: totalMembers > 0
+            ? Math.round((totalAttendance / totalMembers) * 100)
+            : 0,
+        onSiteRate: totalMembers > 0
+            ? Math.round((onSite / totalMembers) * 100)
+            : 0,
+        remoteRate: totalMembers > 0
+            ? Math.round((remote / totalMembers) * 100)
+            : 0,
+        lateRate: totalAttendance > 0
+            ? Math.round((late / totalAttendance) * 100)
+            : 0,
+        notAttendRate: totalMembers > 0
+            ? Math.round((notAttend / totalMembers) * 100)
+            : 0,
     }
+})
 
-    if (dates.length === 1) {
-        const dateObj = new Date(dates[0]);
-        return dateObj.toLocaleDateString('en-GB', options);
-    }
 
-    const startDate = new Date(dates[0]);
-    const endDate = new Date(dates[dates.length - 1]);
-    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
-});
+const calculateWorkDuration = (start, end) => {
+    if (!start || !end) return '0h 0m';
+    const [startH, startM] = start.split(':').map(Number);
+    const [endH, endM] = end.split(':').map(Number);
+    const durationMinutes = (endH * 60 + endM) - (startH * 60 + startM);
+    const hours = Math.floor(durationMinutes / 60);
+    const minutes = durationMinutes % 60;
+    return `${hours}h ${minutes}m`;
+};
+
+const formatTimeOffType = (type) => {
+    if (!type) return '-';
+    return type.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+};
 
 const getClockInTime = (clock_in) => {
-    if (!clock_in) return '-';
+    if (!clock_in) return '00:00';
     const [hours, minutes] = clock_in.split(':');
     return `${hours}:${minutes}`;
 };
 
-const closeModal = () => {
-    showModal.value = false
+const openModal = (employee) => {
+    selectedEmployee.value = employee
+    showModal.value = true
 }
 
-const fetchAdminDashboard = async () => {
+const closeModal = () => {
+    showModal.value = false
+    selectedEmployee.value = null
+}
+
+const handleSaveAttendance = async (formData) => {
+    if (!selectedEmployee.value?.member_id) {
+        console.error('No organization member ID found');
+        return;
+    }
+
     try {
-        const response = await dashboardService.getAdminDashboard()
+        const response = await attendanceService.updateAttendance(
+            selectedEmployee.value.member_id, 
+            formData
+        );
+        
+        if (response.success) {
+            await fetchAttendanceDashboard();
+            closeModal();
+            console.log('Attendance updated successfully');
+        } else {
+            console.error('Failed to update attendance:', response.message);
+        }
+    } catch (error) {
+        console.error('Error updating attendance:', error);
+    }
+}
+
+const fetchAttendanceDashboard = async () => {
+    try {
+        const response = await dashboardService.getAttendanceDashboard(organizationId.value)
         if (response.success) {
             console.log(response.data)
             dashboard.value = response.data.data
@@ -388,15 +389,30 @@ const fetchAdminDashboard = async () => {
         console.error('Error fetching dashboard:', error);
         status.value = 'error';
         message.value = error.message || 'An error occurred while loading the dashboard';
+        dashboard.value = null
     }
 }
 
 onMounted(() => {
+    const stored = localStorage.getItem('organization-data');
+
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        navigateTo('/admin');
+        return;
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+
     intervalId = setInterval(() => {
         date.value = new Date();
     }, 1000);
 
-    fetchAdminDashboard();
+    fetchAttendanceDashboard();
 });
 
 onUnmounted(() => {

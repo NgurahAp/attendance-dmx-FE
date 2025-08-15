@@ -32,9 +32,40 @@ export class DashboardService {
     }
   }
 
+  async getAttendanceDashboard(organizationId, page = 1, size = 5) {
+    try {
+      const response = await this.api.get(`/admin/attendance/${organizationId}`, {
+        params: { page, size }
+      });
+      return {
+        success: true,
+        data: response.data,
+        message: response.data?.message || "Get attendance dashboard successfully",
+      };
+    } catch (error) {
+      console.error("Get attendance dashboard error:", error);
+
+      let errorMessage = "Get attendance dashboard failed";
+
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
+      } else if (error.request) {
+        errorMessage = "Network error. Please check your connection.";
+      } else {
+        errorMessage = "An unexpected error occurred";
+      }
+
+      return {
+        success: false,
+        error: error.response?.data || error.message,
+        message: errorMessage,
+      };
+    }
+  }
+
   async getAdminDashboard() {
     try {
-      const response = await this.api.get("/attendance/dashboard/admin");
+      const response = await this.api.get("/admin/dashboard");
       return {
         success: true,
         data: response.data,
