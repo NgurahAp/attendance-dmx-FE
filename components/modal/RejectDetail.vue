@@ -4,7 +4,7 @@
             <div @click.stop class="w-[390px] m-auto rounded-2xl bg-white transition-all duration-200 ease-[ease] px-6 py-12 modal-container [.modal-enter-from_&]:scale-110 [.modal-leave-to_&]:scale-110">
                 <div class="text-14 font-semibold flex justify-between mb-3">
                     <div>
-                        {{ formatRangeDates(selectedItem?.rangeDates) }}
+                        {{ formatRangeDates(selectedItem?.range_dates) }}
                     </div>
                     <div class="text-red">
                         {{ selectedItem?.status.charAt(0).toUpperCase() + selectedItem?.status.slice(1) }}
@@ -17,7 +17,7 @@
                     Reason
                 </div>
                 <div class="text-14 p-4 rounded-lg bg-gray-25 mb-6">
-                    {{ selectedItem?.reason }}
+                    {{ selectedItem?.time_off_logs[0]?.reason }}
                 </div>
                 <div class="flex items-center justify-between">
                     <div>
@@ -25,7 +25,7 @@
                             Requested
                         </div>
                         <div class="text-12">
-                            {{ formatRangeDates(selectedItem?.createdAt) }}
+                            {{ formatRangeDates(selectedItem?.created_at) }}
                         </div>
                     </div>
                     <div>
@@ -33,17 +33,17 @@
                             Rejected
                         </div>
                         <div class="text-12">
-                            {{ formatRangeDates(selectedItem?.updatedAt) }}
+                            {{ formatRangeDates(selectedItem?.updated_at) }}
                         </div>
                     </div>
                     <div class="flex gap-2 self-end">
                         <div class="bg-black rounded-full size-4 center">
                             <div class="text-4 text-white font-bold">
-                                {{ acronym(selectedItem?.updatedBy) }}
+                                {{ acronym('Victor Osman') }}
                             </div>
                         </div>
                         <div class="text-12">
-                            {{ selectedItem?.updatedBy }}
+                            Victor Osman
                         </div>
                     </div>
                 </div>

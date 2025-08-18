@@ -5,15 +5,15 @@
                 <div class="text-18 font-bold mb-8 text-center">
                     Reject Time Off
                 </div>
-                <form>
+                <form @submit.prevent="handleSubmit">
                     <div class="mb-12">
                         <label for="reason" class="form-label">
                             Reason
                         </label>
-                        <textarea name="reason" class="w-full h-[110px] p-2 border rounded-lg"></textarea>
+                        <textarea v-model="formData.reason" name="reason" class="w-full h-[110px] p-2 border rounded-lg"></textarea>
                     </div>
-                    <button class="mobile-btn-main w-full">
-                        Reject Time Off
+                    <button type="submit" :disabled="isSubmitting" class="mobile-btn-main w-full">
+                        {{ isSubmitting ? 'Processing...' : 'Reject Time Off' }}
                     </button>
                 </form>
             </div>
@@ -23,12 +23,55 @@
 
 <script setup>
 const props = defineProps({
-    show: Boolean,
+    show: {
+        type: Boolean,
+        default: false
+    }
 })
 
-const emit = defineEmits(['close'])
+const formData = ref({
+    reason: ''
+})
+
+const isSubmitting = ref(false)
+
+const emit = defineEmits(['close', 'submit'])
 
 const closeModal = () => {
+    if (isSubmitting.value) return
+    formData.value.reason = ''
     emit('close')
 }
+
+const handleSubmit = async () => {
+    if (isSubmitting.value) return
+
+    isSubmitting.value = true
+
+    try {
+        if (!formData.value.reason) {
+            alert('Please input rejection reason')
+            return
+        }
+
+        const submitData = {
+            action: 'rejected',
+            reason: formData.value.reason.trim()
+        }
+
+        emit('submit', submitData)
+    } catch (error) {
+        console.error('Error submitting form:', error)
+        alert('An error occurred while saving attendance')
+    } finally {
+        isSubmitting.value = false
+    }
+}
+
+watch(() => props.show, (newVal) => {
+    if (!newVal) {
+        formData.value.reason = ''
+        isSubmitting.value = false
+    }
+})
 </script>

@@ -36,18 +36,18 @@ export class timeOffService {
         }
     }
 
-    async approveTimeOff(organizationId, timeOffId) {
+    async updateTimeOff(timeOffId, formData) {
         try {
-            const response = await this.api.post(`/organizations/${organizationId}/time-off/${timeOffId}/approve`)
+            const response = await this.api.patch(`/time-off/${timeOffId}/status`, formData)
             return {
                 success: true,
                 data: response.data,
-                message: 'Approve time off successful',
+                message: 'Update time off successful',
             };
         } catch (error) {
-            console.error('Approve time off error:', error);
+            console.error('Update time off error:', error);
 
-            let errorMessage = 'Approve time off failed';
+            let errorMessage = 'Update time off failed';
 
             if (error.response?.data?.errors) {
                 errorMessage = error.response.data.errors;

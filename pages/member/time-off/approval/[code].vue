@@ -11,9 +11,8 @@
                 Time Off Approval
             </div>
             <div class="text-center">
-                <span class="font-bold">{{ timeOff.data.organization_member.user.userDetails.first_name }} {{
-                    timeOff.data.organization_member.user.userDetails.last_name }}</span> is requesting<br>
-                time off for <span class="font-bold">1 days</span>
+                <span class="font-bold">{{ fullName }}</span> is requesting<br>
+                time off for <span class="font-bold">{{ timeOffDays }} days</span>
             </div>
             <div class="w-full border border-gray-100 rounded-2xl">
                 <div class="py-4 text-14 text-center font-semibold">
@@ -25,15 +24,15 @@
             </div>
         </div>
         <div class="fixed bottom-[130px] w-[342px] mx-auto">
-            <button @click="handleApproveTimeOff" class="mobile-btn-main w-full mb-3">
-                Accept Time Off
+            <button @click="handleApproveTimeOff" :disabled="isProcessing" class="mobile-btn-main w-full mb-3">
+                {{ isProcessing ? 'Processing...' : 'Accept Time Off' }}
             </button>
             <div class="mobile-btn-second" @click="handleShowModal">
                 Reject
             </div>
         </div>
         <teleport to="body">
-            <ModalReject :show="showModal" @close="handleShowModal" />
+            <ModalReject :show="showModal" @close="handleShowModal" @submit="handleRejectTimeOff"/>
         </teleport>
     </div>
 </template>
@@ -51,8 +50,24 @@ const status = ref('loading')
 const message = ref('')
 const timeOff = ref(null)
 const showModal = ref(false)
+const isProcessing = ref(false)
+
+const fullName = computed(() => {
+    const first_name = timeOff.value.data.organization_member.user.userDetails.first_name
+    const last_name = timeOff.value.data.organization_member.user.userDetails.last_name
+
+    return `${first_name} ${last_name}`
+})
+
+const timeOffDays = computed(() => {
+    if (!timeOff.value?.data?.range_dates) return 0
+    
+    const dates = timeOff.value.data.range_dates
+    return Array.isArray(dates) ? dates.length : 1
+})
 
 const handleShowModal = () => {
+    if (isProcessing.value) return
     showModal.value = !showModal.value
 }
 
@@ -99,13 +114,18 @@ const fetchRequestTimeOff = async () => {
 }
 
 const handleApproveTimeOff = async () => {
+    if (isProcessing.value) return
+    
     try {
+        isProcessing.value = true
+        
         if (!timeOffCode.value) {
             throw new Error('Time off code is required')
         }
 
-        const orgId = timeOff.value.data.organization_member.organization.id
-        const response = await timeoffService.approveTimeOff(orgId, timeOffCode.value)
+        const response = await timeoffService.updateTimeOff(timeOffCode.value, {
+            action: 'approved'
+        })
 
         if (response.success) {
             alert('Time off approved successfully!')
@@ -116,6 +136,38 @@ const handleApproveTimeOff = async () => {
     } catch (error) {
         console.error('Approve time off error:', error)
         alert(error.message || 'An error occurred while approving')
+    } finally {
+        isProcessing.value = false
+    }
+}
+
+const handleRejectTimeOff = async (rejectData) => {
+    if (isProcessing.value) return
+    
+    try {
+        isProcessing.value = true
+        
+        if (!timeOffCode.value) {
+            throw new Error('Time off code is required')
+        }
+
+        const response = await timeoffService.updateTimeOff(timeOffCode.value, {
+            action: 'rejected',
+            reason: rejectData.reason
+        })
+
+        if (response.success) {
+            alert('Time off rejected successfully!')
+            showModal.value = false
+            router.push('/member')
+        } else {
+            alert(response.message || 'Failed to reject time off')
+        }
+    } catch (error) {
+        console.error('Reject time off error:', error)
+        alert(error.message || 'An error occurred while rejecting')
+    } finally {
+        isProcessing.value = false
     }
 }
 

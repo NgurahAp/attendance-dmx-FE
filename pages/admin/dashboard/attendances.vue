@@ -45,7 +45,20 @@
                     </div>
                     <div class="center flex-col gap-3">
                         <div class="flex gap-1">
-                            <div v-for="n in 35" class="w-[6px] h-[49px] rounded bg-teal"></div>
+                            <div v-for="n in progressBarCounts.onSite" :key="`onsite-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-teal"></div>
+                            <div v-for="n in progressBarCounts.onSiteLate" :key="`onsite-late-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-teal">
+                                <div class="w-full h-1/2 rounded bg-orange"></div>
+                            </div>
+                            <div v-for="n in progressBarCounts.remote" :key="`remote-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-purple"></div>
+                            <div v-for="n in progressBarCounts.remoteLate" :key="`remote-late-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-purple">
+                                <div class="w-full h-1/2 rounded bg-orange"></div>
+                            </div>
+                            <div v-for="n in progressBarCounts.notAttend" :key="`not-attend-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-gray-100"></div>
                         </div>
                         <div class="flex gap-8">
                             <div class="center flex-col">
@@ -180,7 +193,8 @@
                                 <div class="w-[121px] border-t border-gray-200"></div>
                                 <div v-if="item.attendance?.clock_in?.time && item.attendance?.clock_out?.time"
                                     class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                                    {{ calculateWorkDuration(item.attendance.clock_in.time, item.attendance.clock_out.time)
+                                    {{ calculateWorkDuration(item.attendance.clock_in.time,
+                                        item.attendance.clock_out.time)
                                     }}
                                 </div>
                             </div>
@@ -196,7 +210,7 @@
                             </div>
                         </template>
                     </div>
-                    
+
                     <div class="w-1/6 center text-center">
                         <div v-if="item.attendance?.clock_in?.type === 'wfo'"
                             class="w-[89px] py-1 rounded-full bg-teal text-white">
@@ -224,7 +238,8 @@
         <Pagination></Pagination>
     </div>
     <teleport to="body">
-        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal" @save="handleSaveAttendance"></ModalEditAttendance>
+        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal"
+            @save="handleSaveAttendance"></ModalEditAttendance>
     </teleport>
 </template>
 
@@ -286,17 +301,18 @@ const handleWorkStatus = computed(() => {
     }
 })
 
-const lateCount = computed(() => {
-    return dashboard.value.attendance_data.filter(item => item.attendance?.clock_in?.status === 'late').length || 0
-})
-
 const attendanceStats = computed(() => {
-    const late = lateCount.value
-    const summary = dashboard.value.summary || {}
+    const summary = dashboard.value?.summary || {}
+    const attendanceData = dashboard.value?.attendance_data || []
+
+    const lateAttendances = attendanceData.filter(item =>
+        item.attendance?.clock_in?.status === 'late'
+    ).length
+
     const onSite = summary.on_site || 0
     const remote = summary.remote || 0
     const notAttend = summary.not_attended || 0
-    const totalMembers = summary.total_members || 0
+    const totalMembers = summary.total_members || attendanceData.length || 0
     const totalAttendance = onSite + remote
 
     return {
@@ -310,7 +326,7 @@ const attendanceStats = computed(() => {
             ? Math.round((remote / totalMembers) * 100)
             : 0,
         lateRate: totalAttendance > 0
-            ? Math.round((late / totalAttendance) * 100)
+            ? Math.round((lateAttendances / totalAttendance) * 100)
             : 0,
         notAttendRate: totalMembers > 0
             ? Math.round((notAttend / totalMembers) * 100)
@@ -318,6 +334,77 @@ const attendanceStats = computed(() => {
     }
 })
 
+const progressBarCounts = computed(() => {
+    const totalBars = 35
+    const summary = dashboard.value?.summary || {}
+    const attendanceData = dashboard.value?.attendance_data || []
+
+    const totalMembers = summary.total_members || attendanceData.length || 0
+    if (totalMembers === 0) {
+        return {
+            onSite: 0,
+            onSiteLate: 0,
+            remote: 0,
+            remoteLate: 0,
+            notAttend: totalBars
+        }
+    }
+
+    let onSiteCount = 0
+    let onSiteLateCount = 0
+    let remoteCount = 0
+    let remoteLateCount = 0
+    let notAttendCount = 0
+
+    attendanceData.forEach(item => {
+        if (!item.attendance?.clock_in) {
+            if (!item.time_off) {
+                notAttendCount++
+            }
+        } else {
+            const isLate = item.attendance.clock_in.status === 'late'
+            const type = item.attendance.clock_in.type
+
+            if (type === 'wfo') {
+                if (isLate) {
+                    onSiteLateCount++
+                } else {
+                    onSiteCount++
+                }
+            } else if (type === 'wfh') {
+                if (isLate) {
+                    remoteLateCount++
+                } else {
+                    remoteCount++
+                }
+            }
+        }
+    })
+
+    const onSiteBars = Math.round((onSiteCount / totalMembers) * totalBars)
+    const onSiteLateBars = Math.round((onSiteLateCount / totalMembers) * totalBars)
+    const remoteBars = Math.round((remoteCount / totalMembers) * totalBars)
+    const remoteLateBars = Math.round((remoteLateCount / totalMembers) * totalBars)
+    const notAttendBars = Math.round((notAttendCount / totalMembers) * totalBars)
+
+    const calculatedTotal = onSiteBars + onSiteLateBars + remoteBars + remoteLateBars + notAttendBars
+    let adjustedNotAttendBars = notAttendBars
+
+    if (calculatedTotal < totalBars) {
+        adjustedNotAttendBars += (totalBars - calculatedTotal)
+    } else if (calculatedTotal > totalBars) {
+        const excess = calculatedTotal - totalBars
+        adjustedNotAttendBars = Math.max(0, notAttendBars - excess)
+    }
+
+    return {
+        onSite: onSiteBars,
+        onSiteLate: onSiteLateBars,
+        remote: remoteBars,
+        remoteLate: remoteLateBars,
+        notAttend: adjustedNotAttendBars
+    }
+})
 
 const calculateWorkDuration = (start, end) => {
     if (!start || !end) return '0h 0m';
@@ -358,10 +445,10 @@ const handleSaveAttendance = async (formData) => {
 
     try {
         const response = await attendanceService.updateAttendance(
-            selectedEmployee.value.member_id, 
+            selectedEmployee.value.member_id,
             formData
         );
-        
+
         if (response.success) {
             await fetchAttendanceDashboard();
             closeModal();

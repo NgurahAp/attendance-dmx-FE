@@ -27,7 +27,7 @@
                             <label for="clock_in_time" class="form-label">
                                 Clock In
                             </label>
-                            <input type="time" id="clock_in_time" v-model="formData.clock_in_time"
+                            <input type="time" id="clock_in_time" v-model="formData.clock_in"
                                 class="input w-[178px] outline-none focus:border-2 focus:border-black mx-auto text-center">
                         </div>
                         <div class="mt-7">
@@ -37,7 +37,7 @@
                             <label for="clock_out_time" class="form-label">
                                 Clock Out
                             </label>
-                            <input type="time" id="clock_out_time" v-model="formData.clock_out_time"
+                            <input type="time" id="clock_out_time" v-model="formData.clock_out"
                                 class="input w-[178px] outline-none focus:border-2 focus:border-black mx-auto text-center">
                         </div>
                     </div>
@@ -123,7 +123,7 @@ const handleSubmit = async () => {
         }
 
         const formatTimeForAPI = (time) => {
-            if (!time) return null
+            if (!time) return ''
             if (time.includes(':') && time.split(':').length === 3) {
                 return time
             }
@@ -134,8 +134,8 @@ const handleSubmit = async () => {
         }
 
         const submitData = {
-            clock_in_time: formatTimeForAPI(formData.value.clock_in),
-            clock_out_time: formData.value.clock_out ? formatTimeForAPI(formData.value.clock_out) : null,
+            clock_in_time: formatTimeForAPI(formData.value.clock_in || ''),
+            clock_out_time: formatTimeForAPI(formData.value.clock_out || ''),
             type: formData.value.status,
         }
 
