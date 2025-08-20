@@ -235,11 +235,10 @@
                 No attendance data available
             </div>
         </div>
-        <Pagination></Pagination>
+        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchAttendanceDashboard" />
     </div>
     <teleport to="body">
-        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal"
-            @save="handleSaveAttendance"></ModalEditAttendance>
+        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal" @save="handleSaveAttendance" />
     </teleport>
 </template>
 
@@ -257,6 +256,9 @@ const message = ref('')
 const orgData = ref(null);
 const dashboard = ref(null)
 const date = ref(new Date())
+const currentPage = ref(1)
+const pageSize = ref(5)
+const totalPages = ref(1)
 
 let intervalId;
 
@@ -461,24 +463,31 @@ const handleSaveAttendance = async (formData) => {
     }
 }
 
-const fetchAttendanceDashboard = async () => {
+const fetchAttendanceDashboard = async (page = 1) => {
     try {
-        const response = await dashboardService.getAttendanceDashboard(organizationId.value)
+        const response = await dashboardService.getAttendanceDashboard(
+            organizationId.value,
+            page,
+            pageSize.value
+        )
+
         if (response.success) {
             console.log(response.data)
             dashboard.value = response.data.data
+            totalPages.value = response.data.data.paging.total_pages
+            currentPage.value = response.data.data.paging.page
             status.value = 'success'
         } else {
             status.value = 'error'
             message.value = response.message || 'Failed to load dashboard'
         }
     } catch (error) {
-        console.error('Error fetching dashboard:', error);
-        status.value = 'error';
-        message.value = error.message || 'An error occurred while loading the dashboard';
+        status.value = 'error'
+        message.value = error.message || 'An error occurred while loading the dashboard'
         dashboard.value = null
     }
 }
+
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');
