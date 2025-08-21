@@ -25,7 +25,7 @@
                             Requested
                         </div>
                         <div class="text-12">
-                            {{ formatRangeDates(selectedItem?.created_at) }}
+                            {{ formatRangeDates(selectedItem?.created_at, false) }}
                         </div>
                     </div>
                     <div>
@@ -33,17 +33,17 @@
                             Rejected
                         </div>
                         <div class="text-12">
-                            {{ formatRangeDates(selectedItem?.updated_at) }}
+                            {{ formatRangeDates(selectedItem?.updated_at, false) }}
                         </div>
                     </div>
                     <div class="flex gap-2 self-end">
                         <div class="bg-black rounded-full size-4 center">
                             <div class="text-4 text-white font-bold">
-                                {{ acronym('Victor Osman') }}
+                                {{ acronym(selectedItem?.time_off_logs[0]?.creator?.userDetails?.first_name, selectedItem?.time_off_logs[0]?.creator?.userDetails?.last_name) }}
                             </div>
                         </div>
                         <div class="text-12">
-                            Victor Osman
+                            {{ selectedItem?.time_off_logs[0]?.creator?.userDetails?.first_name }} {{ selectedItem?.time_off_logs[0]?.creator?.userDetails?.last_name }}
                         </div>
                     </div>
                 </div>
@@ -58,13 +58,13 @@ const props = defineProps({
     selectedItem: Object,
 })
 
-const acronym = (name) => {
-    const names = name.split(' ')
-    return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
-}
+const acronym = (firstName, lastName) => {
+    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+};
 
-const formatRangeDates = (dates) => {
-    const options = { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' };
+const formatRangeDates = (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
 
     if (!dates || dates.length === 0) return '-';
 

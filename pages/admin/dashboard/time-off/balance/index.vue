@@ -10,13 +10,13 @@
     <div class="border-b-2 border-gray-50 px-12 mb-8">
         <div class="flex gap-2">
             <NuxtLink to="/admin/dashboard/time-off" class="p-4"
-                :class="status == 'Time Off Request' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                @click="status = 'Time Off Request'">
+                :class="tab == 'Time Off Request' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
+                @click="tab = 'Time Off Request'">
                 Time Off Request
             </NuxtLink>
             <NuxtLink to="/admin/dashboard/time-off/balance" class="p-4"
-                :class="status == 'Balance' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                @click="status = 'Balance'">
+                :class="tab == 'Balance' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
+                @click="tab = 'Balance'">
                 Balance
             </NuxtLink>
         </div>
@@ -38,16 +38,16 @@
         </div>
     </div>
     <div class="px-12 mb-6 flex justify-between flex-wrap gap-6">
-        <template v-for="n in 12">
-            <div class="border border-gray-100 rounded-2xl w-[326px]">
+        <template v-if="dashboard?.members?.length > 0">
+            <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-[326px]">
                 <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
                     <div class="size-8 rounded-full bg-black"></div>
                     <div class="font-medium">
                         <div>
-                            Ilham Setiady
+                            {{ item.user.first_name }} {{ item.user.last_name }}
                         </div>
                         <div class="text-14 text-gray-200">
-                            Frontend Developer
+                            {{ item.position }}
                         </div>
                     </div>
                     <img src="/public/icons/arrow-right.svg" class="ml-auto">
@@ -58,7 +58,7 @@
                             Balance
                         </div>
                         <div>
-                            10/14
+                            {{ item.time_off_balance.remaining_balance }}/{{ item.time_off_balance.annual_quota }}
                         </div>
                     </div>
                     <div class="border border-gray-75 h-auto py-3"></div>
@@ -67,18 +67,74 @@
                             Pending
                         </div>
                         <div>
-                            2
+                            {{ item.time_off_balance.pending_paid_leave }}
                         </div>
                     </div>
                 </div>
             </div>
         </template>
-        <Pagination></Pagination>
+    </div>
+    <div class="px-12">
+        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchBalanceDashboard"></Pagination>
     </div>
 </template>
 
 <script setup>
-const status = ref('Balance')
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+
+const tab = ref('Balance')
+const status = ref('loading')
+const message = ref('')
+const orgData = ref(null);
+const dashboard = ref(null)
+const currentPage = ref(1)
+const pageSize = ref(5)
+const totalPages = ref(1)
+
+const organizationId = computed(() => {
+    return orgData.value?.id
+})
+
+const fetchBalanceDashboard = async (page = 1) => {
+    try {
+        const response = await dashboardService.getBalanceDashboard(organizationId.value, page, pageSize.value)
+
+        if (response.success) {
+            console.log(response.data)
+            dashboard.value = response.data.data
+            totalPages.value = response.data.data.paging.total_pages
+            currentPage.value = response.data.data.paging.page
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load dashboard'
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard:', error);
+        status.value = 'error';
+        message.value = error.message || 'An error occurred while loading the dashboard';
+    }
+}
+
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data')
+
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        navigateTo('/admin');
+        return;
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+
+    fetchBalanceDashboard()
+})
 
 definePageMeta({
     layout: 'admin'
