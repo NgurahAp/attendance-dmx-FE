@@ -63,7 +63,7 @@
                 </div>
                 <div class="w-1/6 center">
                     <div>
-                        <img src="/public/icons/File.svg">
+                        <img src="/public/icons/file.svg">
                     </div>
                 </div>
                 <div class="w-1/6 center text-center">
