@@ -6,7 +6,7 @@
         <div class="text-16 text-red-500 mb-4">{{ message }}</div>
     </div>
     <div v-else-if="status === 'success'">
-        <div class="center min-h-screen flex-col gap-4">
+        <div class="center min-h-screen flex-col gap-5">
             <div class="text-24 font-bold">
                 Time Off Approval
             </div>
@@ -22,6 +22,16 @@
             <div class="text-14 text-gray-300">
                 {{ timeOff.data.note }}
             </div>
+            <template v-if="timeOff.data.document">
+                <NuxtLink :to="getDocumentUrl(timeOff.data.document)" target="_blank" rel="noopener noreferrer">
+                    <div class="center flex-col px-2 py-4 border border-gray-100 rounded-xl gap-2 text-12 text-gray-300">
+                        <img src="/public/icons/file-black.svg">
+                        <div>
+                            See Document
+                        </div>
+                    </div>
+                </NuxtLink>
+            </template>
         </div>
         <div class="fixed bottom-[130px] w-[342px] mx-auto">
             <button @click="handleApproveTimeOff" :disabled="isProcessing" class="mobile-btn-main w-full mb-3">
@@ -43,6 +53,7 @@ import { useTimeOffService } from '~/service/timeoffService'
 const route = useRoute()
 const router = useRouter()
 const timeoffService = useTimeOffService()
+const config = useRuntimeConfig()
 
 const timeOffCode = computed(() => route.params.code)
 
@@ -65,6 +76,12 @@ const timeOffDays = computed(() => {
     const dates = timeOff.value.data.range_dates
     return Array.isArray(dates) ? dates.length : 1
 })
+
+const getDocumentUrl = (doc) => {
+    if (!doc) return null
+    const baseHost = config.public.apiBase.replace(/\/api$/, '')
+    return `${baseHost}/uploads/${doc}`
+}
 
 const handleShowModal = () => {
     if (isProcessing.value) return
@@ -100,6 +117,7 @@ const fetchRequestTimeOff = async () => {
         const response = await timeoffService.getRequestTimeOff(timeOffCode.value);
 
         if (response.success) {
+            console.log(response.data)
             timeOff.value = response.data
             status.value = 'success'
         } else {

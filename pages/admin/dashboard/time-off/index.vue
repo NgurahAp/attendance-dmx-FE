@@ -89,7 +89,9 @@
                         </div>
                         <div class="w-1/6 center">
                             <div v-if="item.document">
-                                <img src="/public/icons/File.svg">
+                                <NuxtLink :to="getDocumentUrl(item.document)" target="_blank" rel="noopener noreferrer">
+                                    <img src="/public/icons/File.svg">
+                                </NuxtLink>
                             </div>
                         </div>
                         <div class="w-1/6 center text-center">
@@ -109,7 +111,7 @@
                     </div>
                 </template>
             </div>
-            <Pagination></Pagination>
+            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchTimeOffDashboard" />
         </div>
     </template>
 </template>
@@ -118,6 +120,7 @@
 import { useDashboardService } from '~/service/dashboardService';
 
 const dashboardService = useDashboardService()
+const config = useRuntimeConfig()
 
 const tab = ref('Time Off Request')
 const status = ref('loading')
@@ -131,6 +134,12 @@ const totalPages = ref(1)
 const organizationId = computed(() => {
     return orgData.value?.id
 })
+
+const getDocumentUrl = (doc) => {
+    if (!doc) return null
+    const baseHost = config.public.apiBase.replace(/\/api$/, '')
+    return `${baseHost}/uploads/${doc}`
+}
 
 const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };
