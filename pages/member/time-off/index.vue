@@ -74,11 +74,11 @@
                 <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
                     <div class="bg-black rounded-full size-4 center">
                         <div class="text-4 text-white font-bold">
-                            {{ supervisorAcronym('Victor Osman') }}
+                            {{ acronym(item.time_off_logs[0].creator.userDetails.first_name, item.time_off_logs[0].creator.userDetails.last_name) }}
                         </div>
                     </div>
                     <div class="text-12">
-                        Victor Osman
+                        {{ item.time_off_logs[0].creator.userDetails.first_name }} {{ item.time_off_logs[0].creator.userDetails.last_name }}
                     </div>
                 </div>
             </div>
@@ -111,11 +111,6 @@ const timeOffHistory = ref([])
 const acronym = (firstName, lastName) => {
     return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
 };
-
-const supervisorAcronym = (name) => {
-    const names = name.split(' ')
-    return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
-}
 
 const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };

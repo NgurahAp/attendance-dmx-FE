@@ -100,12 +100,43 @@ export class DashboardService {
       return {
         success: true,
         data: response.data,
-        message: response.data?.message || "Get attendance dashboard successfully",
+        message: response.data?.message || "Get time off dashboard successfully",
       };
     } catch (error) {
-      console.error("Get attendance dashboard error:", error);
+      console.error("Get time off dashboard error:", error);
 
-      let errorMessage = "Get attendance dashboard failed";
+      let errorMessage = "Get time off dashboard failed";
+
+      if (error.response?.data?.errors) {
+        errorMessage = error.response.data.errors;
+      } else if (error.request) {
+        errorMessage = "Network error. Please check your connection.";
+      } else {
+        errorMessage = "An unexpected error occurred";
+      }
+
+      return {
+        success: false,
+        error: error.response?.data || error.message,
+        message: errorMessage,
+      };
+    }
+  }
+
+  async getBalanceDashboard(organizationId, page = 1, size = 3) {
+    try {
+      const response = await this.api.get(`/admin/time-off-balances/${organizationId}`, {
+        params: { page, size }
+      });
+      return {
+        success: true,
+        data: response.data,
+        message: response.data?.message || "Get balance dashboard successfully",
+      };
+    } catch (error) {
+      console.error("Get balance dashboard error:", error);
+
+      let errorMessage = "Get balance dashboard failed";
 
       if (error.response?.data?.errors) {
         errorMessage = error.response.data.errors;
