@@ -75,6 +75,7 @@ import { useOrganizationService } from '~/service/organizationService';
 
 const route = useRoute();
 const organizationService = useOrganizationService();
+const config = useRuntimeConfig()
 
 const invitationCode = computed(() => route.params.code);
 
@@ -86,9 +87,10 @@ const joiningInProgress = ref(false);
 
 const organizationLogoUrl = computed(() => {
   if (!invitation.value?.data?.organization?.logo) {
-    return '/public/logo.png'; // fallback to default logo
+    return '/public/nasi-uduk.jpeg'; // fallback to default logo
   }
-  return `http://localhost:5005/uploads/${invitation.value.data.organization.logo}`;
+  const baseHost = config.public.apiBase.replace(/\/api$/, '')
+  return `${baseHost}/uploads/${invitation.value.data.organization.logo}`;
 });
 
 const timeRemaining = computed(() => {

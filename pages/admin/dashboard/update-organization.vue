@@ -87,6 +87,7 @@ import { useOrganizationService } from '~/service/organizationService';
 
 const organizationService = useOrganizationService();
 const router = useRouter();
+const config = useRuntimeConfig()
 
 const isSubmitting = ref(false);
 const errorMessage = ref('');
@@ -122,9 +123,10 @@ const organizationId = computed(() => {
 });
 
 const organizationInfo = computed(() => {
+    const baseHost = config.public.apiBase.replace(/\/api$/, '')
     return {
         logoUrl: orgData.value?.logo
-            ? `http://localhost:5005/uploads/${orgData.value.logo}`
+            ? `${baseHost}/uploads/${orgData.value.logo}`
             : '/logo.png',
         name: orgData.value?.name || 'Loading...'
     };
