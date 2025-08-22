@@ -2,7 +2,7 @@
     <div class="w-screen h-screen p-5 flex gap-[15px] bg-gray-75">
         <div class="w-[264px] h-full flex flex-col bg-white rounded-lg shrink-0">
             <div class="border-b-2 border-gray-75 center h-[174px] shrink-0">
-                <img src="/public/logo.png" class="h-5 w-[108px]">
+                <img :src="orgLogo" class="h-5 w-[108px]">
             </div>
             <div class="my-8 px-4 h-full">
                 <div class="flex flex-col h-full">
@@ -40,6 +40,27 @@
 import { filename } from 'pathe/utils'
 
 const route = useRoute()
+const config = useRuntimeConfig()
+
+const orgData = ref(null)
+
+onMounted(() => {
+    try {
+        const stored = localStorage.getItem('organization-data')
+        if (stored) {
+            orgData.value = JSON.parse(stored)
+        }
+    } catch (e) {
+        console.error('Failed to parse organization data:', e)
+    }
+})
+
+const orgLogo = computed(() => {
+    const baseHost = config.public.apiBase.replace(/\/api$/, '')
+    return orgData.value?.logo
+        ? `${baseHost}/uploads/${orgData.value.logo}`
+        : '/logo.png'
+})
 
 const isActive = (to) => {
     if (to === '/admin/dashboard') {

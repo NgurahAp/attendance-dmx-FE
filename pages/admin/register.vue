@@ -19,36 +19,36 @@
                 </button>
             </div>
             <div class="h-[2px] bg-gray-50 my-6"></div>
-            <form @submit="onSubmit" class="flex flex-col gap-6 text-left">
-                <div>
+            <form @submit="onSubmit" class="flex flex-col gap-3 text-left">
+                <div class="h-[104px]">
                     <label for="email" class="form-label">
                         Email
                     </label>
-                    <InputText name="email" type="email" classes="input w-full pl-12" />
+                    <InputText name="email" type="email" classes="input h-[50px] pl-12" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="first_name" class="form-label">
                         First Name
                     </label>
-                    <InputText name="first_name" type="text" classes="input w-full pl-2" />
+                    <InputText name="first_name" type="text" classes="input h-[50px] px-5" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="last_name" class="form-label">
                         Last Name
                     </label>
-                    <InputText name="last_name" type="text" classes="input w-full pl-2" />
+                    <InputText name="last_name" type="text" classes="input h-[50px] px-5" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="password" class="form-label">
                         Password
                     </label>
-                    <InputText name="password" type="password" classes="input w-full pl-12" />
+                    <InputText name="password" type="password" classes="input h-[50px] pl-12" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="password_confirmation" class="form-label">
                         Confirm Password
                     </label>
-                    <InputText name="password_confirmation" type="password" classes="input w-full pl-12" />
+                    <InputText name="password_confirmation" type="password" classes="input h-[50px] pl-12" />
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="text-10 font-medium text-gray-300 text-nowrap">
@@ -56,23 +56,23 @@
                     </div>
                     <div class="h-[2px] bg-gray-50 w-full"></div>
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="organization_name" class="form-label">
                         Organization Name
                     </label>
-                    <InputText name="organization_name" type="text" classes="input w-full pl-2" />
+                    <InputText name="organization_name" type="text" classes="input h-[50px] px-5" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="phone_number" class="form-label">
                         Phone Number
                     </label>
-                    <InputText name="phone_number" type="text" classes="input w-full pl-2" />
+                    <InputText name="phone_number" type="text" classes="input h-[50px] px-5" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="logo" class="form-label">
                         Logo
                     </label>
-                    <InputPhotoUpload name="logo" classes="input w-full pl-2" />
+                    <InputPhotoUpload name="logo" classes="input h-[50px] px-5" />
                 </div>
                 <div>
                     <button type="submit" :disabled="isSubmitting" class="desktop-btn-main w-full mt-6"

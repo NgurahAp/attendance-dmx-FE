@@ -20,17 +20,17 @@
             </div>
             <div class="h-[2px] bg-gray-50 my-6"></div>
             <form @submit="onSubmit" class="flex flex-col gap-6 text-left">
-                <div>
+                <div class="h-[104px]">
                     <label for="email" class="form-label">
                         Email
                     </label>
-                    <InputText name="email" type="email" classes="input w-full pl-12" />
+                    <InputText name="email" type="email" classes="input h-[50px] pl-12" />
                 </div>
-                <div>
+                <div class="h-[104px]">
                     <label for="password" class="form-label">
                         Password
                     </label>
-                    <InputText name="password" type="password" classes="input w-full pl-12" />
+                    <InputText name="password" type="password" classes="input h-[50px] pl-12" />
                 </div>
                 <div class="text-16 font-semibold text-right">
                     Forget Password?
@@ -97,7 +97,7 @@
                         await router.push('/admin/dashboard')
                     }
                 } else {
-                    await router.push('/login')
+                    await router.push('/member')
                 }
             } else {
                 console.error(result.error);

@@ -87,7 +87,7 @@ const joiningInProgress = ref(false);
 
 const organizationLogoUrl = computed(() => {
   if (!invitation.value?.data?.organization?.logo) {
-    return '/public/nasi-uduk.jpeg'; // fallback to default logo
+    return '/public/logo.jpeg'; // fallback to default logo
   }
   const baseHost = config.public.apiBase.replace(/\/api$/, '')
   return `${baseHost}/uploads/${invitation.value.data.organization.logo}`;
@@ -125,6 +125,9 @@ const fetchInvitation = async () => {
     const response = await organizationService.getInvitation(invitationCode.value);
 
     if (response.success) {
+      console.log(response.data)
+      const organization = response.data.data.organization
+      localStorage.setItem('organization-data', JSON.stringify(organization));
       invitation.value = response.data;
       status.value = 'success';
     } else {

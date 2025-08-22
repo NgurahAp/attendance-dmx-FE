@@ -92,10 +92,10 @@ export class DashboardService {
     }
   }
 
-  async getTimeOffDashboard(organizationId, page = 1, size = 3) {
+  async getTimeOffDashboard(organizationId, page = 1, size = 3, type) {
     try {
       const response = await this.api.get(`/admin/time-offs/${organizationId}`, {
-        params: { page, size }
+        params: { page, size, type }
       });
       return {
         success: true,

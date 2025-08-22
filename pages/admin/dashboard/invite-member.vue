@@ -8,7 +8,7 @@
         </div>
     </div>
     <div class="w-full h-1 bg-gray-75 relative mb-20">
-        <div class="absolute left-0 top-0 h-1 bg-green" style="width: 50%;"></div>
+        <div class="absolute left-0 top-0 h-1 bg-green w-1/2"></div>
     </div>
     <div class="px-20 lg:px-[150px]">
         <div class="text-24 font-semibold mb-3">
@@ -85,7 +85,6 @@ const errorMessage = ref('');
 const successMessage = ref('');
 const orgData = ref(null);
 const members = ref([
-    { email: '', fullname: '', position: '' },
     { email: '', fullname: '', position: '' },
 ]);
 

@@ -34,7 +34,7 @@
         </div>
         <h3 class="mt-4 text-lg font-medium text-gray-900">Verification Failed</h3>
         <p class="mt-2 text-sm text-gray-600">{{ message }}</p>
-        <NuxtLink to="/login"
+        <NuxtLink to="/admin"
           class="mt-4 w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
           Go to Login
         </NuxtLink>
@@ -70,7 +70,7 @@ const verifyEmail = async () => {
 
       // Redirect to login after 3 seconds
       setTimeout(() => {
-        navigateTo('/login');
+        navigateTo('/admin');
       }, 3000)
     } else {
       status.value = 'error'

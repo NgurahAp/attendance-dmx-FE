@@ -8,7 +8,7 @@
         </div>
     </div>
     <div class="w-full h-1 bg-gray-75 relative mb-20">
-        <div class="absolute left-0 top-0 h-1 bg-green" style="width: 100%;"></div>
+        <div class="absolute left-0 top-0 h-1 bg-green w-full"></div>
     </div>
     <div class="px-20 lg:px-[150px]">
         <div class="text-24 font-semibold mb-3">
@@ -31,16 +31,16 @@
                             Working Hours
                         </label>
                         <div class="flex items-center gap-5">
-                            <InputTime name="start_hours" classes="w-[178px] input px-4" />
+                            <InputTime name="start_hours" classes="!w-[178px] h-[50px] input px-4" />
                             <div>:</div>
-                            <InputTime name="end_hours" classes="w-[178px] input px-4" />
+                            <InputTime name="end_hours" classes="!w-[178px] h-[50px] input px-4" />
                         </div>
                     </div>
                     <div>
                         <label for="cut_off_date" class="form-label">
                             Cut Off Date
                         </label>
-                        <InputText type="text" name="cut_off_date" classes="w-[400px] input px-4" />
+                        <InputText type="text" name="cut_off_date" classes="w-[400px] h-[50px] input px-4" />
                     </div>
                 </div>
                 <div class="border-2 border-gray-75 rounded-lg w-[327px] h-fit">

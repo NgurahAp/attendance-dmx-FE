@@ -161,9 +161,9 @@ const formatRangeDates = (dates, withWeekday = true) => {
     return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
 };
 
-const fetchTimeOffDashboard = async (page = 1) => {
+const fetchTimeOffDashboard = async (page = 1, type = 'paid_leave') => {
     try {
-        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value)
+        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type)
 
         if (response.success) {
             console.log(response.data)

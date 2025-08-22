@@ -1,6 +1,6 @@
 <template>
     <div>
-        <input type="time" v-model="value" class="outline-none focus:border-2 focus:border-black mx-auto text-center" :class="classes" :id="id">
+        <input type="time" v-model="value" class="mx-auto text-center" :class="classes" :id="id">
         <div class="text-red mt-1 text-12" v-if="errorMessage">
             {{ errorMessage }}
         </div>

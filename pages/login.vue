@@ -4,17 +4,17 @@
             Login
         </div>
         <form @submit="onSubmit" class="flex flex-col gap-6 text-left w-full">
-            <div>
+            <div class="h-[104px]">
                 <label for="email" class="block text-16 font-medium mb-2">
                     Email
                 </label>
-                <InputText :type="'email'" :name="'email'" classes="input w-full pl-12"></InputText>
+                <InputText :type="'email'" :name="'email'" classes="input h-[50px] pl-12"></InputText>
             </div>
-            <div>
+            <div class="h-[104px]">
                 <label for="password" class="block text-16 font-medium mb-2">
                     Password
                 </label>
-                <InputText :type="'password'" name="password" classes="input w-full pl-12"></InputText>
+                <InputText :type="'password'" name="password" classes="input h-[50px] pl-12"></InputText>
             </div>
             <div v-if="errorMessage" class="text-red text-14 mt-3 text-center">
                 {{ errorMessage }}
