@@ -9,8 +9,16 @@
                     Generate comprehensive attendance summaries
                 </div>
             </div>
-            <div class="ml-auto mr-12 px-12 py-4 border rounded-lg">
-                <input type="date">
+            <div class="ml-auto mr-12 border rounded-lg">
+                <div class="center border border-gray-100 rounded-lg">
+                    <button @click="prevDay" class="p-[10px]">
+                        <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
+                    </button>
+                    <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" utc />
+                    <button @click="nextDay" class="p-[10px]">
+                        <img src="/public/icons/angle-right-gray.svg">
+                    </button>
+                </div>
             </div>
             <div class="flex items-center gap-2 cursor-pointer">
                 <img src="/public/icons/download.svg">
@@ -156,7 +164,39 @@
 </template>
 
 <script setup>
+const date = ref(new Date())
+
+const prevDay = () => {
+    const d = new Date(date.value);
+    d.setDate(d.getDate() - 1);
+    date.value = d;
+};
+
+const nextDay = () => {
+    const d = new Date(date.value);
+    d.setDate(d.getDate() + 1);
+    date.value = d;
+};
+
+const datePickerFormat = (date) => {
+    if (!date) return '';
+    const options = { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' };
+    return date.toLocaleDateString('en-GB', options);
+};
+
 definePageMeta({
     layout: 'admin'
 })
 </script>
+
+<style scoped>
+:deep(.dp__input) {
+    border: 0px !important;
+    padding: 16px 0px 16px 24px;
+    text-align: center;
+}
+
+:deep(.dp__input_icons) {
+    padding: 6px 12px;
+}
+</style>

@@ -15,8 +15,14 @@
                     View and manage daily check-ins, absences, and working hours
                 </div>
             </div>
-            <div>
-                <VueDatePicker v-model="date" :enable-time-picker="false" utc />
+            <div class="center border border-gray-100 rounded-lg">
+                <button @click="prevDay" class="p-[10px]">
+                    <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
+                </button>
+                <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" utc />
+                <button @click="nextDay" class="p-[10px]">
+                    <img src="/public/icons/angle-right-gray.svg">
+                </button>
             </div>
         </div>
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
@@ -238,7 +244,8 @@
         <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchAttendanceDashboard" />
     </div>
     <teleport to="body">
-        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal" @save="handleSaveAttendance" />
+        <ModalEditAttendance :show="showModal" :employee="selectedEmployee" @close="closeModal"
+            @save="handleSaveAttendance" />
     </teleport>
 </template>
 
@@ -256,18 +263,37 @@ const message = ref('')
 const orgData = ref(null);
 const dashboard = ref(null)
 const date = ref(new Date())
+const currentTime = ref(new Date());
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
 
 let intervalId;
 
+const prevDay = () => {
+    const d = new Date(date.value);
+    d.setDate(d.getDate() - 1);
+    date.value = d;
+};
+
+const nextDay = () => {
+    const d = new Date(date.value);
+    d.setDate(d.getDate() + 1);
+    date.value = d;
+};
+
+const datePickerFormat = (date) => {
+    if (!date) return '';
+    const options = { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' };
+    return date.toLocaleDateString('en-GB', options);
+};
+
 const organizationId = computed(() => {
     return orgData.value?.id;
 });
 
 const getCurrentTime = computed(() =>
-    date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    currentTime.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 );
 
 const getRemainingTime = computed(() => {
@@ -277,10 +303,10 @@ const getRemainingTime = computed(() => {
 
     try {
         const [endHour, endMinute] = dashboard.value.organization.end_hours.split(':').map(Number);
-        const endTime = new Date(date.value);
+        const endTime = new Date(currentTime.value);
         endTime.setHours(endHour, endMinute, 0, 0);
 
-        const remaining = endTime - date.value;
+        const remaining = endTime - currentTime.value;
         if (remaining <= 0) return 'Work hours ended';
 
         const hours = Math.floor(remaining / (1000 * 60 * 60));
@@ -505,7 +531,7 @@ onMounted(() => {
     }
 
     intervalId = setInterval(() => {
-        date.value = new Date();
+        currentTime.value = new Date();
     }, 1000);
 
     fetchAttendanceDashboard();
@@ -519,3 +545,15 @@ definePageMeta({
     layout: 'admin'
 })
 </script>
+
+<style scoped>
+:deep(.dp__input) {
+    border: 0px !important;
+    padding: 16px 0px 16px 24px;
+    text-align: center;
+}
+
+:deep(.dp__input_icons) {
+    padding: 6px 12px;
+}
+</style>

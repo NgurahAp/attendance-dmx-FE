@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --dp-font-family: "Radio Canada", sans-serif !important;
+    --dp-border-radius: 8px !important;
+}
+
 body {
     @apply font-sans font-normal text-black
 }

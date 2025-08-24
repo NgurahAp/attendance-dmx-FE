@@ -10,7 +10,7 @@
                 </div>
             </div>
             <div>
-                <VueDatePicker v-model="date" :enable-time-picker="false" utc />
+                <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" readonly utc />
             </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -317,6 +317,12 @@ const formatRangeDates = (dates, withWeekday = true) => {
     return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
 };
 
+const datePickerFormat = (date) => {
+    if (!date) return '';
+    const options = { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' };
+    return date.toLocaleDateString('en-GB', options);
+};
+
 const getClockInTime = (clock_in) => {
     if (!clock_in) return '-';
     const [hours, minutes] = clock_in.split(':');
@@ -357,3 +363,15 @@ definePageMeta({
     layout: 'admin'
 })
 </script>
+
+<style scoped>
+
+:deep(.dp__input) {
+    padding: 16px 0px 16px 12px;
+    text-align: center;
+}
+
+:deep(.dp__input_icons) {
+    padding: 6px 12px;
+}
+</style>
