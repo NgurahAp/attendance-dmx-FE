@@ -118,7 +118,9 @@ const sidebarLinks = [
 
 const logout = () => {
     const token = useCookie('auth-token');
+    const adminToken = useCookie('admin-token')
     token.value = null;
+    adminToken.value = null;
 
     localStorage.removeItem('organization-data')
     localStorage.removeItem('phone-number')

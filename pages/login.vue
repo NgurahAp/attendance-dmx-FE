@@ -55,6 +55,8 @@ const onSubmit = handleSubmit(async (formValues) => {
         })
 
         if (result.success) {
+            const token = useCookie('member-token', { maxAge: 60 * 60 * 24 });
+            token.value = result.data.data.session_key;
             await navigateTo('/member')
         } else {
             console.error(result.error);

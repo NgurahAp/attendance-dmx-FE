@@ -1,17 +1,26 @@
 export default defineNuxtRouteMiddleware((to) => {
-    const token = useCookie('auth-token');
+    const token = useCookie('auth-token')
+    const memberToken = useCookie('member-token');
+    const adminToken = useCookie('admin-token');
 
     if (!token.value) {
         if (to.path === '/admin' || to.path === '/login') {
             return;
-        }
-
-        if (to.path.startsWith('/admin/dashboard')) {
+        } else if (to.path.startsWith('/admin/dashboard')) {
             return navigateTo('/admin');
-        }
-
-        if (to.path.startsWith('/member')) {
+        } else if (to.path.startsWith('/member')) {
             return navigateTo('/login');
         }
+    } else if (token.value && memberToken.value ) {
+        if (to.path === '/login') {
+            return navigateTo('/member')
+        } else if (to.path.startsWith('/admin/dashboard')) {
+            return navigateTo('/admin')
+        }
+    } else if (token.value && adminToken.value) {
+        if (to.path === '/admin') {
+            return navigateTo('/admin/dashboard')
+        }
     }
+
 });

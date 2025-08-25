@@ -59,7 +59,7 @@
     import { useForm } from 'vee-validate';
     import * as yup from 'yup';
     import { useAuthService } from '~/service/authService';
-    
+
     const router = useRouter();
     const isSubmitting = ref(false);
     const errorMessage = ref('');
@@ -84,20 +84,23 @@
             })
 
             if (result.success) {
-                console.log(result.data)
                 const organization = result.data.data.organizations[0];
                 const phoneNumber = result.data.data.phone_number;
                 localStorage.setItem('organization-data', JSON.stringify(organization));
                 localStorage.setItem('phone-number', phoneNumber);
                 
                 if (result.data.data.role === 'admin') {
+                    const token = useCookie('admin-token', { maxAge: 60 * 60 * 24 });
+                    token.value = result.data.data.session_key;
                     if (!organization.start_hours) {
-                        await router.push('/admin/dashboard/invite-member')
+                        return await navigateTo('/admin/dashboard/invite-member')
                     } else {
-                        await router.push('/admin/dashboard')
+                        return await navigateTo('/admin/dashboard')
                     }
                 } else {
-                    await router.push('/member')
+                    const token = useCookie('member-token', { maxAge: 60 * 60 * 24 });
+                    token.value = result.data.data.session_key;
+                    return await navigateTo('/member')
                 }
             } else {
                 console.error(result.error);

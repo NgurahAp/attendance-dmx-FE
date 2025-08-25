@@ -8,7 +8,7 @@
                     Edit Attendance
                 </div>
                 <div class="w-full flex items-center p-6 mb-8 border border-gray-100 rounded-2xl text-14">
-                    <div class="size-8 bg-black rounded-full mr-4"></div>
+                    <div class="flex-shrink-0 size-8 bg-black rounded-full mr-4"></div>
                     <div class="font-medium">
                         <div class="text-16">
                             {{ employee?.first_name }} {{ employee?.last_name }}
@@ -28,7 +28,7 @@
                                 Clock In
                             </label>
                             <input type="time" id="clock_in_time" v-model="formData.clock_in"
-                                class="input w-[178px] outline-none focus:border-2 focus:border-black mx-auto text-center">
+                                class="input !w-[178px] h-[50px] mx-auto text-center">
                         </div>
                         <div class="mt-7">
                             :
@@ -38,7 +38,7 @@
                                 Clock Out
                             </label>
                             <input type="time" id="clock_out_time" v-model="formData.clock_out"
-                                class="input w-[178px] outline-none focus:border-2 focus:border-black mx-auto text-center">
+                                class="input !w-[178px] h-[50px] mx-auto text-center">
                         </div>
                     </div>
                     <div class="mb-12">
