@@ -88,19 +88,33 @@
                 const phoneNumber = result.data.data.phone_number;
                 localStorage.setItem('organization-data', JSON.stringify(organization));
                 localStorage.setItem('phone-number', phoneNumber);
-                
+
                 if (result.data.data.role === 'admin') {
-                    const token = useCookie('admin-token', { maxAge: 60 * 60 * 24 });
-                    token.value = result.data.data.session_key;
+                    const authToken = useCookie('auth-token', { maxAge: 60 * 60 * 24 });
+                    const adminToken = useCookie('admin-token', { maxAge: 60 * 60 * 24 });
+
+                    authToken.value = result.data.data.session_key;
+                    adminToken.value = result.data.data.session_key;
+
+                    const memberToken = useCookie('member-token');
+                    memberToken.value = null;
+
                     if (!organization.start_hours) {
-                        return await navigateTo('/admin/dashboard/invite-member')
+                        await navigateTo('/admin/dashboard/invite-member')
                     } else {
-                        return await navigateTo('/admin/dashboard')
+                        await navigateTo('/admin/dashboard')
                     }
                 } else {
-                    const token = useCookie('member-token', { maxAge: 60 * 60 * 24 });
-                    token.value = result.data.data.session_key;
-                    return await navigateTo('/member')
+                    const authToken = useCookie('auth-token', { maxAge: 60 * 60 * 24 });
+                    const memberToken = useCookie('member-token', { maxAge: 60 * 60 * 24 });
+
+                    authToken.value = result.data.data.session_key;
+                    memberToken.value = result.data.data.session_key;
+
+                    const adminToken = useCookie('admin-token');
+                    adminToken.value = null;
+
+                    await navigateTo('/member')
                 }
             } else {
                 console.error(result.error);
