@@ -30,31 +30,31 @@
                         Send Invites
                     </div>
                 </div>
-                <div class="grid grid-cols-12 gap-5 text-12 font-medium text-gray-300 pl-5 py-4 rounded-lg">
-                    <div class="col-span-4">
+                <div class="flex gap-5 text-12 font-medium text-gray-300 pl-5 py-4 rounded-lg">
+                    <div class="w-4/12">
                         Email
                     </div>
-                    <div class="col-span-4">
+                    <div class="w-4/12">
                         Fullname
                     </div>
-                    <div class="col-span-3">
+                    <div class="w-3/12">
                         Position
                     </div>
-                    <div class="col-span-1"></div>
+                    <div class="w-1/12"></div>
                 </div>
-                <div v-for="(item, index) in members" :key="index" class="grid grid-cols-12 items-center gap-5 pl-5 py-3 border-t border-t-gray-75">
-                    <div class="col-span-4 flex flex-col">
+                <div v-for="(item, index) in members" :key="index" class="flex items-center gap-5 pl-5 py-3 border-t border-t-gray-75">
+                    <div class="flex flex-col w-4/12">
                         <InputText :name="`members[${index}].email`" type="text" classes="input w-full h-[42px] px-4" />
                     </div>
-                    <div class="col-span-4 flex flex-col">
+                    <div class="flex flex-col w-4/12">
                         <InputText :name="`members[${index}].fullname`" type="text" classes="input w-full h-[42px] px-4" />
                     </div>
-                    <div class="col-span-3 flex flex-col">
+                    <div class="flex flex-col w-3/12">
                         <InputText :name="`members[${index}].position`" type="text" classes="input w-full h-[42px] px-4" />
                     </div>
-                    <div class="col-span-1 flex justify-center">
+                    <div class="w-1/12">
                         <template v-if="index > 0">
-                            <div @click="deleteMember" class="cursor-pointer p-3 border rounded-lg">
+                            <div @click="deleteMember" class="center cursor-pointer border rounded-lg size-[42px]">
                                 <img src="/public/icons/plus.svg" class="rotate-45" />
                             </div>
                         </template>

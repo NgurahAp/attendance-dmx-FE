@@ -31,16 +31,20 @@
                             Working Hours
                         </label>
                         <div class="flex items-center gap-5">
-                            <InputTime name="start_hours" classes="!w-[178px] h-[50px] input px-4" />
+                            <div class="h-[72px]">
+                                <InputTime name="start_hours" classes="!w-[178px] h-[50px] input px-4" />
+                            </div>
                             <div>:</div>
-                            <InputTime name="end_hours" classes="!w-[178px] h-[50px] input px-4" />
+                            <div class="h-[72px]">
+                                <InputTime name="end_hours" classes="!w-[178px] h-[50px] input px-4" />
+                            </div>
                         </div>
                     </div>
                     <div>
                         <label for="cut_off_date" class="form-label">
                             Cut Off Date
                         </label>
-                        <InputText type="text" name="cut_off_date" classes="w-[400px] h-[50px] input px-4" />
+                        <InputText type="number" name="cut_off_date" classes="w-[400px] h-[50px] input px-4" />
                     </div>
                 </div>
                 <div class="border-2 border-gray-75 rounded-lg w-[327px] h-fit">
@@ -136,9 +140,13 @@ const organizationNumber = computed(() => phoneNumber.value || 'N/A');
 
 const { handleSubmit } = useForm({
     validationSchema: yup.object({
-        start_hours: yup.string(),
-        end_hours: yup.string(),
-        cut_off_date: yup.string().required('Cut off date is required')
+        start_hours: yup.string().required('Start hour is required'),
+        end_hours: yup.string().required('End hour is required'),
+        cut_off_date: yup.number().typeError('Cut off date must be a number')
+            .required('Cut off date is required')
+            .integer('Cut off date must be an integer')
+            .min(1, 'Cut off date must be at least 1')
+            .max(31, 'Cut off date cannot be more than 31')
     })
 })
 

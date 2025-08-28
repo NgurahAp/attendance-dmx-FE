@@ -40,18 +40,20 @@
     <div class="px-12 mb-6 flex justify-between flex-wrap gap-6">
         <template v-if="dashboard?.members?.length > 0">
             <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-[326px]">
-                <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
-                    <div class="size-8 rounded-full bg-black"></div>
-                    <div class="font-medium">
-                        <div>
-                            {{ item.user.first_name }} {{ item.user.last_name }}
+                <NuxtLink :to="`/admin/dashboard/time-off/balance/${item.id}`">
+                    <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
+                        <div class="size-8 rounded-full bg-black"></div>
+                        <div class="font-medium">
+                            <div>
+                                {{ item.user.first_name }} {{ item.user.last_name }}
+                            </div>
+                            <div class="text-14 text-gray-200">
+                                {{ item.position }}
+                            </div>
                         </div>
-                        <div class="text-14 text-gray-200">
-                            {{ item.position }}
-                        </div>
+                        <img src="/public/icons/arrow-right.svg" class="ml-auto">
                     </div>
-                    <img src="/public/icons/arrow-right.svg" class="ml-auto">
-                </div>
+                </NuxtLink>
                 <div class="flex text-14 font-medium">
                     <div class="center flex-col m-auto py-3">
                         <div class="text-gray-200">

@@ -1,84 +1,187 @@
 <template>
-    <div class="p-12">
-        <div class="mb-12">
-            <div class="text-24 font-semibold mb-2">
-                Sick Leave
-            </div>
-            <div class="text-12 text-gray-300">
-                View upcoming sick leave, and approval status.
-            </div>
-        </div>
-        <div class="mb-6">
-            <div class="flex gap-2">
-                <div class="relative">
-                    <div class="absolute top-[13px] left-3">
-                        <img src="/public/icons/search-gray.svg" alt="search">
-                    </div>
-                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
-                </div>
-                <div class="ml-auto">
-                    <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-                </div>
-                <div>
-                    <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
-                </div>
-            </div>
-        </div>
-        <div class="border border-gray-100 rounded-2xl py-6 mb-6">
-            <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
-                <div class="w-1/6">
-                    Employee ID
-                </div>
-                <div class="w-1/6">
-                    Name
-                </div>
-                <div class="w-1/6">
-                    Dates
-                </div>
-                <div class="w-2/6">
-                    Notes
-                </div>
-                <div class="w-1/6 text-center">
-                    File
-                </div>
-                <div class="w-1/6 text-center">
-                    Status
-                </div>
-            </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                <div class="w-1/6">
-                    1440003220
-                </div>
-                <div class="w-1/6 flex gap-3 items-center">
-                    <div class="size-8 rounded-full bg-gray-100"></div>
-                    <div>
-                        Fiqri Suminto
-                    </div>
-                </div>
-                <div class="w-1/6">
-                    12-13 July 2025
-                </div>
-                <div class="w-2/6 text-12 font-normal">
-                    Vacation to Bali with Family
-                </div>
-                <div class="w-1/6 center">
-                    <div>
-                        <img src="/public/icons/file.svg">
-                    </div>
-                </div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-teal text-white">
-                        Accepted
-                    </div>
-                </div>
-            </div>
-        </div>
-        <Pagination></Pagination>
+    <div v-if="status === 'loading'" class="p-12 text-center">
+        Loading dashboard...
     </div>
+    <div v-else-if="status === 'error'" class="p-12 text-center text-red-500">
+        {{ message }}
+    </div>
+    <template v-else-if="dashboard">
+        <div class="p-12">
+            <div class="mb-12">
+                <div class="text-24 font-semibold mb-2">
+                    Sick Leave
+                </div>
+                <div class="text-12 text-gray-300">
+                    View upcoming sick leave, and approval status.
+                </div>
+            </div>
+            <div class="mb-6">
+                <div class="flex gap-2">
+                    <div class="relative">
+                        <div class="absolute top-[13px] left-3">
+                            <img src="/public/icons/search-gray.svg" alt="search">
+                        </div>
+                        <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
+                    </div>
+                    <div class="ml-auto">
+                        <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
+                    </div>
+                    <div>
+                        <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
+                    </div>
+                </div>
+            </div>
+            <div class="border border-gray-100 rounded-2xl py-6 mb-6">
+                <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
+                    <div class="w-1/6">
+                        Employee ID
+                    </div>
+                    <div class="w-1/6">
+                        Name
+                    </div>
+                    <div class="w-1/6">
+                        Dates
+                    </div>
+                    <div class="w-2/6">
+                        Notes
+                    </div>
+                    <div class="w-1/6 text-center">
+                        File
+                    </div>
+                    <div class="w-1/6 text-center">
+                        Status
+                    </div>
+                </div>
+                <template v-if="dashboard?.time_offs?.length > 0">
+                    <div v-for="(item, index) in dashboard.time_offs" :key="index"
+                        class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
+                        <div class="w-1/6">
+                            {{ index + 1 }}
+                        </div>
+                        <div class="w-1/6 flex gap-3 items-center">
+                            <div class="size-8 rounded-full bg-gray-100"></div>
+                            <div>
+                                {{ item.organization_member.user.userDetails.first_name }} {{
+                                    item.organization_member.user.userDetails.last_name }}
+                            </div>
+                        </div>
+                        <div class="w-1/6">
+                            {{ formatRangeDates(item.range_dates, false) }}
+                        </div>
+                        <div class="w-2/6 text-12 font-normal">
+                            {{ item.note }}
+                        </div>
+                        <div class="w-1/6 center">
+                            <div v-if="item.document">
+                                <NuxtLink :to="getDocumentUrl(item.document)" target="_blank" rel="noopener noreferrer">
+                                    <img src="/public/icons/file.svg">
+                                </NuxtLink>
+                            </div>
+                        </div>
+                        <div class="w-1/6 center text-center">
+                            <div v-if="item.status === 'pending'"
+                                class="w-[89px] py-1 rounded-full text-gray-300 bg-gray-75">
+                                Pending
+                            </div>
+                            <div v-if="item.status === 'approved'"
+                                class="w-[89px] py-1 rounded-full text-white bg-teal">
+                                Accepted
+                            </div>
+                            <div v-if="item.status === 'rejected'"
+                                class="w-[89px] py-1 rounded-full text-white bg-black">
+                                Rejected
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchTimeOffDashboard" />
+        </div>
+    </template>
 </template>
 
 <script setup>
-const status = ref('Time Off Request')
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+const config = useRuntimeConfig()
+
+const status = ref('loading')
+const message = ref('')
+const orgData = ref(null);
+const dashboard = ref(null)
+const currentPage = ref(1)
+const pageSize = ref(5)
+const totalPages = ref(1)
+
+const organizationId = computed(() => {
+    return orgData.value?.id
+})
+
+const getDocumentUrl = (doc) => {
+    if (!doc) return null
+    const baseHost = config.public.apiBase.replace(/\/api$/, '')
+    return `${baseHost}/uploads/${doc}`
+}
+
+const formatRangeDates = (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+};
+
+const fetchTimeOffDashboard = async (page = 1, type = 'sick_leave') => {
+    try {
+        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type)
+
+        if (response.success) {
+            console.log(response.data)
+            dashboard.value = response.data.data
+            totalPages.value = response.data.data.paging.total_pages
+            currentPage.value = response.data.data.paging.page
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load dashboard'
+        }
+    } catch (error) {
+        console.error('Error fetching dashboard:', error);
+        status.value = 'error';
+        message.value = error.message || 'An error occurred while loading the dashboard';
+    }
+}
+
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data')
+
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        navigateTo('/admin');
+        return;
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+
+    fetchTimeOffDashboard()
+})
 
 definePageMeta({
     layout: 'admin'

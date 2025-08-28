@@ -1,6 +1,6 @@
 <template>
     <div class="relative">
-        <a href="javascript:void(0)" :id="props.id" class="inline-flex items-center justify-center gap-3 h-10 font-medium border border-gray-200 rounded-lg px-4 cursor-pointer w-[155px]"
+        <a href="javascript:void(0)" :id="props.id" class="inline-flex items-center justify-center gap-3 h-10 font-medium border border-gray-100 rounded-lg px-4 cursor-pointer w-[155px]"
             :class="show_list ? '!rounded-b-none' : ''" @click="show_list = true">
             <div>
                 <img src="/public/icons/sort-gray.svg" alt="list" v-if="props.type == 'sort'">
