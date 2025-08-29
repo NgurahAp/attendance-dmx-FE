@@ -51,20 +51,13 @@
                     </div>
                     <div class="center flex-col gap-3">
                         <div class="flex gap-1">
-                            <div v-for="n in progressBarCounts.onSite" :key="`onsite-${n}`"
-                                class="w-[6px] h-[49px] rounded bg-teal"></div>
-                            <div v-for="n in progressBarCounts.onSiteLate" :key="`onsite-late-${n}`"
-                                class="w-[6px] h-[49px] rounded bg-teal">
-                                <div class="w-full h-1/2 rounded bg-orange"></div>
+                            <div v-for="n in progressBarCounts.onSite" :key="`onsite-${n}`" class="w-[6px] h-[49px] rounded bg-teal relative">
+                                <div v-if="n <= progressBarCounts.onSiteLate" class="absolute top-0 w-full h-1/2 bg-orange rounded"></div>
                             </div>
-                            <div v-for="n in progressBarCounts.remote" :key="`remote-${n}`"
-                                class="w-[6px] h-[49px] rounded bg-purple"></div>
-                            <div v-for="n in progressBarCounts.remoteLate" :key="`remote-late-${n}`"
-                                class="w-[6px] h-[49px] rounded bg-purple">
-                                <div class="w-full h-1/2 rounded bg-orange"></div>
+                            <div v-for="n in progressBarCounts.remote" :key="`remote-${n}`" class="w-[6px] h-[49px] rounded bg-purple relative">
+                                <div v-if="n <= progressBarCounts.remoteLate" class="absolute top-0 w-full h-1/2 bg-orange rounded"></div>
                             </div>
-                            <div v-for="n in progressBarCounts.notAttend" :key="`not-attend-${n}`"
-                                class="w-[6px] h-[49px] rounded bg-gray-100"></div>
+                            <div v-for="n in progressBarCounts.notAttend" :key="`not-attend-${n}`" class="w-[6px] h-[49px] rounded bg-gray-100"></div>
                         </div>
                         <div class="flex gap-8">
                             <div class="center flex-col">
@@ -331,16 +324,12 @@ const handleWorkStatus = computed(() => {
 
 const attendanceStats = computed(() => {
     const summary = dashboard.value?.summary || {}
-    const attendanceData = dashboard.value?.attendance_data || []
-
-    const lateAttendances = attendanceData.filter(item =>
-        item.attendance?.clock_in?.status === 'late'
-    ).length
 
     const onSite = summary.on_site || 0
     const remote = summary.remote || 0
+    const late = summary.late || 0
     const notAttend = summary.not_attended || 0
-    const totalMembers = summary.total_members || attendanceData.length || 0
+    const totalMembers = summary.total_members || 0
     const totalAttendance = onSite + remote
 
     return {
@@ -354,7 +343,7 @@ const attendanceStats = computed(() => {
             ? Math.round((remote / totalMembers) * 100)
             : 0,
         lateRate: totalAttendance > 0
-            ? Math.round((lateAttendances / totalAttendance) * 100)
+            ? Math.round((late / totalAttendance) * 100)
             : 0,
         notAttendRate: totalMembers > 0
             ? Math.round((notAttend / totalMembers) * 100)
@@ -365,57 +354,29 @@ const attendanceStats = computed(() => {
 const progressBarCounts = computed(() => {
     const totalBars = 35
     const summary = dashboard.value?.summary || {}
-    const attendanceData = dashboard.value?.attendance_data || []
 
-    const totalMembers = summary.total_members || attendanceData.length || 0
-    if (totalMembers === 0) {
-        return {
-            onSite: 0,
-            onSiteLate: 0,
-            remote: 0,
-            remoteLate: 0,
-            notAttend: totalBars
-        }
-    }
+    const onSite = summary.on_site || 0
+    const onSiteLate = summary.on_site_late || 0
+    const remote = summary.remote || 0
+    const remoteLate = summary.remote_late || 0
+    const absent = summary.not_attended || 0
+    const paidLeave = summary.paid_leave || 0
+    const sickLeave = summary.sick_leave || 0
+    const totalMembers = summary.total_members || 0
 
-    let onSiteCount = 0
-    let onSiteLateCount = 0
-    let remoteCount = 0
-    let remoteLateCount = 0
-    let notAttendCount = 0
+    let onSiteBars = Math.round((onSite / totalMembers) * totalBars)
+    let remoteBars = Math.round((remote / totalMembers) * totalBars)
+    let notAttendBars = Math.round(((absent + paidLeave + sickLeave) / totalMembers) * totalBars)
 
-    attendanceData.forEach(item => {
-        if (!item.attendance?.clock_in) {
-            if (!item.time_off) {
-                notAttendCount++
-            }
-        } else {
-            const isLate = item.attendance.clock_in.status === 'late'
-            const type = item.attendance.clock_in.type
+    let onSiteLateBars = onSiteBars > 0
+        ? Math.round((onSiteLate / onSite) * onSiteBars)
+        : 0
 
-            if (type === 'wfo') {
-                if (isLate) {
-                    onSiteLateCount++
-                } else {
-                    onSiteCount++
-                }
-            } else if (type === 'wfh') {
-                if (isLate) {
-                    remoteLateCount++
-                } else {
-                    remoteCount++
-                }
-            }
-        }
-    })
+    let remoteLateBars = remoteBars > 0
+        ? Math.round((remoteLate / remote) * remoteBars)
+        : 0
 
-    const onSiteBars = Math.round((onSiteCount / totalMembers) * totalBars)
-    const onSiteLateBars = Math.round((onSiteLateCount / totalMembers) * totalBars)
-    const remoteBars = Math.round((remoteCount / totalMembers) * totalBars)
-    const remoteLateBars = Math.round((remoteLateCount / totalMembers) * totalBars)
-    const notAttendBars = Math.round((notAttendCount / totalMembers) * totalBars)
-
-    const calculatedTotal = onSiteBars + onSiteLateBars + remoteBars + remoteLateBars + notAttendBars
+    const calculatedTotal = onSiteBars + remoteBars + notAttendBars
     let adjustedNotAttendBars = notAttendBars
 
     if (calculatedTotal < totalBars) {
