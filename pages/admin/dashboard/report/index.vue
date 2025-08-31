@@ -140,7 +140,7 @@
                             </div>
                             <div>
                                 <div class="text-18 font-semibold">
-                                    {{ item.attendance_stats.attendance_rate }}%
+                                    {{ Math.round(item.attendance_stats.attendance_rate) }}%
                                 </div>
                                 <div class="text-12 font-medium text-gray-300">
                                     Attendance Rate
@@ -167,7 +167,9 @@
                             </div>
                         </div>
                         <div class="flex flex-col justify-between">
-                            <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                            <NuxtLink :to="`/admin/dashboard/report/${item.member_id}`">
+                                <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                            </NuxtLink>
                             <div class="flex items-center gap-2 cursor-pointer">
                                 <img src="/public/icons/download.svg">
                                 <div class="text-12 font-medium text-gray-300">
@@ -179,13 +181,11 @@
                 </div>
             </template>
         </div>
-        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchReportDashboard">
-        </Pagination>
+        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchReportDashboard" />
     </div>
 </template>
 
 <script setup>
-    import { ref, computed } from 'vue'
     import { useDashboardService } from '~/service/dashboardService';
 
     const dashboardService = useDashboardService()
@@ -314,8 +314,8 @@
                 organizationId.value,
                 page,
                 pageSize.value,
-                start_date.value,
-                end_date.value
+                start_date.value.toISOString().split('T')[0],
+                end_date.value.toISOString().split('T')[0],
             )
 
             if (response.success) {
