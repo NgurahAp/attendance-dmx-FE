@@ -200,15 +200,15 @@
                                 <div>
                                     {{ formatTime(item.check_out_time) }}
                                 </div>
-                                <div v-if="item.status === 'late'"
-                                    class="flex items-center gap-1 ml-[18px]">
+                                <div v-if="item.status === 'late'" class="flex items-center gap-1 ml-[18px]">
                                     <div class="size-[6px] bg-orange rounded-full"></div>
                                     <div class="text-8">
                                         Late
                                     </div>
                                 </div>
                             </div>
-                            <div v-else-if="!item.check_in_time" class="w-2/4 flex items-center relative"></div>
+                            <div v-else-if="!item.check_in_time && !item.check_out_time" class="w-2/4 text-center">
+                            </div>
                             <div class="w-1/4 center text-center">
                                 <div v-if="item.attendance_type === 'wfo'"
                                     class="w-[89px] py-1 rounded-full bg-teal text-white">
@@ -222,7 +222,7 @@
                                     class="w-[89px] py-1 rounded-full bg-black text-white">
                                     {{ formatTimeOffType(item.time_off.type) }}
                                 </div>
-                                <div v-else-if="!itemcheck_in_time" class="px-3 py-1 text-gray-500">
+                                <div v-else-if="!item.check_in_time && !item.check_out_time" class="px-3 py-1 text-gray-500">
                                     Not Attend
                                 </div>
                             </div>
@@ -292,37 +292,47 @@ const getMemberStats = computed(() => {
 
 const getMemberProgressBar = computed(() => {
     const totalBars = 24
-    const attendanceData = dashboard.value.user.statusBreakdown
-    const totalWorkingDays = attendanceData.total_working_days || 0
+    const stats = dashboard.value?.user?.statusBreakdown || {}
 
-    const wfo = attendanceData.wfo || 0
-    const wfh = attendanceData.wfh || 0
-    const late = attendanceData.late || 0
-    const absent = attendanceData.not_attend || 0
-    const paidLeave = attendanceData.paid_leave || 0
-    const sickLeave = attendanceData.sick_leave || 0
+    const wfo = stats.wfo || 0
+    const wfh = stats.wfh || 0
+    const late = stats.late || 0
+    const notAttend = stats.not_attend || 0
+    const paidLeave = stats.paid_leave || 0
+    const sickLeave = stats.sick_leave || 0
+    const totalDays = stats.total_working_days || 1
 
-    let onSiteCount = Math.round((wfo / totalWorkingDays) * totalBars)
-    let remoteCount = Math.round((wfh / totalWorkingDays) * totalBars)
-    let notAttendCount = Math.round(((absent + paidLeave + sickLeave) / totalWorkingDays) * totalBars)
+    let onSiteBars = Math.round((wfo / totalDays) * totalBars)
+    let remoteBars = Math.round((wfh / totalDays) * totalBars)
+    let notAttendBars = Math.round(((notAttend + paidLeave + sickLeave) / totalDays) * totalBars)
 
-    let onSiteLateCount = Math.round((wfo > 0 ? (late / wfo) * onSiteCount : 0))
-    let remoteLateCount = Math.round((wfh > 0 ? (late / wfh) * remoteCount : 0))
+    let onSiteLateBars = wfo > 0
+        ? Math.round((late / wfo) * onSiteBars)
+        : 0
 
-    let totalAssigned = onSiteCount + remoteCount + notAttendCount
-    if (totalAssigned > totalBars) {
-        const excess = totalAssigned - totalBars
-        notAttendCount = Math.max(0, notAttendCount - excess)
+    let remoteLateBars = wfh > 0
+        ? Math.round((late / wfh) * remoteBars)
+        : 0
+
+    const calculatedTotal = onSiteBars + remoteBars + notAttendBars
+    let adjustedNotAttendBars = notAttendBars
+
+    if (calculatedTotal < totalBars) {
+        adjustedNotAttendBars += (totalBars - calculatedTotal)
+    } else if (calculatedTotal > totalBars) {
+        const excess = calculatedTotal - totalBars
+        adjustedNotAttendBars = Math.max(0, notAttendBars - excess)
     }
 
     return {
-        onSite: onSiteCount - onSiteLateCount,
-        onSiteLate: onSiteLateCount,
-        remote: remoteCount - remoteLateCount,
-        remoteLate: remoteLateCount,
-        notAttend: notAttendCount
+        onSite: onSiteBars - onSiteLateBars,
+        onSiteLate: onSiteLateBars,
+        remote: remoteBars - remoteLateBars,
+        remoteLate: remoteLateBars,
+        notAttend: adjustedNotAttendBars
     }
 })
+
 
 const prevDay = () => {
     if (start_date.value) {

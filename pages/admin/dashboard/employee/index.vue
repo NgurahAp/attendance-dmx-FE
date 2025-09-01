@@ -1,89 +1,151 @@
 <template>
-    <div class="p-12">
-        <div class="text-24 font-semibold mb-2">
-            Employee
-        </div>
-        <div class="text-12 text-gray-300">
-            Invite new employees and view a complete list of team members
-        </div>
+    <div v-if="status === 'loading'" class="p-12 text-center">
+        Loading dashboard...
     </div>
-    <div class="border-b-2 border-gray-50 px-12 mb-8">
-        <div class="">
+    <div v-else-if="status === 'error'" class="p-12 text-center text-red-500">
+        {{ message }}
+    </div>
+    <template v-if="dashboard">
+        <div class="p-12">
+            <div class="text-24 font-semibold mb-2">
+                Employee
+            </div>
+            <div class="text-12 text-gray-300">
+                Invite new employees and view a complete list of team members
+            </div>
+        </div>
+        <div class="border-b-2 border-gray-50 px-12 mb-8">
             <div class="flex gap-2">
                 <NuxtLink to="/admin/dashboard/employee" class="p-4"
-                    :class="status == 'Active' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Active'">
+                    :class="tab == 'Active' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
+                    @click="tab = 'Active'">
                     Active
                 </NuxtLink>
                 <NuxtLink to="/admin/dashboard/employee/invitation" class="p-4"
-                    :class="status == 'Invitation' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Invitation'">
+                    :class="tab == 'Invitation' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
+                    @click="tab = 'Invitation'">
                     Invitation
                 </NuxtLink>
             </div>
         </div>
-    </div>
-    <div class="px-12 mb-6">
-        <div class="flex gap-2">
-            <div class="relative">
-                <div class="absolute top-[13px] left-3">
-                    <img src="/public/icons/search-gray.svg" alt="search">
+        <div class="px-12 mb-6">
+            <div class="flex gap-2">
+                <div class="relative">
+                    <div class="absolute top-[13px] left-3">
+                        <img src="/public/icons/search-gray.svg" alt="search">
+                    </div>
+                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Employee">
                 </div>
-                <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Employee">
-            </div>
-            <div class="ml-auto">
-                <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-            </div>
-            <div>
-                <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
+                <div class="ml-auto">
+                    <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
+                </div>
+                <div>
+                    <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="px-12 mb-6 flex justify-between flex-wrap gap-6">
-        <template v-for="n in 12">
-            <div class="border border-gray-100 rounded-2xl w-[326px]">
+        <div class="px-12 mb-6 flex justify-between flex-wrap gap-6">
+            <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-[326px]">
                 <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
                     <div class="size-8 rounded-full bg-black"></div>
                     <div class="font-medium">
                         <div>
-                            Ilham Setiady
+                            {{ item.first_name }} {{ item.last_name }}
                         </div>
                         <div class="text-14 text-gray-200">
-                            Frontend Developer
+                            {{ item.position }}
                         </div>
                     </div>
                     <img src="/public/icons/arrow-right.svg" class="ml-auto">
                 </div>
-                <div class="flex text-14 font-medium">
-                    <div class="flex flex-col m-auto py-3">
+                <div class="flex text-14 font-medium px-6 py-3">
+                    <div class="flex flex-col w-1/2">
                         <div class="text-gray-200">
                             ID Number
                         </div>
                         <div>
-                            1440003220
+                            {{ index + 1 }}
                         </div>
                     </div>
-                    <div class="flex flex-col m-auto">
+                    <div class="flex flex-col ml-auto w-1/2">
                         <div class="text-gray-200">
                             Phone
                         </div>
                         <div>
-                            +62 81380005858
+                            {{ item.phone_number }}
                         </div>
                     </div>
                 </div>
             </div>
-        </template>
-    </div>
-    <div class="px-12">
-        <Pagination></Pagination>
-    </div>
+        </div>
+        <div class="px-12">
+            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchReportDashboard" />
+        </div>
+    </template>
 </template>
 
 <script setup>
-const status = ref('Active')
+    import { useDashboardService } from '~/service/dashboardService';
 
-definePageMeta({
-    layout: 'admin'
-})
+    const dashboardService = useDashboardService()
+
+    const tab = ref('Active')
+    const status = ref('loading')
+    const message = ref('')
+    const orgData = ref(null);
+    const dashboard = ref(null)
+    const currentPage = ref(1)
+    const pageSize = ref(6)
+    const totalPages = ref(1)
+
+    const organizationId = computed(() => {
+        return orgData.value?.id;
+    });
+
+    const fetchEmployeesDashboard = async (page = 1) => {
+        try {
+            const response = await dashboardService.getEmployeesDashboard(
+                organizationId.value,
+                page,
+                pageSize.value,
+            )
+
+            if (response.success) {
+                console.log(response.data)
+                dashboard.value = response.data.data
+                totalPages.value = response.data.data.paging.total_pages
+                currentPage.value = response.data.data.paging.page
+                status.value = 'success'
+            } else {
+                status.value = 'error'
+                message.value = response.message || 'Failed to load dashboard'
+            }
+        } catch (error) {
+            status.value = 'error'
+            message.value = error.message || 'An error occurred while loading the dashboard'
+            dashboard.value = null
+        }
+    }
+
+    onMounted(() => {
+        const stored = localStorage.getItem('organization-data');
+
+        if (!stored) {
+            console.warn('No organization data found in localStorage');
+            navigateTo('/admin');
+            return;
+        }
+
+        try {
+            orgData.value = JSON.parse(stored)
+        } catch (error) {
+            console.error('Failed to parse organization data:', error)
+        }
+
+        fetchEmployeesDashboard();
+    });
+
+    definePageMeta({
+        layout: 'admin'
+    })
 </script>

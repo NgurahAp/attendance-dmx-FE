@@ -1,111 +1,203 @@
 <template>
-    <div class="p-12 flex items-center justify-between">
-        <div>
-            <div class="text-24 font-semibold mb-2">
-                Employee
-            </div>
-            <div class="text-12 text-gray-300">
-                Invite new employees and view a complete list of team members
-            </div>
-        </div>
-        <div class="flex gap-4 border border-gray-100 rounded-lg px-6 py-3 cursor-pointer" @click="showModal = true">
-            <img src="/public/icons/add-user.svg" >
-            <div class="text-14 font-medium text-blue">
-                Add Invitation
-            </div>
-        </div>
+    <div v-if="status === 'loading'" class="p-12 text-center">
+        Loading dashboard...
     </div>
-    <div class="border-b-2 border-gray-50 px-12 mb-8">
-        <div class="">
-            <div class="flex gap-2">
-                <NuxtLink to="/admin/dashboard/employee" class="p-4"
-                    :class="status == 'Active' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Active'">
-                    Active
-                </NuxtLink>
-                <NuxtLink to="/admin/dashboard/employee/invitation" class="p-4"
-                    :class="status == 'Invitation' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Invitation'">
-                    Invitation
-                </NuxtLink>
-            </div>
-        </div>
+    <div v-else-if="status === 'error'" class="p-12 text-center text-red-500">
+        {{ message }}
     </div>
-    <div class="px-12 mb-6">
-        <div class="flex gap-2">
-            <div class="relative">
-                <div class="absolute top-[13px] left-3">
-                    <img src="/public/icons/search-gray.svg" alt="search">
-                </div>
-                <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Employee">
-            </div>
-            <div class="ml-auto">
-                <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-            </div>
+    <template v-if="dashboard">
+        <div class="p-12 flex items-center justify-between">
             <div>
-                <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
+                <div class="text-24 font-semibold mb-2">
+                    Employee
+                </div>
+                <div class="text-12 text-gray-300">
+                    Invite new employees and view a complete list of team members
+                </div>
+            </div>
+            <div class="flex gap-4 border border-gray-100 rounded-lg px-6 py-3 cursor-pointer" @click="showModal = true">
+                <img src="/public/icons/add-user.svg">
+                <div class="text-14 font-medium text-blue">
+                    Add Invitation
+                </div>
             </div>
         </div>
-    </div>
-    <div class="px-12 mb-6">
-        <div class="border border-gray-100 rounded-2xl py-6 mb-6">
-            <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
-                <div class="w-1/6">
-                    Email
-                </div>
-                <div class="w-1/6">
-                    Name
-                </div>
-                <div class="w-1/6">
-                    Position
-                </div>
-                <div class="w-1/6 text-center">
-                    Link
-                </div>
-                <div class="w-1/6 text-center">
-                    Expired Date
-                </div>
-                <div class="w-1/6 text-center">
-                    Status
+        <div class="border-b-2 border-gray-50 px-12 mb-8">
+            <div class="">
+                <div class="flex gap-2">
+                    <NuxtLink to="/admin/dashboard/employee" class="p-4"
+                        :class="tab == 'Active' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
+                        @click="tab = 'Active'">
+                        Active
+                    </NuxtLink>
+                    <NuxtLink to="/admin/dashboard/employee/invitation" class="p-4"
+                        :class="tab == 'Invitation' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
+                        @click="tab = 'Invitation'">
+                        Invitation
+                    </NuxtLink>
                 </div>
             </div>
-            <div class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                <div class="w-1/6">
-                    fiqri@mail.com
+        </div>
+        <div class="px-12 mb-6">
+            <div class="flex gap-2">
+                <div class="relative">
+                    <div class="absolute top-[13px] left-3">
+                        <img src="/public/icons/search-gray.svg" alt="search">
+                    </div>
+                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Employee">
                 </div>
-                <div class="w-1/6">
-                    Fiqri Suminto
+                <div class="ml-auto">
+                    <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
                 </div>
-                <div class="w-1/6">
-                    Frontend Developer
+                <div>
+                    <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
                 </div>
-                <div class="w-1/6 text-center text-blue">
-                    Copy
+            </div>
+        </div>
+        <div class="px-12 mb-6">
+            <div class="border border-gray-100 rounded-2xl py-6 mb-6">
+                <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
+                    <div class="w-2/6">
+                        Email
+                    </div>
+                    <div class="w-1/6">
+                        Name
+                    </div>
+                    <div class="w-1/6">
+                        Position
+                    </div>
+                    <div class="w-1/6 text-center">
+                        Link
+                    </div>
+                    <div class="w-1/6 text-center">
+                        Expired Date
+                    </div>
+                    <div class="w-1/6 text-center">
+                        Status
+                    </div>
                 </div>
-                <div class="w-1/6 text-center">
-                    31 Jul 2025
-                </div>
-                <div class="w-1/6 center text-center">
-                    <div class="w-[89px] py-1 rounded-full bg-teal text-white">
-                        Sent
+                <div v-for="(item, index) in dashboard.invitations" :key="index"
+                    class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
+                    <div class="w-2/6">
+                        {{ item.email }}
+                    </div>
+                    <div class="w-1/6">
+                        {{ item.first_name }} {{ item.last_name }}
+                    </div>
+                    <div class="w-1/6">
+                        {{ item.position }}
+                    </div>
+                    <div class="w-1/6 text-center text-blue cursor-pointer" @click="copyLink(item.link)">
+                        Copy
+                    </div>
+                    <div class="w-1/6 text-center">
+                        {{ formatRangeDates(item.expired_date, false) }}
+                    </div>
+                    <div class="w-1/6 center text-center">
+                        <div class="w-[89px] py-1 rounded-full bg-teal text-white capitalize">
+                            {{ item.status }}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="px-12">
-        <Pagination></Pagination>
-    </div>
-    <ModalInvitation :show="showModal" @close="closeModal"></ModalInvitation>
+        <div class="px-12">
+            <Pagination :current-page="currentPage" :total-pages="totalPages"
+                @change-page="fetchEmployeeInvitationDashboard" />
+        </div>
+        <ModalInvitation :show="showModal" @close="closeModal"></ModalInvitation>
+    </template>
 </template>
 
 <script setup>
-const status = ref('Invitation')
+import { useDashboardService } from '~/service/dashboardService';
+
+const dashboardService = useDashboardService()
+
+const status = ref('loading')
+const tab = ref('Invitation')
+const message = ref('')
+const orgData = ref(null);
+const dashboard = ref(null)
+const currentPage = ref(1)
+const pageSize = ref(6)
+const totalPages = ref(1)
 const showModal = ref(false)
+
+const organizationId = computed(() => {
+    return orgData.value?.id;
+});
+
+const formatRangeDates = (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+};
 
 const closeModal = () => {
     showModal.value = false
 }
+
+const copyLink = (item) => {
+    navigator.clipboard.writeText(item).then().catch((error) => console.error('Failed to copy: ', error))
+}
+
+const fetchEmployeeInvitationDashboard = async (page = 1) => {
+    try {
+        const response = await dashboardService.getEmployeesInvitationDashboard(
+            organizationId.value,
+            page,
+            pageSize.value,
+        )
+
+        if (response.success) {
+            console.log(response.data)
+            dashboard.value = response.data.data
+            totalPages.value = response.data.data.paging.total_pages
+            currentPage.value = response.data.data.paging.page
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load dashboard'
+        }
+    } catch (error) {
+        status.value = 'error'
+        message.value = error.message || 'An error occurred while loading the dashboard'
+        dashboard.value = null
+    }
+}
+
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data');
+
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        navigateTo('/admin');
+        return;
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+
+    fetchEmployeeInvitationDashboard();
+});
 
 definePageMeta({
     layout: 'admin'
