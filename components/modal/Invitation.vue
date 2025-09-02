@@ -151,14 +151,20 @@ const onSubmit = handleSubmit(async (formValues) => {
             return;
         }
 
-        const transformedMembers = validMembers.map((m) => {
-            const [first_name, ...last_name] = m.fullname.trim().split(" ");
-            return {
-                email: m.email,
+        const transformedMembers = validMembers.map((member) => {
+            const [first_name, ...last_name] = member.fullname.trim().split(' ');
+
+            const transformed = {
+                email: member.email,
                 first_name,
-                last_name: last_name.join(" ") || "",
-                position: m.position,
+                position: member.position,
             };
+
+            if (last_name.length > 0) {
+                transformed.last_name = last_name.join(' ');
+            }
+
+            return transformed;
         });
 
         const result = await organizationService.inviteMember(

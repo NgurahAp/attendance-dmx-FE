@@ -37,9 +37,9 @@
             </div>
         </div>
     </div>
-    <div class="px-12 mb-6 flex justify-between flex-wrap gap-6">
+    <div class="px-12 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <template v-if="dashboard?.members?.length > 0">
-            <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-[326px]">
+            <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
                 <NuxtLink :to="`/admin/dashboard/time-off/balance/${item.id}`">
                     <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
                         <div class="size-8 rounded-full bg-black"></div>
