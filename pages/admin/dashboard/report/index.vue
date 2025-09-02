@@ -314,8 +314,8 @@
                 organizationId.value,
                 page,
                 pageSize.value,
-                start_date.value.toISOString().split('T')[0],
-                end_date.value.toISOString().split('T')[0],
+                start_date.value,
+                end_date.value,
             )
 
             if (response.success) {
