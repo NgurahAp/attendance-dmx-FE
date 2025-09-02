@@ -365,10 +365,18 @@ definePageMeta({
 </script>
 
 <style scoped>
+/* :deep(.dp__main) {
+    position: static;
+}
+
+:deep(.dp__input_wrap) {
+    box-sizing: border-box;
+} */
+
 :deep(.dp__input) {
-    padding: 16px 0px 16px 12px;
+    padding: 16px 0px 16px 24px;
     text-align: center;
-    width: 250px;
+    width: fit-content;
 }
 
 :deep(.dp__input_icons) {

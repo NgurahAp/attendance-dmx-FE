@@ -133,14 +133,23 @@ const handleSubmit = async () => {
             return time
         }
 
-        const submitData = {
-            clock_in_time: formatTimeForAPI(formData.value.clock_in || ''),
-            clock_out_time: formatTimeForAPI(formData.value.clock_out || ''),
-            type: formData.value.status,
+        const submitData = {}
+
+        const clockInTime = formatTimeForAPI(formData.value.clock_in || '')
+        if (clockInTime) {
+            submitData.clock_in_time = clockInTime
+        }
+
+        const clockOutTime = formatTimeForAPI(formData.value.clock_out || '')
+        if (clockOutTime) {
+            submitData.clock_out_time = clockOutTime
+        }
+
+        if (formData.value.status) {
+            submitData.type = formData.value.status
         }
 
         emit('save', submitData)
-
     } catch (error) {
         console.error('Error submitting form:', error)
         alert('An error occurred while saving attendance')

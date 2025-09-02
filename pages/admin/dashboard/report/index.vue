@@ -40,7 +40,7 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
-                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
+                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Report">
                 </div>
                 <div class="ml-auto">
                     <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>

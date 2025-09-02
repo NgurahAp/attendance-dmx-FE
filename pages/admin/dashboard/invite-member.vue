@@ -42,14 +42,15 @@
                     </div>
                     <div class="w-1/12"></div>
                 </div>
-                <div v-for="(item, index) in members" :key="index" class="flex items-center gap-5 pl-5 py-3 border-t border-t-gray-75">
-                    <div class="flex flex-col w-4/12">
+                <div v-for="(item, index) in members" :key="index"
+                    class="flex items-center gap-5 pl-5 py-3 border-t border-t-gray-75">
+                    <div class="flex flex-col w-4/12 h-[64px]">
                         <InputText :name="`members[${index}].email`" type="text" classes="input w-full h-[42px] px-4" />
                     </div>
-                    <div class="flex flex-col w-4/12">
+                    <div class="flex flex-col w-4/12 h-[64px]">
                         <InputText :name="`members[${index}].fullname`" type="text" classes="input w-full h-[42px] px-4" />
                     </div>
-                    <div class="flex flex-col w-3/12">
+                    <div class="flex flex-col w-3/12 h-[64px]">
                         <InputText :name="`members[${index}].position`" type="text" classes="input w-full h-[42px] px-4" />
                     </div>
                     <div class="w-1/12">
@@ -166,12 +167,18 @@ const onSubmit = handleSubmit(async (formValues) => {
 
         const transformedMembers = validMembers.map((member) => {
             const [first_name, ...last_name] = member.fullname.trim().split(' ');
-            return {
+
+            const transformed = {
                 email: member.email,
                 first_name,
-                last_name: last_name.join(' ') || '',
                 position: member.position,
+            };
+
+            if (last_name.length > 0) {
+                transformed.last_name = last_name.join(' ');
             }
+
+            return transformed;
         });
 
         const inviteData = {
