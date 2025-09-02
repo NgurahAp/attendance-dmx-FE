@@ -32,10 +32,10 @@ export class DashboardService {
         }
     }
 
-    async getAttendanceDashboard(organizationId, page = 1, size = 5) {
+    async getAttendanceDashboard(organizationId, page = 1, size = 5, date) {
         try {
             const response = await this.api.get(`/admin/attendance/${organizationId}`, {
-                params: { page, size },
+                params: { page, size, date },
             });
             return {
                 success: true,
@@ -321,6 +321,64 @@ export class DashboardService {
             console.error('Get employee invitations error:', error);
 
             let errorMessage = 'Get employee invitations failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
+
+    async getEmployeesDetailDashboard(organizationId, organizationMemberId) {
+        try {
+            const response = await this.api.get(`/admin/employee/${organizationId}/${organizationMemberId}`);
+            return {
+                success: true,
+                data: response.data,
+                message: response.data?.message || 'Get employee detail successfull',
+            };
+        } catch (error) {
+            console.error('Get employee detail error:', error);
+
+            let errorMessage = 'Get employee detail failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
+
+    async updateEmployeeDetail(organizationId, organizationMemberId, formData) {
+        try {
+            const response = await this.api.put(`/admin/employee/${organizationId}/${organizationMemberId}`, formData);
+            return {
+                success: true,
+                data: response.data,
+                message: response.data?.message || 'Update employee detail successfull',
+            };
+        } catch (error) {
+            console.error('Update employee detail error:', error);
+
+            let errorMessage = 'Update employee detail failed';
 
             if (error.response?.data?.errors) {
                 errorMessage = error.response.data.errors;

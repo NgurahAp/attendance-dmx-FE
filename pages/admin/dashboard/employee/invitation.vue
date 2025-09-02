@@ -94,8 +94,11 @@
                         {{ formatRangeDates(item.expired_date, false) }}
                     </div>
                     <div class="w-1/6 center text-center">
-                        <div class="w-[89px] py-1 rounded-full bg-teal text-white capitalize">
-                            {{ item.status }}
+                        <div v-if="item.status === 'pending'" class="w-[89px] py-1 rounded-full bg-purple text-white capitalize">
+                            Pending
+                        </div>
+                        <div v-else-if="item.status === 'success'" class="w-[89px] py-1 rounded-full bg-teal text-white capitalize">
+                            Succes
                         </div>
                     </div>
                 </div>
@@ -105,7 +108,7 @@
             <Pagination :current-page="currentPage" :total-pages="totalPages"
                 @change-page="fetchEmployeeInvitationDashboard" />
         </div>
-        <ModalInvitation :show="showModal" @close="closeModal"></ModalInvitation>
+        <ModalInvitation :show="showModal" @close="closeModal" @invited="fetchEmployeeInvitationDashboard" />
     </template>
 </template>
 

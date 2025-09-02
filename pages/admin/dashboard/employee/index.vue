@@ -56,7 +56,11 @@
                             {{ item.position }}
                         </div>
                     </div>
-                    <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                    <div class="ml-auto">     
+                        <NuxtLink :to="`/admin/dashboard/employee/${item.id}`">
+                            <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                        </NuxtLink>
+                    </div>
                 </div>
                 <div class="flex text-14 font-medium px-6 py-3">
                     <div class="flex flex-col w-1/2">
@@ -79,7 +83,7 @@
             </div>
         </div>
         <div class="px-12">
-            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchReportDashboard" />
+            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchEmployeesDashboard" />
         </div>
     </template>
 </template>

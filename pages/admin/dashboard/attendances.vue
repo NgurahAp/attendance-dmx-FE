@@ -455,7 +455,8 @@ const fetchAttendanceDashboard = async (page = 1) => {
         const response = await dashboardService.getAttendanceDashboard(
             organizationId.value,
             page,
-            pageSize.value
+            pageSize.value,
+            date.value
         )
 
         if (response.success) {
@@ -501,6 +502,10 @@ onMounted(() => {
 onUnmounted(() => {
     clearInterval(intervalId);
 });
+
+watch(date, () => {
+    fetchAttendanceDashboard()
+})
 
 definePageMeta({
     layout: 'admin'

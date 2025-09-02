@@ -27,7 +27,9 @@ const props = defineProps({
     }
 })
 
-const { value, errorMessage } = useField(() => props.name)
+const { value, errorMessage } = useField(() => props.name, undefined, {
+    initialValue: props.value
+})
 
 const id = 'input-text-' + Math.random().toString(36).substring(2) + Date.now().toString(36)
 
