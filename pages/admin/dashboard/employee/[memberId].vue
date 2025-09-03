@@ -63,12 +63,12 @@
                         <InputText :value="form.position" name="position" type="text" classes="input h-[50px] pl-2" />
                     </div>
                     <div>
-                        <label for="supervisor_id" class="form-label">
+                        <label for="supervisor_name" class="form-label">
                             Supervisor
                         </label>
                         <InputSupervisorSearch
-                            :value="form.supervisor_id"
-                            name="supervisor_id"
+                            :value="form.supervisor_name"
+                            name="supervisor_name"
                             classes="input h-[50px] pl-2"
                             :organization-id="organizationId"
                             :organization-member-id="organizationMemberId"
@@ -139,6 +139,7 @@ const form = ref({
     id_number: '',
     position: '',
     supervisor_id: '',
+    supervisor_name: '',
     name: '',          // masih dipakai untuk input gabungan first+last
     email: '',
     phone_number: ''
@@ -179,7 +180,8 @@ const fetchEmployeeDetailDashboard = async () => {
             form.value = {
                 id_number: dashboard.value.employee.id_number || '',
                 position: dashboard.value.employee.position || '',
-                supervisor_id: dashboard.value.employee.supervisor.supervisor_name || '',
+                supervisor_id: dashboard.value.employee.supervisor?.supervisor_id || '',
+                supervisor_name: dashboard.value.employee.supervisor?.supervisor_name || '',
                 name: `${dashboard.value.employee.first_name || ''} ${dashboard.value.employee.last_name || ''}`.trim(),
                 email: dashboard.value.employee.email || '',
                 phone_number: dashboard.value.employee.phone_number || ''
@@ -200,9 +202,11 @@ const fetchEmployeeDetailDashboard = async () => {
 const onSupervisorSelected = (supervisor) => {
     selectedSupervisorData.value = supervisor
     if (supervisor) {
-        form.value.supervisor_id = supervisor.display_text
+        form.value.supervisor_id = supervisor.member_id
+        form.value.supervisor_name = supervisor.display_text
     } else {
         form.value.supervisor_id = ''
+        form.value.supervisor_name = ''
     }
 }
 
