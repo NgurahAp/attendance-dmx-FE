@@ -8,32 +8,283 @@
         </div>
     </div>
     <div class="border-b-2 border-gray-50 px-12 mb-8">
-        <div class="">
-            <div class="flex gap-2">
-                <NuxtLink to="/admin/dashboard/settings" class="p-4"
-                    :class="status == 'Organization Detail' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Organization Detail'">
-                    Organization Detail
-                </NuxtLink>
-                <NuxtLink to="/admin/dashboard/settings/admin" class="p-4"
-                    :class="status == 'Admin' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Admin'">
-                    Admin
-                </NuxtLink>
-                <NuxtLink to="/admin/dashboard/settings/account" class="p-4"
-                    :class="status == 'Account' ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold' : 'border-transparent text-gray-400'"
-                    @click="status = 'Account'">
-                    Account
-                </NuxtLink>
-            </div>
+        <div class="flex gap-2">
+            <NuxtLink to="/admin/dashboard/settings" class="p-4" :class="tab === 'Organization Detail'
+                ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold'
+                : 'border-transparent text-gray-400'" @click="tab = 'Organization Detail'">
+                Organization Detail
+            </NuxtLink>
+            <NuxtLink to="/admin/dashboard/settings/admin" class="p-4" :class="tab === 'Admin'
+                ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold'
+                : 'border-transparent text-gray-400'" @click="tab = 'Admin'">
+                Admin
+            </NuxtLink>
+            <NuxtLink to="/admin/dashboard/settings/account" class="p-4" :class="tab === 'Account'
+                ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold'
+                : 'border-transparent text-gray-400'" @click="tab = 'Account'">
+                Account
+            </NuxtLink>
         </div>
+    </div>
+
+    <div class="px-12 pb-12" v-if="status === 'success'">
+        <div v-if="errorMessage" class="text-red text-14 mb-4 p-3">
+            {{ errorMessage }}
+        </div>
+        <div v-if="successMessage" class="text-green text-14 mb-4 p-3">
+            {{ successMessage }}
+        </div>
+
+        <form @submit.prevent="onSubmit">
+            <div class="mb-12 grid grid-cols-2 gap-6">
+                <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="text-10 font-medium text-gray-300 text-nowrap">
+                            Organization Detail
+                        </div>
+                        <div class="h-[2px] bg-gray-50 w-full"></div>
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Organization Name
+                        </label>
+                        <InputText name="name" type="text" classes="input h-[50px] px-5" />
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Longitude
+                        </label>
+                        <InputText name="longitude" type="text" classes="input h-[50px] px-5" />
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Latitude
+                        </label>
+                        <InputText name="latitude" type="text" classes="input h-[50px] px-5" />
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Working Hours
+                        </label>
+                        <div class="flex items-center gap-5">
+                            <InputTime name="start_hours" classes="h-[50px] input px-5 flex-1" />
+                            <div>:</div>
+                            <InputTime name="end_hours" classes="h-[50px] input px-5 flex-1" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Cut Off Date
+                        </label>
+                        <InputText name="cut_off_date" type="number" classes="input h-[50px] px-5" />
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Logo
+                        </label>
+                        <InputPhotoUpload name="logo" classes="input h-[50px] px-5" />
+                    </div>
+                </div>
+                <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="text-10 font-medium text-gray-300 text-nowrap">
+                            Time Off Policies
+                        </div>
+                        <div class="h-[2px] bg-gray-50 w-full"></div>
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Type
+                        </label>
+                        <DropdownTimeOff name="type" classes="input h-[50px] px-5" />
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Annual Quota
+                        </label>
+                        <InputText name="annual_quota" type="number" classes="input h-[50px] px-5" />
+                    </div>
+                    <div>
+                        <label class="form-label">
+                            Carry Over Days
+                        </label>
+                        <InputText name="carry_over_days" type="number" classes="input h-[50px] px-5" />
+                    </div>
+                </div>
+            </div>
+            <button type="submit" :disabled="isSubmitting" :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }"
+                class="desktop-btn-main px-6">
+                {{ isSubmitting ? 'Updating...' : 'Update Organization' }}
+            </button>
+        </form>
+    </div>
+    <div v-else-if="status === 'loading'" class="p-12 text-center">
+        Loading organization...
+    </div>
+    <div v-else-if="status === 'error'" class="p-12 text-center text-red">
+        {{ message }}
     </div>
 </template>
 
 <script setup>
-const status = ref('Organization Detail')
+import { useForm } from 'vee-validate'
+import * as yup from 'yup'
+import { useOrganizationService } from '~/service/organizationService'
+import { useTimeOffService } from '~/service/timeoffService'
+
+const organizationService = useOrganizationService()
+const timeoffService = useTimeOffService()
+
+const tab = ref('Organization Detail')
+const status = ref('loading')
+const successMessage = ref('')
+const message = ref('')
+const errorMessage = ref('')
+const orgData = ref(null)
+const isSubmitting = ref(false)
+
+const organizationId = computed(() => orgData.value?.id)
+
+const { handleSubmit, setValues } = useForm({
+    validationSchema: yup.object({
+        name: yup.string().nullable(),
+        longitude: yup.string().nullable(),
+        latitude: yup.string().nullable(),
+        start_hours: yup.string().nullable(),
+        end_hours: yup.string().nullable(),
+        cut_off_date: yup.number().nullable(),
+        logo: yup.mixed().nullable(),
+        type: yup.string().nullable(),
+        annual_quota: yup.number().nullable(),
+        carry_over_days: yup.number().nullable(),
+    }),
+    initialValues: {
+        name: '',
+        longitude: '',
+        latitude: '',
+        start_hours: '',
+        end_hours: '',
+        cut_off_date: 0,
+        logo: null,
+        type: 'sick_leave',
+        annual_quota: 0,
+        carry_over_days: 0,
+    },
+})
+
+const fetchOrganizationData = async () => {
+    try {
+        const response = await organizationService.getOrganization(1, 1)
+        if (response.success) {
+            const orgs = response.data.data.data.organizations
+            if (!orgs || orgs.length === 0) {
+                status.value = 'error'
+                message.value = 'No organizations found'
+                return
+            }
+            const org = orgs[0]
+            orgData.value = org
+
+            setValues({
+                name: org.name || '',
+                longitude: org.long || '',
+                latitude: org.lat || '',
+                start_hours: org.start_hours || '',
+                end_hours: org.end_hours || '',
+                cut_off_date: org.cut_off_date || 0,
+                logo: org.logo || null,
+                type: 'sick_leave',
+                annual_quota: 0,
+                carry_over_days: 0,
+            })
+
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load organization'
+        }
+    } catch (error) {
+        status.value = 'error'
+        message.value = error.message || 'Error loading organization'
+        orgData.value = null
+    }
+}
+
+const onSubmit = handleSubmit(async (formValues) => {
+    try {
+        isSubmitting.value = true
+        errorMessage.value = ''
+        successMessage.value = ''
+
+        if (!organizationId.value) {
+            errorMessage.value = 'Organization ID not found. Please login again.'
+            return
+        }
+
+        const orgPayload = {
+            name: formValues.name,
+            long: formValues.longitude,
+            lat: formValues.latitude,
+            start_hours: formValues.start_hours,
+            end_hours: formValues.end_hours,
+            cut_off_date: formValues.cut_off_date,
+            logo: formValues.logo,
+        }
+
+        const updateResult = await organizationService.updateOrganization(
+            organizationId.value,
+            orgPayload
+        )
+
+        if (!updateResult.success) {
+            errorMessage.value = updateResult.message || 'Failed to update organization.'
+            return
+        }
+
+        const timeOffPayload = {
+            type: formValues.type,
+            annual_quota: Number(formValues.annual_quota),
+            carry_over_days: Number(formValues.carry_over_days),
+        }
+
+        const timeOffResult = await timeoffService.createTimeOffPolicies(
+            organizationId.value,
+            timeOffPayload
+        )
+
+        if (!timeOffResult.success) {
+            errorMessage.value = timeOffResult.message || 'Failed to create time off policies.'
+            return
+        }
+
+        successMessage.value = 'Organization & Time Off Policies updated successfully!'
+        await fetchOrganizationData()
+    } catch (error) {
+        console.error('Update organization error:', error)
+        errorMessage.value = error.message || 'Unexpected error occurred.'
+    } finally {
+        isSubmitting.value = false
+    }
+})
+
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data')
+    if (!stored) {
+        console.warn('No organization data found in localStorage')
+        navigateTo('/admin')
+        return
+    }
+
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
+
+    fetchOrganizationData()
+})
 
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
 })
 </script>

@@ -31,14 +31,15 @@
                             Working Hours
                         </label>
                         <div class="flex items-center gap-5">
-                            <div class="h-[72px]">
+                            <div class="h-[72px] flex items-center">
                                 <InputTime name="start_hours" classes="!w-[178px] h-[50px] input px-4" />
                             </div>
-                            <div>:</div>
-                            <div class="h-[72px]">
+                            <div class="h-[72px] flex items-center text-20">:</div>
+                            <div class="h-[72px] flex items-center">
                                 <InputTime name="end_hours" classes="!w-[178px] h-[50px] input px-4" />
                             </div>
                         </div>
+
                     </div>
                     <div>
                         <label for="cut_off_date" class="form-label">

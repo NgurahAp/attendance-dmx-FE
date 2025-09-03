@@ -4,10 +4,8 @@
         <input ref="fileInput" type="file" accept="image/*" @change="handleFileChange" class="hidden" />
 
         <!-- Display input yang keliatan kayak text input biasa -->
-        <div @click="triggerFileInput" class="w-full px-3 py-[0.7rem] font-normal  border rounded-md cursor-pointer"
+        <div @click="triggerFileInput" class="w-full px-3 py-[0.7rem] font-normal  border rounded-md cursor-pointer text-gray-400"
             :class="{
-                'text-gray-400': !selectedFile,
-                'text-main': selectedFile,
                 'border-red-500': errorMessage,
                 'border-gray-200': !errorMessage,
             }">

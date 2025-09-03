@@ -126,6 +126,35 @@ export class timeOffService {
             };
         }
     }
+
+    async createTimeOffPolicies(organizationId, formData) {
+        try {
+            const response = await this.api.post(`/organizations/${organizationId}/time-off-policies`, formData);
+            return {
+                success: true,
+                data: response.data,
+                message: 'Retrieved time off successful',
+            };
+        } catch (error) {
+            console.error('Request time off error:', error);
+
+            let errorMessage = 'Retrieved time off failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
 }
 
 export const useTimeOffService = () => {

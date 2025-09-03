@@ -1,6 +1,6 @@
 <template>
     <div class="relative text-14">
-        <div class="flex items-center w-[244px] h-[50px] p-4 rounded-lg border border-gray-200 cursor-pointer"
+        <div class="flex items-center w-full h-[50px] p-4 rounded-lg border border-gray-200 cursor-pointer"
             :class="showList ? '!rounded-b-none' : ''" @click="toggleDropdown">
             <div class="size-[10px] rounded-full mr-3" :class="activeList.color"></div>
             <div>
@@ -10,7 +10,7 @@
                 <img src="/public/icons/caret.svg" class="transition-all" :class="showList ? 'rotate-180' : ''">
             </div>
         </div>
-        <div class="w-[244px] bg-white absolute top-15 left-0 flex flex-col z-10 py-2 rounded-b-xl border border-gray-200 -mt-[1px]"
+        <div class="w-full bg-white absolute top-15 left-0 flex flex-col z-10 py-2 rounded-b-xl border border-gray-200 -mt-[1px]"
             v-if="showList">
             <div v-for="item in list" :key="item.value" @click="handleList(item)"
                 class="flex items-center py-2 px-3 hover:bg-gray-50 transition-all cursor-pointer">

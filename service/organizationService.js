@@ -90,9 +90,11 @@ export class OrganizationService {
     }
   }
 
-  async getOrganization() {
+  async getOrganization(page, size) {
     try {
-      const response = await this.api.get('/organizations');
+      const response = await this.api.get('/organizations', {
+        params: {page, size}
+      });
       return {
         success: true,
         data: response.data,

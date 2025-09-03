@@ -1,11 +1,12 @@
 <template>
-    <div>
-        <input type="time" v-model="value" class="mx-auto text-center" :class="classes" :id="id">
+    <div class="w-full">
+        <input type="time" v-model="value" class="text-center" :class="classes" :id="id">
         <div class="text-red mt-1 text-12" v-if="errorMessage">
             {{ errorMessage }}
         </div>
     </div>
 </template>
+
 
 <script setup>
 import { useField } from 'vee-validate'
