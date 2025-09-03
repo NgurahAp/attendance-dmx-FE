@@ -66,8 +66,16 @@
                         <label for="supervisor_id" class="form-label">
                             Supervisor
                         </label>
-                        <InputText :value="form.supervisor_id" name="supervisor_id" type="text"
-                            classes="input h-[50px] pl-2" />
+                        <InputSupervisorSearch
+                            :value="form.supervisor_id"
+                            name="supervisor_id"
+                            classes="input h-[50px] pl-2"
+                            :organization-id="organizationId"
+                            :organization-member-id="organizationMemberId"
+                            :dashboard-service="dashboardService"
+                            @supervisor-selected="onSupervisorSelected"
+                            @update:value="form.supervisor_id = $event"
+                        />
                     </div>
                 </div>
                 <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
@@ -126,6 +134,7 @@ const status = ref('loading')
 const message = ref('')
 const orgData = ref(null)
 const dashboard = ref(null)
+const selectedSupervisorData = ref(null) 
 const form = ref({
     id_number: '',
     position: '',
@@ -168,9 +177,9 @@ const fetchEmployeeDetailDashboard = async () => {
         if (response.success) {
             dashboard.value = response.data.data
             form.value = {
-                id_number: dashboard.value.employee.member_id || '',
+                id_number: dashboard.value.employee.id_number || '',
                 position: dashboard.value.employee.position || '',
-                supervisor_id: dashboard.value.employee.supervisor || '',
+                supervisor_id: dashboard.value.employee.supervisor.supervisor_name || '',
                 name: `${dashboard.value.employee.first_name || ''} ${dashboard.value.employee.last_name || ''}`.trim(),
                 email: dashboard.value.employee.email || '',
                 phone_number: dashboard.value.employee.phone_number || ''
@@ -184,6 +193,16 @@ const fetchEmployeeDetailDashboard = async () => {
         status.value = 'error'
         message.value = error.message || 'An error occurred while loading the dashboard'
         dashboard.value = null
+    }
+}
+
+// Handle supervisor selection
+const onSupervisorSelected = (supervisor) => {
+    selectedSupervisorData.value = supervisor
+    if (supervisor) {
+        form.value.supervisor_id = supervisor.display_text
+    } else {
+        form.value.supervisor_id = ''
     }
 }
 
@@ -204,7 +223,8 @@ const onSubmit = handleSubmit(async (formValues) => {
         const payload = {
             id_number: formValues.id_number,
             position: formValues.position,
-            supervisor_id: formValues.supervisor_id,
+            // Send the actual supervisor member_id if selected, otherwise send the text value
+            supervisor_id: selectedSupervisorData.value?.member_id || formValues.supervisor_id,
             first_name,
             last_name,
             email: formValues.email,

@@ -427,6 +427,40 @@ export class DashboardService {
             };
         }
     }
+
+    async searchSupervisor(organizationId, organizationMemberId, q) {
+        try {
+            const response = await this.api.get(
+              `/admin/search/supervisor/${organizationId}/${organizationMemberId}`,
+              {
+                params: { q },
+              }
+            );
+            return {
+                success: true,
+                data: response.data,
+                message: response.data?.message || 'Search supervisor successfull',
+            };
+        } catch (error) {
+            console.error('Search supervisor error:', error);
+
+            let errorMessage = 'Search supervisor failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
 }
 
 export const useDashboardService = () => {
