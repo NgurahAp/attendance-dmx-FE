@@ -27,7 +27,7 @@
                     </button>
                 </div>
             </div>
-            <div class="flex items-center gap-2 cursor-pointer">
+            <div class="flex items-center gap-2 cursor-pointer" @click="exportEmployeeReport">
                 <img src="/public/icons/download.svg">
                 <div class="text-12 font-medium text-gray-300">
                     Download Report
@@ -40,7 +40,7 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
-                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Report">
+                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
                 </div>
                 <div class="ml-auto">
                     <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
@@ -69,15 +69,20 @@
                         <div class="flex gap-6 mb-auto">
                             <div class="center flex-col gap-3 w-64">
                                 <div class="flex w-full justify-between">
-                                    <div v-for="n in getMemberProgressBar(item).onSite" :key="`onsite-${n}`" class="w-[6px] h-5 rounded bg-teal"></div>
-                                    <div v-for="n in getMemberProgressBar(item).onSiteLate" :key="`onsite-late-${n}`" class="w-[6px] h-5 rounded bg-teal">
+                                    <div v-for="n in getMemberProgressBar(item).onSite" :key="`onsite-${n}`"
+                                        class="w-[6px] h-5 rounded bg-teal"></div>
+                                    <div v-for="n in getMemberProgressBar(item).onSiteLate" :key="`onsite-late-${n}`"
+                                        class="w-[6px] h-5 rounded bg-teal">
                                         <div class="w-full h-1/2 rounded bg-orange"></div>
                                     </div>
-                                    <div v-for="n in getMemberProgressBar(item).remote" :key="`remote-${n}`" class="w-[6px] h-5 rounded bg-purple"></div>
-                                    <div v-for="n in getMemberProgressBar(item).remoteLate" :key="`remote-late-${n}`" class="w-[6px] h-5 rounded bg-purple">
+                                    <div v-for="n in getMemberProgressBar(item).remote" :key="`remote-${n}`"
+                                        class="w-[6px] h-5 rounded bg-purple"></div>
+                                    <div v-for="n in getMemberProgressBar(item).remoteLate" :key="`remote-late-${n}`"
+                                        class="w-[6px] h-5 rounded bg-purple">
                                         <div class="w-full h-1/2 rounded bg-orange"></div>
                                     </div>
-                                    <div v-for="n in getMemberProgressBar(item).notAttend" :key="`absent-${n}`" class="w-[6px] h-5 rounded bg-gray-100"></div>
+                                    <div v-for="n in getMemberProgressBar(item).notAttend" :key="`absent-${n}`"
+                                        class="w-[6px] h-5 rounded bg-gray-100"></div>
                                 </div>
                                 <div class="flex w-full justify-between">
                                     <div class="center flex-col">
@@ -335,6 +340,45 @@
         }
     }
 
+    const exportEmployeeReport = async () => {
+        try {
+            const response = await dashboardService.exportEmployeeReport(
+                organizationId.value,
+                currentPage.value,
+                pageSize.value,
+                start_date.value,
+                end_date.value
+            );
+
+            if (response.success) {
+                const blob = new Blob(
+                    [response.data],
+                    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+                );
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+
+                const start = start_date.value.toISOString().slice(0, 10);
+                const end = end_date.value.toISOString().slice(0, 10);
+                link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                window.URL.revokeObjectURL(url);
+            } else {
+                alert(response.message || 'Failed to export report');
+            }
+        } catch (error) {
+            console.error('Download error:', error);
+            alert('Failed to export report');
+        }
+    };
+
+
     watch(dateRange, () => {
         fetchReportDashboard(currentPage.value);
     });
@@ -363,13 +407,13 @@
 </script>
 
 <style scoped>
-    :deep(.dp__input) {
-        border: 0px !important;
-        padding: 16px 0px 16px 24px;
-        text-align: center;
-    }
+:deep(.dp__input) {
+    border: 0px !important;
+    padding: 16px 0px 16px 24px;
+    text-align: center;
+}
 
-    :deep(.dp__input_icons) {
-        padding: 6px 12px;
-    }
+:deep(.dp__input_icons) {
+    padding: 6px 12px;
+}
 </style>
