@@ -63,11 +63,19 @@
                         <InputText :value="form.position" name="position" type="text" classes="input h-[50px] pl-2" />
                     </div>
                     <div>
-                        <label for="supervisor_id" class="form-label">
+                        <label for="supervisor_name" class="form-label">
                             Supervisor
                         </label>
-                        <InputText :value="form.supervisor_id" name="supervisor_id" type="text"
-                            classes="input h-[50px] pl-2" />
+                        <InputSupervisorSearch
+                            :value="form.supervisor_name"
+                            name="supervisor_name"
+                            classes="input h-[50px] pl-2"
+                            :organization-id="organizationId"
+                            :organization-member-id="organizationMemberId"
+                            :dashboard-service="dashboardService"
+                            @supervisor-selected="onSupervisorSelected"
+                            @update:value="form.supervisor_id = $event"
+                        />
                     </div>
                 </div>
                 <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
@@ -126,10 +134,12 @@ const status = ref('loading')
 const message = ref('')
 const orgData = ref(null)
 const dashboard = ref(null)
+const selectedSupervisorData = ref(null) 
 const form = ref({
     id_number: '',
     position: '',
     supervisor_id: '',
+    supervisor_name: '',
     name: '',          // masih dipakai untuk input gabungan first+last
     email: '',
     phone_number: ''
@@ -149,12 +159,12 @@ const fullName = computed(() => {
 
 const { handleSubmit } = useForm({
     validationSchema: yup.object({
-        id_number: yup.string().required('ID number is required'),
-        position: yup.string().required('Position is required'),
-        supervisor_id: yup.string().nullable(),
-        name: yup.string().required('Name is required'),
-        email: yup.string().email('Invalid email format').required('Email is required'),
-        phone_number: yup.string().required('Phone number is required')
+        id_number: yup.string().nullable().transform(value => value === '' ? null : value),
+        position: yup.string().nullable().transform(value => value === '' ? null : value),
+        supervisor_id: yup.string().nullable().transform(value => value === '' ? null : value),
+        name: yup.string().nullable().transform(value => value === '' ? null : value),
+        email: yup.string().nullable().transform(value => value === '' ? null : value),
+        phone_number: yup.string().nullable().transform(value => value === '' ? null : value)
     })
 })
 
@@ -168,9 +178,10 @@ const fetchEmployeeDetailDashboard = async () => {
         if (response.success) {
             dashboard.value = response.data.data
             form.value = {
-                id_number: dashboard.value.employee.member_id || '',
+                id_number: dashboard.value.employee.id_number || '',
                 position: dashboard.value.employee.position || '',
-                supervisor_id: dashboard.value.employee.supervisor || '',
+                supervisor_id: dashboard.value.employee.supervisor?.supervisor_id || '',
+                supervisor_name: dashboard.value.employee.supervisor?.supervisor_name || '',
                 name: `${dashboard.value.employee.first_name || ''} ${dashboard.value.employee.last_name || ''}`.trim(),
                 email: dashboard.value.employee.email || '',
                 phone_number: dashboard.value.employee.phone_number || ''
@@ -187,6 +198,18 @@ const fetchEmployeeDetailDashboard = async () => {
     }
 }
 
+// Handle supervisor selection
+const onSupervisorSelected = (supervisor) => {
+    selectedSupervisorData.value = supervisor
+    if (supervisor) {
+        form.value.supervisor_id = supervisor.member_id
+        form.value.supervisor_name = supervisor.display_text
+    } else {
+        form.value.supervisor_id = ''
+        form.value.supervisor_name = ''
+    }
+}
+
 const onSubmit = handleSubmit(async (formValues) => {
     try {
         isSubmitting.value = true;
@@ -198,18 +221,25 @@ const onSubmit = handleSubmit(async (formValues) => {
             return;
         }
 
-        const [first_name, ...last_nameParts] = formValues.name.trim().split(' ')
+        const [first_name, ...last_nameParts] = (formValues.name || '').trim().split(' ')
         const last_name = last_nameParts.join(' ')
 
         const payload = {
-            id_number: formValues.id_number,
-            position: formValues.position,
-            supervisor_id: formValues.supervisor_id,
-            first_name,
-            last_name,
-            email: formValues.email,
-            phone_number: formValues.phone_number
+            id_number: formValues.id_number || null,
+            first_name: first_name || null,
+            last_name: last_name || null,
+            position: formValues.position || null,
+            email: formValues.email || null,
+            phone_number: formValues.phone_number || null,
+            supervisor_id: selectedSupervisorData.value?.member_id || formValues.supervisor_id || null,
         }
+
+        // Remove null values from payload
+        Object.keys(payload).forEach(key => {
+            if (payload[key] === null || payload[key] === '') {
+                delete payload[key];
+            }
+        });
 
         const result = await dashboardService.updateEmployeeDetail(
             organizationId.value,
