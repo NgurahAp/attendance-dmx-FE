@@ -159,12 +159,12 @@ const fullName = computed(() => {
 
 const { handleSubmit } = useForm({
     validationSchema: yup.object({
-        id_number: yup.string().required('ID number is required'),
-        position: yup.string().required('Position is required'),
-        supervisor_id: yup.string().nullable(),
-        name: yup.string().required('Name is required'),
-        email: yup.string().email('Invalid email format').required('Email is required'),
-        phone_number: yup.string().required('Phone number is required')
+        id_number: yup.string().nullable().transform(value => value === '' ? null : value),
+        position: yup.string().nullable().transform(value => value === '' ? null : value),
+        supervisor_id: yup.string().nullable().transform(value => value === '' ? null : value),
+        name: yup.string().nullable().transform(value => value === '' ? null : value),
+        email: yup.string().nullable().transform(value => value === '' ? null : value),
+        phone_number: yup.string().nullable().transform(value => value === '' ? null : value)
     })
 })
 
@@ -221,19 +221,25 @@ const onSubmit = handleSubmit(async (formValues) => {
             return;
         }
 
-        const [first_name, ...last_nameParts] = formValues.name.trim().split(' ')
+        const [first_name, ...last_nameParts] = (formValues.name || '').trim().split(' ')
         const last_name = last_nameParts.join(' ')
 
         const payload = {
-            id_number: formValues.id_number,
-            position: formValues.position,
-            // Send the actual supervisor member_id if selected, otherwise send the text value
-            supervisor_id: selectedSupervisorData.value?.member_id || formValues.supervisor_id,
-            first_name,
-            last_name,
-            email: formValues.email,
-            phone_number: formValues.phone_number
+            id_number: formValues.id_number || null,
+            first_name: first_name || null,
+            last_name: last_name || null,
+            position: formValues.position || null,
+            email: formValues.email || null,
+            phone_number: formValues.phone_number || null,
+            supervisor_id: selectedSupervisorData.value?.member_id || formValues.supervisor_id || null,
         }
+
+        // Remove null values from payload
+        Object.keys(payload).forEach(key => {
+            if (payload[key] === null || payload[key] === '') {
+                delete payload[key];
+            }
+        });
 
         const result = await dashboardService.updateEmployeeDetail(
             organizationId.value,
