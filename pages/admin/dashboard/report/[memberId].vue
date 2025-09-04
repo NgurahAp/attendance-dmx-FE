@@ -182,7 +182,7 @@
                     <template v-if="dashboard.daily_reports.length > 0">
                         <div v-for="(item, index) in dashboard.daily_reports" :key="index"
                             class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75"
-                            :class="{ 'bg-gray-75': !item.check_in_time }">
+                            :class="{ 'bg-gray-75': item.status === 'not_attend', 'bg-[#EBECEE]': item.status === 'paid_leave' || item.status === 'sick_leave' }">
                             <div class="w-1/4">
                                 {{ formatRangeDates(item.date) }}
                             </div>
@@ -193,8 +193,9 @@
                                 <div class="flex items-center relative mx-2">
                                     <div class="w-[121px] border-t border-gray-200"></div>
                                     <div
-                                        class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                                        9h 27m
+                                        class="absolute left-1/2 -translate-x-1/2 px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap"
+                                        :class="item.status === 'paid_leave' || item.status === 'sick_leave' ? 'bg-[#EBECEE]' : 'bg-white'">
+                                        {{ calculateWorkDuration(item.check_in_time, item.check_out_time) }}
                                     </div>
                                 </div>
                                 <div>
@@ -218,13 +219,17 @@
                                     class="w-[89px] py-1 rounded-full bg-purple text-white">
                                     Remote
                                 </div>
-                                <div v-else-if="!itemcheck_in_time && item.time_off"
+                                <div v-else-if="item.status === 'paid_leave' || item.status === 'sick_leave'"
                                     class="w-[89px] py-1 rounded-full bg-black text-white">
-                                    {{ formatTimeOffType(item.time_off.type) }}
+                                    {{ formatTimeOffType(item.status) }}
                                 </div>
-                                <div v-else-if="!item.check_in_time && !item.check_out_time"
+                                <div v-else-if="item.status === 'not_attend'"
                                     class="px-3 py-1 text-gray-500">
                                     Not Attend
+                                </div>
+                                <div v-else-if="item.status === 'no_record'"
+                                    class="px-3 py-1 text-gray-500">
+                                    No Record
                                 </div>
                             </div>
                         </div>
@@ -251,7 +256,7 @@ const today = new Date()
 const start_date = ref(new Date(today.getFullYear(), today.getMonth(), 1))
 const end_date = ref(new Date(today.getFullYear(), today.getMonth() + 1, 0))
 const currentPage = ref(1)
-const pageSize = ref(6)
+const pageSize = ref(5)
 const totalPages = ref(1)
 
 const organizationMemberId = computed(() => route.params.memberId)
@@ -403,6 +408,16 @@ const formatTime = (timeString) => {
     const [hours, minutes] = timeString.split(':');
     return `${hours}:${minutes}`;
 };
+
+const calculateWorkDuration = (start, end) => {
+    if (!start || !end) return '0h 0m';
+    const [startH, startM] = start.split(':').map(Number)
+    const [endH, endM] = end.split(':').map(Number)
+    const durationMinutes = (endH * 60 + endM) - (startH * 60 - startM)
+    const hours = Math.floor(durationMinutes / 60)
+    const minutes = durationMinutes % 60
+    return `${hours}h ${minutes}m`
+}
 
 const fetchEmployeeDetailReport = async (page = 1) => {
     try {
