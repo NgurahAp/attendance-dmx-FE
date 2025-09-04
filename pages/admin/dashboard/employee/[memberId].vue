@@ -107,9 +107,9 @@
                 </div>
             </div>
             <div class="flex items-center justify-between">
-                <div class="text-14 font-medium text-blue">
+                <NuxtLink to="/admin/dashboard/employee" class="text-14 font-medium text-blue">
                     Back to Employee
-                </div>
+                </NuxtLink>
                 <button type="submit" :disabled="isSubmitting"
                     :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }" class="desktop-btn-main px-6">
                     {{ isSubmitting ? 'Updating...' : 'Update Employee Detail' }}
