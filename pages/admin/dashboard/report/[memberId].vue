@@ -159,7 +159,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="center gap-2 cursor-pointer">
+                <div class="center gap-2 cursor-pointer" @click="exportEmployeeReport">
                     <img src="/public/icons/download.svg">
                     <div class="text-12 font-medium text-gray-300">
                         Download Report
@@ -222,7 +222,8 @@
                                     class="w-[89px] py-1 rounded-full bg-black text-white">
                                     {{ formatTimeOffType(item.time_off.type) }}
                                 </div>
-                                <div v-else-if="!item.check_in_time && !item.check_out_time" class="px-3 py-1 text-gray-500">
+                                <div v-else-if="!item.check_in_time && !item.check_out_time"
+                                    class="px-3 py-1 text-gray-500">
                                     Not Attend
                                 </div>
                             </div>
@@ -430,6 +431,45 @@ const fetchEmployeeDetailReport = async (page = 1) => {
         dashboard.value = null
     }
 }
+
+const exportEmployeeReport = async () => {
+    try {
+        const response = await dashboardService.exportEmployeeReport(
+            organizationId.value,
+            organizationMemberId.value,
+            currentPage.value,
+            pageSize.value,
+            start_date.value,
+            end_date.value
+        );
+
+        if (response.success) {
+            const blob = new Blob(
+                [response.data],
+                { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+            );
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+
+            const start = start_date.value.toISOString().slice(0, 10);
+            const end = end_date.value.toISOString().slice(0, 10);
+            link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(url);
+        } else {
+            alert(response.message || 'Failed to export report');
+        }
+    } catch (error) {
+        console.error('Download error:', error);
+        alert('Failed to export report');
+    }
+};
 
 watch(dateRange, () => {
     fetchEmployeeDetailReport(currentPage.value);

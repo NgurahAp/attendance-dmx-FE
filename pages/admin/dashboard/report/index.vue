@@ -27,7 +27,7 @@
                     </button>
                 </div>
             </div>
-            <div class="flex items-center gap-2 cursor-pointer" @click="exportEmployeeReport">
+            <div class="flex items-center gap-2 cursor-pointer" @click="exportEmployeesReport">
                 <img src="/public/icons/download.svg">
                 <div class="text-12 font-medium text-gray-300">
                     Download Report
@@ -175,7 +175,7 @@
                             <NuxtLink :to="`/admin/dashboard/report/${item.member_id}`">
                                 <img src="/public/icons/arrow-right.svg" class="ml-auto">
                             </NuxtLink>
-                            <div class="flex items-center gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2 cursor-pointer" @click="exportEmployeeReport(item.member_id)">
                                 <img src="/public/icons/download.svg">
                                 <div class="text-12 font-medium text-gray-300">
                                     Download Report
@@ -340,9 +340,9 @@
         }
     }
 
-    const exportEmployeeReport = async () => {
+    const exportEmployeesReport = async () => {
         try {
-            const response = await dashboardService.exportEmployeeReport(
+            const response = await dashboardService.exportEmployeesReport(
                 organizationId.value,
                 currentPage.value,
                 pageSize.value,
@@ -378,6 +378,44 @@
         }
     };
 
+    const exportEmployeeReport = async (organizationMemberId) => {
+        try {
+            const response = await dashboardService.exportEmployeeReport(
+                organizationId.value,
+                organizationMemberId,
+                currentPage.value,
+                pageSize.value,
+                start_date.value,
+                end_date.value
+            );
+
+            if (response.success) {
+                const blob = new Blob(
+                    [response.data],
+                    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+                );
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+
+                const start = start_date.value.toISOString().slice(0, 10);
+                const end = end_date.value.toISOString().slice(0, 10);
+                link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                window.URL.revokeObjectURL(url);
+            } else {
+                alert(response.message || 'Failed to export report');
+            }
+        } catch (error) {
+            console.error('Download error:', error);
+            alert('Failed to export report');
+        }
+    };
 
     watch(dateRange, () => {
         fetchReportDashboard(currentPage.value);

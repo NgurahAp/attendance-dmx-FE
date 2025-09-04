@@ -396,9 +396,41 @@ export class DashboardService {
         }
     }
 
-    async exportEmployeeReport(organizationId, page, size,start_date, end_date) {
+    async exportEmployeesReport(organizationId, page, size,start_date, end_date) {
         try {
             const response = await this.api.get(`/admin/employee/${organizationId}/report/export`, {
+                params: {page, size, start_date, end_date},
+                responseType: 'blob'
+            });
+            return {
+                success: true,
+                data: response.data,
+                message: response.data?.message || 'Export employee report successfull',
+            };
+        } catch (error) {
+            console.error('Export employee report error:', error);
+
+            let errorMessage = 'Export employee report failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
+
+    async exportEmployeeReport(organizationId, organizationMemberId, page, size,start_date, end_date) {
+        try {
+            const response = await this.api.get(`/admin/employee/${organizationId}/report/${organizationMemberId}/export`, {
                 params: {page, size, start_date, end_date},
                 responseType: 'blob'
             });
