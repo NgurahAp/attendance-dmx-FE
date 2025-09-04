@@ -426,30 +426,6 @@ const closeModal = () => {
     selectedEmployee.value = null
 }
 
-const handleSaveAttendance = async (formData) => {
-    if (!selectedEmployee.value?.member_id) {
-        console.error('No organization member ID found');
-        return;
-    }
-
-    try {
-        const response = await attendanceService.updateAttendance(
-            selectedEmployee.value.member_id,
-            formData
-        );
-
-        if (response.success) {
-            await fetchAttendanceDashboard();
-            closeModal();
-            console.log('Attendance updated successfully');
-        } else {
-            console.error('Failed to update attendance:', response.message);
-        }
-    } catch (error) {
-        console.error('Error updating attendance:', error);
-    }
-}
-
 const fetchAttendanceDashboard = async (page = 1) => {
     try {
         const response = await dashboardService.getAttendanceDashboard(
@@ -476,6 +452,34 @@ const fetchAttendanceDashboard = async (page = 1) => {
     }
 }
 
+const handleSaveAttendance = async (formData) => {
+    if (!selectedEmployee.value?.member_id) {
+        console.error('No organization member ID found');
+        return;
+    }
+
+    try {
+        const requestData = {
+            date: dashboard.value.date,
+            ...formData
+        }
+
+        const response = await attendanceService.updateAttendance(
+            selectedEmployee.value.member_id,
+            requestData
+        );
+
+        if (response.success) {
+            await fetchAttendanceDashboard();
+            closeModal();
+            console.log('Attendance updated successfully');
+        } else {
+            console.error('Failed to update attendance:', response.message);
+        }
+    } catch (error) {
+        console.error('Error updating attendance:', error);
+    }
+}
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');
