@@ -138,8 +138,8 @@ const timeoffService = useTimeOffService()
 const tab = ref('Organization Detail')
 const status = ref('loading')
 const successMessage = ref('')
-const message = ref('')
 const errorMessage = ref('')
+const message = ref('')
 const orgData = ref(null)
 const isSubmitting = ref(false)
 
@@ -192,7 +192,6 @@ const fetchOrganizationData = async () => {
                 start_hours: org.start_hours || '',
                 end_hours: org.end_hours || '',
                 cut_off_date: org.cut_off_date || 0,
-                logo: org.logo || null,
                 type: 'sick_leave',
                 annual_quota: 0,
                 carry_over_days: 0,
@@ -216,24 +215,26 @@ const onSubmit = handleSubmit(async (formValues) => {
         errorMessage.value = ''
         successMessage.value = ''
 
+        const formData = new FormData()
+
         if (!organizationId.value) {
             errorMessage.value = 'Organization ID not found. Please login again.'
             return
         }
 
-        const orgPayload = {
-            name: formValues.name,
-            long: formValues.longitude,
-            lat: formValues.latitude,
-            start_hours: formValues.start_hours,
-            end_hours: formValues.end_hours,
-            cut_off_date: formValues.cut_off_date,
-            logo: formValues.logo,
+        formData.append('name', formValues.name)
+        formData.append('long', formValues.longitude)
+        formData.append('lat', formValues.latitude)
+        formData.append('start_hours', formValues.start_hours)
+        formData.append('end_hours', formValues.end_hours)
+        formData.append('cut_off_date', formValues.cut_off_date)
+        if (formValues.logo) {
+            formData.append('logo', formValues.logo);
         }
 
         const updateResult = await organizationService.updateOrganization(
             organizationId.value,
-            orgPayload
+            formData
         )
 
         if (!updateResult.success) {

@@ -123,7 +123,11 @@ export class OrganizationService {
 
   async updateOrganization(organizationId, formData) {
     try {
-      const response = await this.api.put(`/organizations/${organizationId}`, formData);
+      const response = await this.api.put(`/organizations/${organizationId}`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
       return {
         success: true,
         data: response.data,
