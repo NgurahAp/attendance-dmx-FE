@@ -21,7 +21,7 @@
                         <div class="absolute top-[13px] left-3">
                             <img src="/public/icons/search-gray.svg" alt="search">
                         </div>
-                        <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
+                        <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
                     </div>
                     <div class="ml-auto">
                         <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
@@ -108,6 +108,7 @@ const config = useRuntimeConfig()
 
 const status = ref('loading')
 const message = ref('')
+const search = ref('')
 const orgData = ref(null);
 const dashboard = ref(null)
 const currentPage = ref(1)
@@ -146,7 +147,7 @@ const formatRangeDates = (dates, withWeekday = true) => {
 
 const fetchTimeOffDashboard = async (page = 1, type = 'sick_leave') => {
     try {
-        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type)
+        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type, search.value)
 
         if (response.success) {
             console.log(response.data)
@@ -163,6 +164,11 @@ const fetchTimeOffDashboard = async (page = 1, type = 'sick_leave') => {
         status.value = 'error';
         message.value = error.message || 'An error occurred while loading the dashboard';
     }
+}
+
+const onSearch = () => {
+    currentPage.value = 1
+    fetchTimeOffDashboard(1)
 }
 
 onMounted(() => {
