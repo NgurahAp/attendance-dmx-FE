@@ -396,11 +396,11 @@ export class DashboardService {
         }
     }
 
-    async exportEmployeesReport(organizationId, page, size,start_date, end_date) {
+    async exportEmployeesReport(organizationId, page, size, start_date, end_date) {
         try {
             const response = await this.api.get(`/admin/employee/${organizationId}/report/export`, {
-                params: {page, size, start_date, end_date},
-                responseType: 'blob'
+                params: { page, size, start_date, end_date },
+                responseType: 'blob',
             });
             return {
                 success: true,
@@ -428,11 +428,11 @@ export class DashboardService {
         }
     }
 
-    async exportEmployeeReport(organizationId, organizationMemberId, page, size,start_date, end_date) {
+    async exportEmployeeReport(organizationId, organizationMemberId, page, size, start_date, end_date) {
         try {
             const response = await this.api.get(`/admin/employee/${organizationId}/report/${organizationMemberId}/export`, {
-                params: {page, size, start_date, end_date},
-                responseType: 'blob'
+                params: { page, size, start_date, end_date },
+                responseType: 'blob',
             });
             return {
                 success: true,
@@ -462,12 +462,9 @@ export class DashboardService {
 
     async searchSupervisor(organizationId, organizationMemberId, q) {
         try {
-            const response = await this.api.get(
-              `/admin/search/supervisor/${organizationId}/${organizationMemberId}`,
-              {
+            const response = await this.api.get(`/admin/search/supervisor/${organizationId}/${organizationMemberId}`, {
                 params: { q },
-              }
-            );
+            });
             return {
                 success: true,
                 data: response.data,
@@ -477,6 +474,35 @@ export class DashboardService {
             console.error('Search supervisor error:', error);
 
             let errorMessage = 'Search supervisor failed';
+
+            if (error.response?.data?.errors) {
+                errorMessage = error.response.data.errors;
+            } else if (error.request) {
+                errorMessage = 'Network error. Please check your connection.';
+            } else {
+                errorMessage = 'An unexpected error occurred';
+            }
+
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                message: errorMessage,
+            };
+        }
+    }
+
+    async deleteEmployee(organizationId, organizationMemberId) {
+        try {
+            const response = await this.api.delete(`/admin/employee/${organizationId}/${organizationMemberId}`);
+            return {
+                success: true,
+                data: response.data,
+                message: response.data?.message || 'Delete Employee successfull',
+            };
+        } catch (error) {
+            console.error('Delete Employee error:', error);
+
+            let errorMessage = 'Delete Employee failed';
 
             if (error.response?.data?.errors) {
                 errorMessage = error.response.data.errors;

@@ -66,16 +66,10 @@
                         <label for="supervisor_name" class="form-label">
                             Supervisor
                         </label>
-                        <InputSupervisorSearch
-                            :value="form.supervisor_name"
-                            name="supervisor_name"
-                            classes="input h-[50px] pl-2"
-                            :organization-id="organizationId"
-                            :organization-member-id="organizationMemberId"
-                            :dashboard-service="dashboardService"
-                            @supervisor-selected="onSupervisorSelected"
-                            @update:value="form.supervisor_id = $event"
-                        />
+                        <InputSupervisorSearch :value="form.supervisor_name" name="supervisor_name"
+                            classes="input h-[50px] pl-2" :organization-id="organizationId"
+                            :organization-member-id="organizationMemberId" :dashboard-service="dashboardService"
+                            @supervisor-selected="onSupervisorSelected" @update:value="form.supervisor_id = $event" />
                     </div>
                 </div>
                 <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
@@ -134,7 +128,7 @@ const status = ref('loading')
 const message = ref('')
 const orgData = ref(null)
 const dashboard = ref(null)
-const selectedSupervisorData = ref(null) 
+const selectedSupervisorData = ref(null)
 const form = ref({
     id_number: '',
     position: '',
@@ -260,6 +254,25 @@ const onSubmit = handleSubmit(async (formValues) => {
         isSubmitting.value = false;
     }
 });
+
+const handleDeleteEmployee = async () => {
+    try {
+        const result = await dashboardService.deleteEmployee(
+            organizationId.value,
+            organizationMemberId.value
+        )
+
+        if (result.success) {
+            successMessage.value = result.message || 'Delete employee successfully!';
+            await navigateTo('/admin/dashboard/employee');
+        } else {
+            errorMessage.value = result.message || 'Failed to delete employee.';
+        }
+    } catch (error) {
+        console.error('Delete employee error:', error);
+        errorMessage.value = error.message || 'Unexpected error occurred.';
+    }
+}
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');
