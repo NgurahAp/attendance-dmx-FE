@@ -28,7 +28,7 @@
                     Invite new employees and view a complete list of team members
                 </div>
             </div>
-            <div class="flex gap-4 border border-gray-100 rounded-lg px-6 py-3 cursor-pointer">
+            <div class="flex gap-4 border border-gray-100 rounded-lg px-6 py-3 cursor-pointer" @click="showModal">
                 <img src="/public/icons/delete-user.svg">
                 <div class="text-14 font-medium text-red">
                     Delete Employee
@@ -111,6 +111,7 @@
             </div>
         </form>
     </div>
+    <ModalDeleteEmployee :show="showDeleteModal" :loading="loading" @close="showDeleteModal = false" @confirm="handleDeleteEmployee" />
 </template>
 
 <script setup>
@@ -121,6 +122,8 @@ import { useDashboardService } from '~/service/dashboardService';
 const dashboardService = useDashboardService()
 const route = useRoute()
 
+const showDeleteModal = ref(false)
+const loading = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
@@ -255,22 +258,33 @@ const onSubmit = handleSubmit(async (formValues) => {
     }
 });
 
+const showModal = () => {
+    showDeleteModal.value = true
+}
+
 const handleDeleteEmployee = async () => {
     try {
+        loading.value = true
+        errorMessage.value = ''
+        successMessage.value = ''
+
         const result = await dashboardService.deleteEmployee(
             organizationId.value,
             organizationMemberId.value
         )
 
         if (result.success) {
-            successMessage.value = result.message || 'Delete employee successfully!';
-            await navigateTo('/admin/dashboard/employee');
+            successMessage.value = result.message || 'Employee deleted successfully!'
+            showDeleteModal.value = false
+            await navigateTo('/admin/dashboard/employee')
         } else {
-            errorMessage.value = result.message || 'Failed to delete employee.';
+            errorMessage.value = result.message || 'Failed to delete employee.'
         }
     } catch (error) {
-        console.error('Delete employee error:', error);
-        errorMessage.value = error.message || 'Unexpected error occurred.';
+        console.error('Delete employee error:', error)
+        errorMessage.value = error.message || 'Unexpected error occurred.'
+    } finally {
+        loading.value = false
     }
 }
 
