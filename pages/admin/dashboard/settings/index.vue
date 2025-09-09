@@ -35,88 +35,94 @@
             {{ successMessage }}
         </div>
 
-        <form @submit.prevent="onSubmit">
-            <div class="mb-12 grid grid-cols-2 gap-6">
-                <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
-                    <div class="flex items-center gap-3 mb-2">
-                        <div class="text-10 font-medium text-gray-300 text-nowrap">
-                            Organization Detail
-                        </div>
-                        <div class="h-[2px] bg-gray-50 w-full"></div>
+        <div class="mb-12 grid grid-cols-2 gap-6">
+            <form @submit.prevent="onSubmitOrganization"
+                class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="text-10 font-medium text-gray-300 text-nowrap">
+                        Organization Detail
                     </div>
-                    <div>
-                        <label class="form-label">
-                            Organization Name
-                        </label>
-                        <InputText name="name" type="text" classes="input h-[50px] px-5" />
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Longitude
-                        </label>
-                        <InputText name="longitude" type="text" classes="input h-[50px] px-5" />
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Latitude
-                        </label>
-                        <InputText name="latitude" type="text" classes="input h-[50px] px-5" />
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Working Hours
-                        </label>
-                        <div class="flex items-center gap-5">
-                            <InputTime name="start_hours" classes="h-[50px] input px-5 flex-1" />
-                            <div>:</div>
-                            <InputTime name="end_hours" classes="h-[50px] input px-5 flex-1" />
-                        </div>
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Cut Off Date
-                        </label>
-                        <InputText name="cut_off_date" type="number" classes="input h-[50px] px-5" />
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Logo
-                        </label>
-                        <InputPhotoUpload name="logo" classes="input h-[50px] px-5" />
+                    <div class="h-[2px] bg-gray-50 w-full"></div>
+                </div>
+                <div>
+                    <label class="form-label">
+                        Organization Name
+                    </label>
+                    <InputText name="name" type="text" classes="input h-[50px] px-5" />
+                </div>
+                <div>
+                    <label class="form-label">
+                        Longitude
+                    </label>
+                    <InputText name="longitude" type="text" classes="input h-[50px] px-5" />
+                </div>
+                <div>
+                    <label class="form-label">
+                        Latitude
+                    </label>
+                    <InputText name="latitude" type="text" classes="input h-[50px] px-5" />
+                </div>
+                <div>
+                    <label class="form-label">
+                        Working Hours
+                    </label>
+                    <div class="flex items-center gap-5">
+                        <InputTime name="start_hours" classes="h-[50px] input px-5 flex-1" />
+                        <div>:</div>
+                        <InputTime name="end_hours" classes="h-[50px] input px-5 flex-1" />
                     </div>
                 </div>
-                <div class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
-                    <div class="flex items-center gap-3 mb-2">
-                        <div class="text-10 font-medium text-gray-300 text-nowrap">
-                            Time Off Policies
-                        </div>
-                        <div class="h-[2px] bg-gray-50 w-full"></div>
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Type
-                        </label>
-                        <DropdownTimeOff name="type" classes="input h-[50px] px-5" />
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Annual Quota
-                        </label>
-                        <InputText name="annual_quota" type="number" classes="input h-[50px] px-5" />
-                    </div>
-                    <div>
-                        <label class="form-label">
-                            Carry Over Days
-                        </label>
-                        <InputText name="carry_over_days" type="number" classes="input h-[50px] px-5" />
-                    </div>
+                <div>
+                    <label class="form-label">
+                        Cut Off Date
+                    </label>
+                    <InputText name="cut_off_date" type="number" classes="input h-[50px] px-5" />
                 </div>
-            </div>
-            <button type="submit" :disabled="isSubmitting" :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }"
-                class="desktop-btn-main px-6">
-                {{ isSubmitting ? 'Updating...' : 'Update Organization' }}
-            </button>
-        </form>
+                <div>
+                    <label class="form-label">
+                        Logo
+                    </label>
+                    <InputPhotoUpload name="logo" classes="input h-[50px] px-5" />
+                </div>
+                <button type="submit" :disabled="isSubmittingOrg"
+                    :class="{ 'opacity-50 cursor-not-allowed': isSubmittingOrg }" class="desktop-btn-main w-fit px-6 mt-4 mx-auto">
+                    {{ isSubmittingOrg ? 'Updating...' : 'Update Organization' }}
+                </button>
+            </form>
+
+            <form @submit.prevent="onSubmitTimeOff"
+                class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="text-10 font-medium text-gray-300 text-nowrap">
+                        Time Off Policies
+                    </div>
+                    <div class="h-[2px] bg-gray-50 w-full"></div>
+                </div>
+                <div>
+                    <label class="form-label">
+                        Type
+                    </label>
+                    <DropdownTimeOff name="type" classes="input h-[50px] px-5" />
+                </div>
+                <div>
+                    <label class="form-label">
+                        Annual Quota
+                    </label>
+                    <InputText name="annual_quota" type="number" classes="input h-[50px] px-5" />
+                </div>
+                <div>
+                    <label class="form-label">
+                        Carry Over Days
+                    </label>
+                    <InputText name="carry_over_days" type="number" classes="input h-[50px] px-5" />
+                </div>
+                <button type="submit" :disabled="isSubmittingTimeOff"
+                    :class="{ 'opacity-50 cursor-not-allowed': isSubmittingTimeOff }"
+                    class="desktop-btn-main w-fit px-6 mt-4 mx-auto">
+                    {{ isSubmittingTimeOff ? 'Processing...' : 'Create Time Off Policies' }}
+                </button>
+            </form>
+        </div>
     </div>
     <div v-else-if="status === 'loading'" class="p-12 text-center">
         Loading organization...
@@ -141,7 +147,8 @@ const successMessage = ref('')
 const errorMessage = ref('')
 const message = ref('')
 const orgData = ref(null)
-const isSubmitting = ref(false)
+const isSubmittingOrg = ref(false)
+const isSubmittingTimeOff = ref(false)
 
 const organizationId = computed(() => orgData.value?.id)
 
@@ -184,7 +191,6 @@ const fetchOrganizationData = async () => {
             }
             const org = orgs[0]
             orgData.value = org
-
             setValues({
                 name: org.name || '',
                 longitude: org.long || '',
@@ -196,7 +202,6 @@ const fetchOrganizationData = async () => {
                 annual_quota: 0,
                 carry_over_days: 0,
             })
-
             status.value = 'success'
         } else {
             status.value = 'error'
@@ -209,19 +214,18 @@ const fetchOrganizationData = async () => {
     }
 }
 
-const onSubmit = handleSubmit(async (formValues) => {
+const onSubmitOrganization = handleSubmit(async (formValues) => {
     try {
-        isSubmitting.value = true
+        isSubmittingOrg.value = true
         errorMessage.value = ''
         successMessage.value = ''
-
-        const formData = new FormData()
 
         if (!organizationId.value) {
             errorMessage.value = 'Organization ID not found. Please login again.'
             return
         }
 
+        const formData = new FormData()
         formData.append('name', formValues.name)
         formData.append('long', formValues.longitude)
         formData.append('lat', formValues.latitude)
@@ -229,42 +233,59 @@ const onSubmit = handleSubmit(async (formValues) => {
         formData.append('end_hours', formValues.end_hours)
         formData.append('cut_off_date', formValues.cut_off_date)
         if (formValues.logo) {
-            formData.append('logo', formValues.logo);
+            formData.append('logo', formValues.logo)
         }
 
-        const updateResult = await organizationService.updateOrganization(
+        const result = await organizationService.updateOrganization(
             organizationId.value,
             formData
         )
 
-        if (!updateResult.success) {
-            errorMessage.value = updateResult.message || 'Failed to update organization.'
+        if (result.success) {
+            successMessage.value = 'Organization updated successfully!'
+            await fetchOrganizationData()
+        } else {
+            errorMessage.value = result.message || 'Failed to update organization.'
+        }
+    } catch (error) {
+        errorMessage.value = error.message || 'Unexpected error occurred.'
+    } finally {
+        isSubmittingOrg.value = false
+    }
+})
+
+const onSubmitTimeOff = handleSubmit(async (formValues) => {
+    try {
+        isSubmittingTimeOff.value = true
+        errorMessage.value = ''
+        successMessage.value = ''
+
+        if (!organizationId.value) {
+            errorMessage.value = 'Organization ID not found. Please login again.'
             return
         }
 
-        const timeOffPayload = {
+        const payload = {
             type: formValues.type,
             annual_quota: Number(formValues.annual_quota),
             carry_over_days: Number(formValues.carry_over_days),
         }
 
-        const timeOffResult = await timeoffService.createTimeOffPolicies(
+        const result = await timeoffService.createTimeOffPolicies(
             organizationId.value,
-            timeOffPayload
+            payload
         )
 
-        if (!timeOffResult.success) {
-            errorMessage.value = timeOffResult.message || 'Failed to create time off policies.'
-            return
+        if (result.success) {
+            successMessage.value = 'Time Off Policies created successfully!'
+            await fetchOrganizationData()
+        } else {
+            errorMessage.value = result.message || 'Failed to create time off policies.'
         }
-
-        successMessage.value = 'Organization & Time Off Policies updated successfully!'
-        await fetchOrganizationData()
     } catch (error) {
-        console.error('Update organization error:', error)
         errorMessage.value = error.message || 'Unexpected error occurred.'
     } finally {
-        isSubmitting.value = false
+        isSubmittingTimeOff.value = false
     }
 })
 
@@ -275,13 +296,11 @@ onMounted(() => {
         navigateTo('/admin')
         return
     }
-
     try {
         orgData.value = JSON.parse(stored)
     } catch (error) {
         console.error('Failed to parse organization data:', error)
     }
-
     fetchOrganizationData()
 })
 
