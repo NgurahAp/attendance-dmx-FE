@@ -59,7 +59,7 @@
                     <div class="center flex-col size-[159px] rounded-full text-white text-center cursor-pointer"
                         :class="getButtonColor()" :disabled="attendanceLoading" @click="handleClockToggle">
                         <div class="text-16 font-bold">
-                            {{ attendanceLoading ? 'LOADING...' : getButtonText() }}
+                            {{ getLoadingText() }}
                         </div>
                         <div v-if="!attendanceLoading" class="text-16">
                             {{ currentTime }}
@@ -270,6 +270,11 @@ const getButtonText = () => {
     return working.value ? 'CLOCK OUT' : 'CLOCK IN';
 };
 
+const getLoadingText = () => {
+    if (attendanceLoading.value) return 'LOADING...';
+    return getButtonText();
+};
+
 const getClockInTime = () => {
     if (clockInRecord.value) {
         const [hours, minutes] = clockInRecord.value.time.split(':');
@@ -333,20 +338,57 @@ const getRemainingTime = () => {
     return `${hours}h ${minutes}m`;
 };
 
-// Clock In function
+const getCurrentLocation = () => {
+    return new Promise((resolve) => {
+
+        // if geolocation not supported, resolve with nulls
+        if (!navigator.geolocation) {
+            resolve({ lat: null, long: null });
+            return;
+        }
+
+        // Get current position
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                resolve({
+                    lat: position.coords.latitude,
+                    long: position.coords.longitude
+                });
+            },
+            (error) => {
+                console.warn('Geolocation error:', error.message);
+                resolve({ lat: null, long: null });
+            },
+            {
+                timeout: 5000,
+                enableHighAccuracy: false
+            }
+        );
+    });
+};
+
+// Clock In function with location
 const clockIn = async () => {
     if (!dashboard.value?.organizationMember?.id) {
         console.error('Organization member ID not found');
         return;
     }
 
-    attendanceLoading.value = true;
-
     try {
+        attendanceLoading.value = true;
+
+        const location = await getCurrentLocation();
+        
         const request = {
             type: workType.value,
-            in_out: "in"
+            in_out: "in",
+            ...(location.lat && location.long && {
+                lat: location.lat,
+                long: location.long
+            })
         };
+
+        console.log('Clock in request:', request);
 
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
@@ -367,19 +409,24 @@ const clockIn = async () => {
     }
 };
 
-// Clock Out function
 const clockOut = async () => {
     if (!dashboard.value?.organizationMember?.id) {
         console.error('Organization member ID not found');
         return;
     }
 
-    attendanceLoading.value = true;
-
     try {
+        attendanceLoading.value = true;
+
+        const location = await getCurrentLocation();
+
         const request = {
             type: currentWorkType.value,
-            in_out: "out"
+            in_out: "out",
+            ...(location.lat && location.long && {
+                lat: location.lat,
+                long: location.long
+            })
         };
 
         const response = await attendanceService.postAttendance(
