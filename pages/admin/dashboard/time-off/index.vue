@@ -72,7 +72,7 @@
                     <div v-for="(item, index) in dashboard.time_offs" :key="index"
                         class="px-6 py-3 flex gap-2 items-center text-14 font-medium border-y border-y-gray-75">
                         <div class="w-1/6">
-                            {{ index + 1 }}
+                            {{ item.organization_member.id_number }}
                         </div>
                         <div class="w-1/6 flex gap-3 items-center">
                             <div class="size-8 rounded-full bg-gray-100"></div>

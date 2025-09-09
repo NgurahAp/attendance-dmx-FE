@@ -68,7 +68,7 @@
                             ID Number
                         </div>
                         <div>
-                            {{ index + 1 }}
+                            {{ item.id_number }}
                         </div>
                     </div>
                     <div class="flex flex-col ml-auto w-1/2">

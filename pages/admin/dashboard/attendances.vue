@@ -169,7 +169,7 @@
                     :class="{ 'opacity-30': !item.attendance?.clock_in }">
 
                     <div class="w-1/6">
-                        {{ index + 1 }}
+                        {{ item.id_number }}
                     </div>
 
                     <div class="w-1/6 flex gap-3 items-center cursor-pointer" @click="openModal(item)">
