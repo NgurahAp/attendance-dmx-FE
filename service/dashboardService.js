@@ -123,10 +123,10 @@ export class DashboardService {
         }
     }
 
-    async getBalanceDashboard(organizationId, page = 1, size = 3) {
+    async getBalanceDashboard(organizationId, page = 1, size = 3, q) {
         try {
             const response = await this.api.get(`/admin/time-off-balances/${organizationId}`, {
-                params: { page, size },
+                params: { page, size, q },
             });
             return {
                 success: true,

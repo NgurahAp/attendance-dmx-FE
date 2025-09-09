@@ -27,7 +27,7 @@
                 <div class="absolute top-[13px] left-3">
                     <img src="/public/icons/search-gray.svg" alt="search">
                 </div>
-                <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
+                <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
             </div>
             <div class="ml-auto">
                 <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
@@ -89,6 +89,7 @@ const dashboardService = useDashboardService()
 const tab = ref('Balance')
 const status = ref('loading')
 const message = ref('')
+const search = ref('')
 const orgData = ref(null);
 const dashboard = ref(null)
 const currentPage = ref(1)
@@ -101,7 +102,7 @@ const organizationId = computed(() => {
 
 const fetchBalanceDashboard = async (page = 1) => {
     try {
-        const response = await dashboardService.getBalanceDashboard(organizationId.value, page, pageSize.value)
+        const response = await dashboardService.getBalanceDashboard(organizationId.value, page, pageSize.value, search.value)
 
         if (response.success) {
             console.log(response.data)
@@ -118,6 +119,11 @@ const fetchBalanceDashboard = async (page = 1) => {
         status.value = 'error';
         message.value = error.message || 'An error occurred while loading the dashboard';
     }
+}
+
+const onSearch = () => {
+    currentPage.value = 1
+    fetchBalanceDashboard(1)
 }
 
 onMounted(() => {

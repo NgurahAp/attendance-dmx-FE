@@ -41,7 +41,7 @@
                     Supervisor
                 </div>
                 <div>
-                    {{ dashboard?.user?.supervisor || 'Not yet assigned' }}
+                    {{ dashboard?.user?.supervisor.first_name +' '+ dashboard?.user?.supervisor.last_name || 'Not yet assigned' }}
                 </div>
             </div>
             <div class="flex text-14 font-medium h-full">
@@ -130,8 +130,7 @@
                 </div>
             </template>
         </div>
-        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchDetailTimeOff">
-        </Pagination>
+        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchDetailTimeOff" />
     </div>
 </template>
 
