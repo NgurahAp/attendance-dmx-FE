@@ -30,9 +30,6 @@
                 <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
             </div>
             <div class="ml-auto">
-                <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-            </div>
-            <div>
                 <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
             </div>
         </div>
@@ -90,7 +87,8 @@ const tab = ref('Balance')
 const status = ref('loading')
 const message = ref('')
 const search = ref('')
-const orgData = ref(null);
+const orgData = ref(null)
+const debounceTimer = ref(null)
 const dashboard = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(5)
@@ -122,8 +120,14 @@ const fetchBalanceDashboard = async (page = 1) => {
 }
 
 const onSearch = () => {
-    currentPage.value = 1
-    fetchBalanceDashboard(1)
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+
+    debounceTimer.value = setTimeout(() => {
+        currentPage.value = 1
+        fetchBalanceDashboard(1)
+    }, 500)
 }
 
 onMounted(() => {

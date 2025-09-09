@@ -109,7 +109,8 @@ const config = useRuntimeConfig()
 const status = ref('loading')
 const message = ref('')
 const search = ref('')
-const orgData = ref(null);
+const orgData = ref(null)
+const debounceTimer = ref(null)
 const dashboard = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(5)
@@ -167,8 +168,14 @@ const fetchTimeOffDashboard = async (page = 1, type = 'sick_leave') => {
 }
 
 const onSearch = () => {
-    currentPage.value = 1
-    fetchTimeOffDashboard(1)
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+
+    debounceTimer.value = setTimeout(() => {
+        currentPage.value = 1
+        fetchTimeOffDashboard(1)
+    }, 500)
 }
 
 onMounted(() => {

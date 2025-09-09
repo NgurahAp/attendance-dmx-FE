@@ -37,9 +37,6 @@
                     <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Employee">
                 </div>
                 <div class="ml-auto">
-                    <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-                </div>
-                <div>
                     <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
                 </div>
             </div>
