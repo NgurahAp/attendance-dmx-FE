@@ -57,11 +57,11 @@
                 :class="getRingColor()">
                 <div class="center size-[213px] rounded-full border-4 border-opacity-[0.09]" :class="getRingColor()">
                     <div class="center flex-col size-[159px] rounded-full text-white text-center cursor-pointer"
-                        :class="getButtonColor()" :disabled="attendanceLoading" @click="handleClockToggle">
+                        :class="getButtonColor()" :disabled="attendanceLoading || locationLoading" @click="handleClockToggle">
                         <div class="text-16 font-bold">
-                            {{ attendanceLoading ? 'LOADING...' : getButtonText() }}
+                            {{ getLoadingText() }}
                         </div>
-                        <div v-if="!attendanceLoading" class="text-16">
+                        <div v-if="!attendanceLoading && !locationLoading" class="text-16">
                             {{ currentTime }}
                         </div>
                     </div>
@@ -139,12 +139,13 @@
     </div>
 
     <!-- Modal Clock Out -->
-    <ModalClockOut :show="showClockOutModal" :remaining-time="getRemainingTime()" :loading="attendanceLoading"
+    <ModalClockOut :show="showClockOutModal" :remaining-time="getRemainingTime()" :loading="attendanceLoading || locationLoading"
         @close="showClockOutModal = false" @confirm="handleConfirmClockOut" />
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { useGeolocation } from '@vueuse/core'
 import { useDashboardService } from '~/service/dashboardService';
 import { useAttendanceService } from '~/service/attendanceService';
 
@@ -155,7 +156,22 @@ const status = ref('loading')
 const message = ref('')
 const dashboard = ref(null);
 const attendanceLoading = ref(false);
+const locationLoading = ref(false);
 const showClockOutModal = ref(false);
+
+// Geolocation setup
+const {
+    coords,
+    locatedAt,
+    error: locationError,
+    resume,
+    pause,
+    isSupported: locationSupported
+} = useGeolocation({
+    enableHighAccuracy: true,
+    maximumAge: 30000, 
+    timeout: 10000, 
+})
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
 
@@ -270,6 +286,12 @@ const getButtonText = () => {
     return working.value ? 'CLOCK OUT' : 'CLOCK IN';
 };
 
+const getLoadingText = () => {
+    if (locationLoading.value) return 'GETTING LOCATION...';
+    if (attendanceLoading.value) return 'LOADING...';
+    return getButtonText();
+};
+
 const getClockInTime = () => {
     if (clockInRecord.value) {
         const [hours, minutes] = clockInRecord.value.time.split(':');
@@ -333,20 +355,95 @@ const getRemainingTime = () => {
     return `${hours}h ${minutes}m`;
 };
 
-// Clock In function
+// Location functions
+const getCurrentLocation = async () => {
+    return new Promise((resolve) => {
+        locationLoading.value = true;
+        
+        if (!locationSupported.value) {
+            console.warn('Geolocation not supported, proceeding without location');
+            locationLoading.value = false;
+            resolve({ lat: null, long: null });
+            return;
+        }
+
+        // Check if we already have recent coordinates
+        if (coords.value?.latitude && coords.value?.longitude) {
+            locationLoading.value = false;
+            resolve({
+                lat: coords.value.latitude,
+                long: coords.value.longitude
+            });
+            return;
+        }
+
+        // Try to get fresh location
+        resume();
+        
+        let stopWatcher;
+        let stopErrorWatcher;
+        
+        // Wait for location or timeout
+        const timeout = setTimeout(() => {
+            console.warn('Location timeout, proceeding without location');
+            if (stopWatcher) stopWatcher();
+            if (stopErrorWatcher) stopErrorWatcher();
+            locationLoading.value = false;
+            resolve({ lat: null, long: null });
+        }, 8000);
+
+        // Watch for location updates
+        stopWatcher = watch(coords, (newCoords) => {
+            if (newCoords?.latitude && newCoords?.longitude) {
+                clearTimeout(timeout);
+                if (stopWatcher) stopWatcher();
+                if (stopErrorWatcher) stopErrorWatcher();
+                locationLoading.value = false;
+                resolve({
+                    lat: newCoords.latitude,
+                    long: newCoords.longitude
+                });
+            }
+        }, { immediate: false });
+
+        // Check for errors
+        stopErrorWatcher = watch(locationError, (error) => {
+            if (error) {
+                console.warn('Geolocation error:', error.message);
+                clearTimeout(timeout);
+                if (stopWatcher) stopWatcher();
+                if (stopErrorWatcher) stopErrorWatcher();
+                locationLoading.value = false;
+                // Proceed without location on error
+                resolve({ lat: null, long: null });
+            }
+        }, { immediate: false });
+    });
+};
+
+// Clock In function with location
 const clockIn = async () => {
     if (!dashboard.value?.organizationMember?.id) {
         console.error('Organization member ID not found');
         return;
     }
 
-    attendanceLoading.value = true;
-
     try {
+        // Get current location first
+        const location = await getCurrentLocation();
+        
+        attendanceLoading.value = true;
+
         const request = {
             type: workType.value,
-            in_out: "in"
+            in_out: "in",
+            ...(location.lat && location.long && {
+                lat: location.lat,
+                long: location.long
+            })
         };
+
+        console.log('Clock in request:', request);
 
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
@@ -367,19 +464,24 @@ const clockIn = async () => {
     }
 };
 
-// Clock Out function
 const clockOut = async () => {
     if (!dashboard.value?.organizationMember?.id) {
         console.error('Organization member ID not found');
         return;
     }
 
-    attendanceLoading.value = true;
-
     try {
+        const location = await getCurrentLocation();
+        
+        attendanceLoading.value = true;
+
         const request = {
             type: currentWorkType.value,
-            in_out: "out"
+            in_out: "out",
+            ...(location.lat && location.long && {
+                lat: location.lat,
+                long: location.long
+            })
         };
 
         const response = await attendanceService.postAttendance(
@@ -406,7 +508,7 @@ const handleClockToggle = () => {
         console.log('Work finished - no action needed');
         return;
     }
-    if (attendanceLoading.value) {
+    if (attendanceLoading.value || locationLoading.value) {
         return;
     }
     if (working.value) {
