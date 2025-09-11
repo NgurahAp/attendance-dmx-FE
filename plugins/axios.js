@@ -5,7 +5,7 @@ export default defineNuxtPlugin(() => {
 
     const api = axios.create({
         baseURL: config.public.apiBase,
-        timeout: 10000,
+        // timeout: 10000,
         headers: {
             "Content-Type": "application/json",
         },
