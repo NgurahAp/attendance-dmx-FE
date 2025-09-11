@@ -34,7 +34,7 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
-                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Employee">
+                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Employee" @input="onSearch">
                 </div>
                 <div class="ml-auto">
                     <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
@@ -53,7 +53,7 @@
                             {{ item.position }}
                         </div>
                     </div>
-                    <div class="ml-auto">     
+                    <div class="ml-auto">
                         <NuxtLink :to="`/admin/dashboard/employee/${item.id}`">
                             <img src="/public/icons/arrow-right.svg" class="ml-auto">
                         </NuxtLink>
@@ -93,7 +93,9 @@
     const tab = ref('Active')
     const status = ref('loading')
     const message = ref('')
-    const orgData = ref(null);
+    const search = ref('')
+    const orgData = ref(null)
+    const debounceTimer = ref(null)
     const dashboard = ref(null)
     const currentPage = ref(1)
     const pageSize = ref(6)
@@ -109,6 +111,7 @@
                 organizationId.value,
                 page,
                 pageSize.value,
+                search.value
             )
 
             if (response.success) {
@@ -126,6 +129,17 @@
             message.value = error.message || 'An error occurred while loading the dashboard'
             dashboard.value = null
         }
+    }
+
+    const onSearch = () => {
+        if (debounceTimer.value) {
+            clearTimeout(debounceTimer.value)
+        }
+
+        debounceTimer.value = setTimeout(() => {
+            currentPage.value = 1
+            fetchEmployeesDashboard(1)
+        }, 500)
     }
 
     onMounted(() => {

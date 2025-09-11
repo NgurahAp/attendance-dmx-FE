@@ -299,6 +299,17 @@ const getMemberStats = computed(() => {
 const getMemberProgressBar = computed(() => {
     const totalBars = 24
     const stats = dashboard.value?.user?.statusBreakdown || {}
+    const totalWorkingDays = stats.total_working_days || 0
+
+    if (totalWorkingDays === 0) {
+        return {
+            onSite: 0,
+            onSiteLate: 0,
+            remote: 0,
+            remoteLate: 0,
+            notAttend: totalBars
+        }
+    }
 
     const wfo = stats.wfo || 0
     const wfh = stats.wfh || 0
@@ -306,7 +317,7 @@ const getMemberProgressBar = computed(() => {
     const notAttend = stats.not_attend || 0
     const paidLeave = stats.paid_leave || 0
     const sickLeave = stats.sick_leave || 0
-    const totalDays = stats.total_working_days || 1
+    const totalDays = stats.total_working_days || 0
 
     let onSiteBars = Math.round((wfo / totalDays) * totalBars)
     let remoteBars = Math.round((wfh / totalDays) * totalBars)
@@ -331,14 +342,13 @@ const getMemberProgressBar = computed(() => {
     }
 
     return {
-        onSite: onSiteBars - onSiteLateBars,
-        onSiteLate: onSiteLateBars,
-        remote: remoteBars - remoteLateBars,
-        remoteLate: remoteLateBars,
-        notAttend: adjustedNotAttendBars
+        onSite: Math.max(0, onSiteBars - onSiteLateBars),
+        onSiteLate: Math.max(0, onSiteLateBars),
+        remote: Math.max(0, remoteBars - remoteLateBars),
+        remoteLate: Math.max(0, remoteLateBars),
+        notAttend: Math.max(0, adjustedNotAttendBars)
     }
 })
-
 
 const prevDay = () => {
     if (start_date.value) {

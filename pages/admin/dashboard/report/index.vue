@@ -40,7 +40,7 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
-                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
+                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
                 </div>
                 <div class="ml-auto">
                     <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
@@ -194,7 +194,9 @@
 
     const status = ref('loading')
     const message = ref('')
-    const orgData = ref(null);
+    const search = ref('')
+    const orgData = ref(null)
+    const debounceTimer = ref(null)
     const dashboard = ref(null)
     const today = new Date()
     const start_date = ref(new Date(today.getFullYear(), today.getMonth(), 1))
@@ -255,6 +257,17 @@
         return date.toLocaleDateString('en-GB')
     }
 
+    const onSearch = () => {
+        if (debounceTimer.value) {
+            clearTimeout(debounceTimer.value)
+        }
+
+        debounceTimer.value = setTimeout(() => {
+            currentPage.value = 1
+            fetchReportDashboard(1)
+        }, 500)
+    }
+
     const getMemberStats = (member) => {
         const stats = member.attendance_stats
         const totalWorkingDays = stats.total_working_days
@@ -281,6 +294,16 @@
         const attendanceData = member.attendance_stats || {}
         const totalWorkingDays = attendanceData.total_working_days || 0
 
+        if (totalWorkingDays === 0) {
+            return {
+                onSite: 0,
+                onSiteLate: 0,
+                remote: 0,
+                remoteLate: 0,
+                notAttend: totalBars
+            }
+        }
+
         const wfo = attendanceData.status_breakdown?.wfo || 0
         const wfh = attendanceData.status_breakdown?.wfh || 0
         const late = attendanceData.status_breakdown?.late || 0
@@ -302,11 +325,11 @@
         }
 
         return {
-            onSite: onSiteCount - onSiteLateCount,
-            onSiteLate: onSiteLateCount,
-            remote: remoteCount - remoteLateCount,
-            remoteLate: remoteLateCount,
-            notAttend: notAttendCount
+            onSite: Math.max(0, onSiteCount - onSiteLateCount),
+            onSiteLate: Math.max(0, onSiteLateCount),
+            remote: Math.max(0, remoteCount - remoteLateCount),
+            remoteLate: Math.max(0, remoteLateCount),
+            notAttend: Math.max(0, notAttendCount)
         }
     }
 
@@ -318,6 +341,7 @@
                 pageSize.value,
                 start_date.value,
                 end_date.value,
+                search.value
             )
 
             if (response.success) {

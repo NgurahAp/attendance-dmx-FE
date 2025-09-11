@@ -183,10 +183,10 @@ export class DashboardService {
         }
     }
 
-    async getReportDashboard(organizationId, page = 1, size = 3, start_date, end_date) {
+    async getReportDashboard(organizationId, page = 1, size = 3, start_date, end_date, q) {
         try {
             const response = await this.api.get(`/admin/employee/${organizationId}/report`, {
-                params: { page, size, start_date, end_date },
+                params: { page, size, start_date, end_date, q },
             });
             return {
                 success: true,
@@ -245,41 +245,10 @@ export class DashboardService {
         }
     }
 
-    async getEmployeesDashboard(organizationId, page = 1, size = 3) {
+    async getEmployeesDashboard(organizationId, page = 1, size = 3, q) {
         try {
             const response = await this.api.get(`/admin/employee/${organizationId}`, {
-                params: { page, size },
-            });
-            return {
-                success: true,
-                data: response.data,
-                message: response.data?.message || 'Get employee successfull',
-            };
-        } catch (error) {
-            console.error('Get employee error:', error);
-
-            let errorMessage = 'Get employee failed';
-
-            if (error.response?.data?.errors) {
-                errorMessage = error.response.data.errors;
-            } else if (error.request) {
-                errorMessage = 'Network error. Please check your connection.';
-            } else {
-                errorMessage = 'An unexpected error occurred';
-            }
-
-            return {
-                success: false,
-                error: error.response?.data || error.message,
-                message: errorMessage,
-            };
-        }
-    }
-
-    async getEmployeesDashboard(organizationId, page = 1, size = 3) {
-        try {
-            const response = await this.api.get(`/admin/employee/${organizationId}`, {
-                params: { page, size },
+                params: { page, size, q },
             });
             return {
                 success: true,
