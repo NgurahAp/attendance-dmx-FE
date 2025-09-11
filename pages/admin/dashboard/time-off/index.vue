@@ -39,7 +39,7 @@
                     <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
                 </div>
                 <div class="ml-auto">
-                    <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
+                    <DropdownSortFilter id="filter" type="filter" v-model="selectedFilter" />
                 </div>
                 <div>
                     <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
@@ -129,6 +129,7 @@ const search = ref('')
 const debounceTimer = ref(null)
 const orgData = ref(null)
 const dashboard = ref(null)
+const selectedFilter = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
@@ -165,7 +166,7 @@ const formatRangeDates = (dates, withWeekday = true) => {
 
 const fetchTimeOffDashboard = async (page = 1, type = 'paid_leave') => {
     try {
-        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type, search.value)
+        const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type, search.value, selectedFilter.value)
 
         if (response.success) {
             console.log(response.data)
@@ -194,6 +195,11 @@ const onSearch = () => {
         fetchTimeOffDashboard(1)
     }, 500)
 }
+
+watch(selectedFilter, () => {
+    currentPage.value = 1
+    fetchTimeOffDashboard(1)
+})
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data')

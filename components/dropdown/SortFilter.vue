@@ -18,7 +18,7 @@
             class="w-[155px] bg-white absolute top-15 left-0 flex flex-col z-10 py-2 rounded-b-xl border border-gray-100 -mt-[1px]"
             v-show="show_list">
             <div v-for="list in list" class="py-2 px-3 hover:bg-gray-50 transition-all cursor-pointer"
-                @click="active_list = list">
+                @click="selectList(list)">
                 {{ list.text }}
             </div>
         </div>
@@ -30,8 +30,11 @@
 const props = defineProps({
     id: String,
     list: Array,
-    type: String
+    type: String,
+    modelValue: Object,
 })
+
+const emit = defineEmits(["update:modelValue"])
 
 const list = computed(() => {
     if (props.list) {
@@ -63,16 +66,16 @@ const list = computed(() => {
                     text: 'All'
                 },
                 {
-                    name: 'published',
-                    text: 'Published'
+                    name: 'pending',
+                    text: 'Pending'
                 },
                 {
-                    name: 'draft',
-                    text: 'Draft'
+                    name: 'approved',
+                    text: 'Approved'
                 },
                 {
-                    name: 'archived',
-                    text: 'Archived'
+                    name: 'rejected',
+                    text: 'Rejected'
                 },
             ]
         } else {
@@ -86,9 +89,15 @@ const list = computed(() => {
     }
 })
 
-const active_list = ref(list.value[0])
+const active_list = ref(props.modelValue ?? list.value[0])
 
 const show_list = ref(false)
+
+const selectList = (item) => {
+    active_list.value = item
+    emit("update:modelValue", item.name)
+    show_list.value = false
+}
 
 onMounted(() => {
     window.addEventListener('click', function (e) {
