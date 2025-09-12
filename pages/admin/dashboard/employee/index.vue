@@ -35,9 +35,9 @@
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
                     <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Employee" @input="onSearch">
-                </div>
-                <div class="ml-auto">
-                    <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
+                    <div class="absolute top-[13px] right-3" v-if="typing">
+                        <img src="/public/icons/loading.svg" class="size-[14px]">
+                    </div>
                 </div>
             </div>
         </div>
@@ -100,6 +100,7 @@
     const currentPage = ref(1)
     const pageSize = ref(6)
     const totalPages = ref(1)
+    const typing = ref(false)
 
     const organizationId = computed(() => {
         return orgData.value?.id;
@@ -120,6 +121,7 @@
                 totalPages.value = response.data.data.paging.total_pages
                 currentPage.value = response.data.data.paging.page
                 status.value = 'success'
+                typing.value = false
             } else {
                 status.value = 'error'
                 message.value = response.message || 'Failed to load dashboard'
@@ -132,6 +134,7 @@
     }
 
     const onSearch = () => {
+        typing.value = true
         if (debounceTimer.value) {
             clearTimeout(debounceTimer.value)
         }

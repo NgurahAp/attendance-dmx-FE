@@ -4,7 +4,7 @@
             :class="show_list ? '!rounded-b-none' : ''" @click="show_list = true">
             <div>
                 <img src="/public/icons/sort-gray.svg" alt="list" v-if="props.type == 'sort'">
-                <img src="/public/icons/filter-gray.svg" alt="list" v-else-if="props.type == 'filter'">
+                <img src="/public/icons/filter-gray.svg" alt="list" v-else-if="props.type == 'filter' || props.type == 'invitation'">
                 <div class="size-[10px] rounded-full" v-else></div>
             </div>
             <div>
@@ -76,6 +76,25 @@ const list = computed(() => {
                 {
                     name: 'rejected',
                     text: 'Rejected'
+                },
+            ]
+        } else if (props.type == 'invitation') {
+            return [
+                {
+                    name: '',
+                    text: 'All'
+                },
+                {
+                    name: 'pending',
+                    text: 'Pending'
+                },
+                {
+                    name: 'success',
+                    text: 'Success'
+                },
+                {
+                    name: 'failed',
+                    text: 'Failed'
                 },
             ]
         } else {

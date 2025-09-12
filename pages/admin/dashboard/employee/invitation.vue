@@ -44,13 +44,13 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
-                    <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Invitation">
+                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Invitation" @input="onSearch">
+                    <div class="absolute top-[13px] right-3" v-if="typing">
+                        <img src="/public/icons/loading.svg" class="size-[14px]">
+                    </div>
                 </div>
                 <div class="ml-auto">
-                    <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-                </div>
-                <div>
-                    <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
+                    <DropdownSortFilter id="filter" type="invitation" v-model="selectedFilter" />
                 </div>
             </div>
         </div>
@@ -119,13 +119,17 @@ const dashboardService = useDashboardService()
 
 const status = ref('loading')
 const tab = ref('Invitation')
+const search = ref('')
 const message = ref('')
-const orgData = ref(null);
+const orgData = ref(null)
+const debounceTimer = ref(null)
 const dashboard = ref(null)
+const selectedFilter = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(6)
 const totalPages = ref(1)
 const showModal = ref(false)
+const typing = ref(false)
 
 const organizationId = computed(() => {
     return orgData.value?.id;
@@ -165,6 +169,8 @@ const fetchEmployeeInvitationDashboard = async (page = 1) => {
             organizationId.value,
             page,
             pageSize.value,
+            search.value,
+            selectedFilter.value,
         )
 
         if (response.success) {
@@ -173,6 +179,7 @@ const fetchEmployeeInvitationDashboard = async (page = 1) => {
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
             status.value = 'success'
+            typing.value = false
         } else {
             status.value = 'error'
             message.value = response.message || 'Failed to load dashboard'
@@ -183,6 +190,23 @@ const fetchEmployeeInvitationDashboard = async (page = 1) => {
         dashboard.value = null
     }
 }
+
+const onSearch = () => {
+    typing.value = true
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
+    }
+
+    debounceTimer.value = setTimeout(() => {
+        currentPage.value = 1
+        fetchEmployeeInvitationDashboard(1)
+    }, 500)
+}
+
+watch(selectedFilter, () => {
+    currentPage.value = 1
+    fetchEmployeeInvitationDashboard(1)
+})
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');

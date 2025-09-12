@@ -34,15 +34,15 @@
             <div class="flex gap-2">
                 <div class="relative">
                     <div class="absolute top-[13px] left-3">
-                        <img src="/public/icons/search-gray.svg" alt="search">
+                        <img src="/public/icons/search-gray.svg">
                     </div>
                     <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
+                    <div class="absolute top-[13px] right-3" v-if="typing">
+                        <img src="/public/icons/loading.svg" class="size-[14px]">
+                    </div>
                 </div>
                 <div class="ml-auto">
                     <DropdownSortFilter id="filter" type="filter" v-model="selectedFilter" />
-                </div>
-                <div>
-                    <DropdownSortFilter id="sort" type="sort"></DropdownSortFilter>
                 </div>
             </div>
         </div>
@@ -133,6 +133,7 @@ const selectedFilter = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
+const typing = ref(false)
 
 const organizationId = computed(() => {
     return orgData.value?.id
@@ -174,6 +175,7 @@ const fetchTimeOffDashboard = async (page = 1, type = 'paid_leave') => {
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
             status.value = 'success'
+            typing.value = false
         } else {
             status.value = 'error'
             message.value = response.message || 'Failed to load dashboard'
@@ -186,6 +188,7 @@ const fetchTimeOffDashboard = async (page = 1, type = 'paid_leave') => {
 }
 
 const onSearch = () => {
+    typing.value = true
     if (debounceTimer.value) {
         clearTimeout(debounceTimer.value)
     }

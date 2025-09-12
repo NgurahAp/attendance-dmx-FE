@@ -276,10 +276,10 @@ export class DashboardService {
         }
     }
 
-    async getEmployeesInvitationDashboard(organizationId, page = 1, size = 3) {
+    async getEmployeesInvitationDashboard(organizationId, page = 1, size = 3, q, status) {
         try {
             const response = await this.api.get(`/admin/employee/${organizationId}/invitations`, {
-                params: { page, size },
+                params: { page, size, q, status },
             });
             return {
                 success: true,
