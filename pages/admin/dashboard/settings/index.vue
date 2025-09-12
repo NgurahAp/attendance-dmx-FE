@@ -14,6 +14,11 @@
                 : 'border-transparent text-gray-400'" @click="tab = 'Organization Detail'">
                 Organization Detail
             </NuxtLink>
+            <NuxtLink to="/admin/dashboard/settings/time-off" class="p-4" :class="tab === 'Time Off Policies'
+                ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold'
+                : 'border-transparent text-gray-400'" @click="tab = 'Time Off Policies'">
+                Time Off Policies
+            </NuxtLink>
             <NuxtLink to="/admin/dashboard/settings/admin" class="p-4" :class="tab === 'Admin'
                 ? '-mb-[2px] border-b-2 border-b-blue text-blue font-semibold'
                 : 'border-transparent text-gray-400'" @click="tab = 'Admin'">
@@ -27,102 +32,60 @@
         </div>
     </div>
 
-    <div class="px-12 pb-12" v-if="status === 'success'">
+    <div class="px-6 md:px-12 pb-12 max-w-3xl w-full mx-auto" v-if="status === 'success'">
         <div v-if="errorMessage" class="text-red text-14 mb-4 p-3">
             {{ errorMessage }}
         </div>
         <div v-if="successMessage" class="text-green text-14 mb-4 p-3">
             {{ successMessage }}
         </div>
-
-        <div class="mb-12 grid grid-cols-2 gap-6">
-            <form @submit.prevent="onSubmitOrganization"
-                class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="text-10 font-medium text-gray-300 text-nowrap">
-                        Organization Detail
-                    </div>
-                    <div class="h-[2px] bg-gray-50 w-full"></div>
+        <form @submit.prevent="onSubmitOrganization" class="flex flex-col gap-6">
+            <div>
+                <label class="form-label">
+                    Organization Name
+                </label>
+                <InputText name="name" type="text" classes="input h-[50px] px-5 w-full" />
+            </div>
+            <div>
+                <label class="form-label">
+                    Longitude
+                </label>
+                <InputText name="longitude" type="text" classes="input h-[50px] px-5 w-full" />
+            </div>
+            <div>
+                <label class="form-label">
+                    Latitude
+                </label>
+                <InputText name="latitude" type="text" classes="input h-[50px] px-5 w-full" />
+            </div>
+            <div>
+                <label class="form-label">
+                    Working Hours
+                </label>
+                <div class="flex flex-col sm:flex-row items-center gap-3">
+                    <InputTime name="start_hours" classes="h-[50px] input px-5 flex-1 w-full" />
+                    <div class="hidden sm:block">:</div>
+                    <InputTime name="end_hours" classes="h-[50px] input px-5 flex-1 w-full" />
                 </div>
-                <div>
-                    <label class="form-label">
-                        Organization Name
-                    </label>
-                    <InputText name="name" type="text" classes="input h-[50px] px-5" />
-                </div>
-                <div>
-                    <label class="form-label">
-                        Longitude
-                    </label>
-                    <InputText name="longitude" type="text" classes="input h-[50px] px-5" />
-                </div>
-                <div>
-                    <label class="form-label">
-                        Latitude
-                    </label>
-                    <InputText name="latitude" type="text" classes="input h-[50px] px-5" />
-                </div>
-                <div>
-                    <label class="form-label">
-                        Working Hours
-                    </label>
-                    <div class="flex items-center gap-5">
-                        <InputTime name="start_hours" classes="h-[50px] input px-5 flex-1" />
-                        <div>:</div>
-                        <InputTime name="end_hours" classes="h-[50px] input px-5 flex-1" />
-                    </div>
-                </div>
-                <div>
-                    <label class="form-label">
-                        Cut Off Date
-                    </label>
-                    <InputText name="cut_off_date" type="number" classes="input h-[50px] px-5" />
-                </div>
-                <div>
-                    <label class="form-label">
-                        Logo
-                    </label>
-                    <InputPhotoUpload name="logo" classes="input h-[50px] px-5" />
-                </div>
-                <button type="submit" :disabled="isSubmittingOrg"
-                    :class="{ 'opacity-50 cursor-not-allowed': isSubmittingOrg }" class="desktop-btn-main w-fit px-6 mt-4 mx-auto">
-                    {{ isSubmittingOrg ? 'Updating...' : 'Update Organization' }}
-                </button>
-            </form>
-
-            <form @submit.prevent="onSubmitTimeOff"
-                class="flex flex-col gap-6 px-6 py-8 border border-gray-100 rounded-2xl">
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="text-10 font-medium text-gray-300 text-nowrap">
-                        Time Off Policies
-                    </div>
-                    <div class="h-[2px] bg-gray-50 w-full"></div>
-                </div>
-                <div>
-                    <label class="form-label">
-                        Type
-                    </label>
-                    <DropdownTimeOff name="type" classes="input h-[50px] px-5" />
-                </div>
-                <div>
-                    <label class="form-label">
-                        Annual Quota
-                    </label>
-                    <InputText name="annual_quota" type="number" classes="input h-[50px] px-5" />
-                </div>
-                <div>
-                    <label class="form-label">
-                        Carry Over Days
-                    </label>
-                    <InputText name="carry_over_days" type="number" classes="input h-[50px] px-5" />
-                </div>
-                <button type="submit" :disabled="isSubmittingTimeOff"
-                    :class="{ 'opacity-50 cursor-not-allowed': isSubmittingTimeOff }"
-                    class="desktop-btn-main w-fit px-6 mt-4 mx-auto">
-                    {{ isSubmittingTimeOff ? 'Processing...' : 'Create Time Off Policies' }}
-                </button>
-            </form>
-        </div>
+            </div>
+            <div>
+                <label class="form-label">
+                    Cut Off Date
+                </label>
+                <InputText name="cut_off_date" type="number" classes="input h-[50px] px-5 w-full" />
+            </div>
+            <div>
+                <label class="form-label">
+                    Logo
+                </label>
+                <InputPhotoUpload name="logo" classes="input h-[50px] px-5 w-full" />
+            </div>
+            <button type="submit" :disabled="isSubmittingOrg"
+                :class="{ 'opacity-50 cursor-not-allowed': isSubmittingOrg }"
+                class="desktop-btn-main w-full sm:w-fit px-6 mt-4 mx-auto">
+                {{ isSubmittingOrg ? 'Updating...' : 'Update Organization' }}
+            </button>
+        </form>
     </div>
     <div v-else-if="status === 'loading'" class="p-12 text-center">
         Loading organization...
@@ -161,9 +124,6 @@ const { handleSubmit, setValues } = useForm({
         end_hours: yup.string().nullable(),
         cut_off_date: yup.number().nullable(),
         logo: yup.mixed().nullable(),
-        type: yup.string().nullable(),
-        annual_quota: yup.number().nullable(),
-        carry_over_days: yup.number().nullable(),
     }),
     initialValues: {
         name: '',
@@ -173,9 +133,6 @@ const { handleSubmit, setValues } = useForm({
         end_hours: '',
         cut_off_date: 0,
         logo: null,
-        type: 'sick_leave',
-        annual_quota: 0,
-        carry_over_days: 0,
     },
 })
 
@@ -198,9 +155,6 @@ const fetchOrganizationData = async () => {
                 start_hours: org.start_hours || '',
                 end_hours: org.end_hours || '',
                 cut_off_date: org.cut_off_date || 0,
-                type: 'sick_leave',
-                annual_quota: 0,
-                carry_over_days: 0,
             })
             status.value = 'success'
         } else {
