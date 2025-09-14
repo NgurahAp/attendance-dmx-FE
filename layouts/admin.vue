@@ -45,21 +45,31 @@ const config = useRuntimeConfig()
 const orgData = ref(null)
 
 onMounted(() => {
-    try {
-        const stored = localStorage.getItem('organization-data')
-        if (stored) {
-            orgData.value = JSON.parse(stored)
+    const loadOrgData = () => {
+        try {
+            const stored = localStorage.getItem('organization-data')
+            if (stored) {
+                orgData.value = JSON.parse(stored)
+            }
+        } catch (e) {
+            console.error('Failed to parse organization data:', e)
         }
-    } catch (e) {
-        console.error('Failed to parse organization data:', e)
     }
+
+    loadOrgData()
+
+    window.addEventListener('storage', loadOrgData)
+    
+    onUnmounted(() => {
+        window.removeEventListener('storage', loadOrgData)
+    })
 })
 
 const orgLogo = computed(() => {
     const baseHost = config.public.apiBase.replace(/\/api$/, '')
     return orgData.value?.logo
         ? `${baseHost}/uploads/${orgData.value.logo}`
-        : '/logo.png'
+        : ''
 })
 
 const isActive = (to) => {

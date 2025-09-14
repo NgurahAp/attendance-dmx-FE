@@ -198,6 +198,9 @@ const onSubmitOrganization = handleSubmit(async (formValues) => {
         if (result.success) {
             successMessage.value = 'Organization updated successfully!'
             await fetchOrganizationData()
+
+            localStorage.setItem('organization-data', JSON.stringify(orgData.value))
+            window.dispatchEvent(new Event('storage'))
         } else {
             errorMessage.value = result.message || 'Failed to update organization.'
         }
@@ -205,41 +208,6 @@ const onSubmitOrganization = handleSubmit(async (formValues) => {
         errorMessage.value = error.message || 'Unexpected error occurred.'
     } finally {
         isSubmittingOrg.value = false
-    }
-})
-
-const onSubmitTimeOff = handleSubmit(async (formValues) => {
-    try {
-        isSubmittingTimeOff.value = true
-        errorMessage.value = ''
-        successMessage.value = ''
-
-        if (!organizationId.value) {
-            errorMessage.value = 'Organization ID not found. Please login again.'
-            return
-        }
-
-        const payload = {
-            type: formValues.type,
-            annual_quota: Number(formValues.annual_quota),
-            carry_over_days: Number(formValues.carry_over_days),
-        }
-
-        const result = await timeoffService.createTimeOffPolicies(
-            organizationId.value,
-            payload
-        )
-
-        if (result.success) {
-            successMessage.value = 'Time Off Policies created successfully!'
-            await fetchOrganizationData()
-        } else {
-            errorMessage.value = result.message || 'Failed to create time off policies.'
-        }
-    } catch (error) {
-        errorMessage.value = error.message || 'Unexpected error occurred.'
-    } finally {
-        isSubmittingTimeOff.value = false
     }
 })
 
