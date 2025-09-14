@@ -60,9 +60,8 @@
                         </div>
                         <div class="w-1/6 flex gap-3 items-center">
                             <div class="size-8 rounded-full bg-gray-100"></div>
-                            <div>
-                                {{ item.organization_member.user.userDetails.first_name }} {{
-                                    item.organization_member.user.userDetails.last_name }}
+                            <div @click="openModal(item)" class="cursor-pointer">
+                                {{ item.organization_member.user.userDetails.first_name }} {{ item.organization_member.user.userDetails.last_name }}
                             </div>
                         </div>
                         <div class="w-1/6">
@@ -98,6 +97,7 @@
             <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchTimeOffDashboard" />
         </div>
     </template>
+    <ModalEditTimeOff :show="showModal" :employee="selectedEmployee" @close="closeModal" @updated="fetchTimeOffDashboard" />
 </template>
 
 <script setup>
@@ -109,6 +109,7 @@ const config = useRuntimeConfig()
 const status = ref('loading')
 const message = ref('')
 const search = ref('')
+const selectedEmployee = ref(null)
 const orgData = ref(null)
 const debounceTimer = ref(null)
 const dashboard = ref(null)
@@ -117,10 +118,21 @@ const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
 const typing = ref(false)
+const showModal = ref(false)
 
 const organizationId = computed(() => {
     return orgData.value?.id
 })
+
+const openModal = (employee) => {
+    selectedEmployee.value = employee
+    showModal.value = true
+}
+
+const closeModal = () => {
+    showModal.value = false
+    selectedEmployee.value = null
+}
 
 const getDocumentUrl = (doc) => {
     if (!doc) return null

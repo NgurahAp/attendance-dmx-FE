@@ -126,7 +126,6 @@ const onSubmitTimeOff = handleSubmit(async (formValues) => {
 
         if (result.success) {
             successMessage.value = 'Time Off Policies created successfully!'
-            await fetchOrganizationData()
         } else {
             errorMessage.value = result.message || 'Failed to create time off policies.'
         }
