@@ -1,8 +1,8 @@
 <template>
     <div class="w-screen h-screen p-5 flex gap-[15px] bg-gray-75">
         <div class="w-[264px] h-full flex flex-col bg-white rounded-lg shrink-0">
-            <div class="border-b-2 border-gray-75 center h-[174px] shrink-0">
-                <img :src="orgLogo" class="h-5 w-[108px]">
+            <div class="border-b-2 border-gray-75 center h-[174px] p-8 shrink-0">
+                <img :src="orgLogo">
             </div>
             <div class="my-8 px-4 h-full">
                 <div class="flex flex-col h-full">
