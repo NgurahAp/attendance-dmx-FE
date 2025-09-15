@@ -43,7 +43,7 @@
 
         <EmptyStateMember 
             v-if="timeOffHistory.data && timeOffHistory.data.length === 0" 
-            icon-src="/icons/umbrella.svg"
+            icon-src="/icons/stethoscope.svg"
             title="No sick leave History"
             description="You haven't requested any sick leave yet. Start by creating your first sick leave request." 
         />
