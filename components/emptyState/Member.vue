@@ -25,8 +25,7 @@ const props = defineProps({
     iconClass: {
         type: String,
         default: 'w-8 h-8 '
-    },
-    
+    }, 
     title: {
         type: String,
         required: true
@@ -35,5 +34,6 @@ const props = defineProps({
         type: String,
         required: true
     },
+    
 })
 </script>

@@ -34,47 +34,57 @@
             </div>
         </div>
     </div>
-    <div class="px-12 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <template v-if="dashboard?.members?.length > 0">
-            <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
-                <NuxtLink :to="`/admin/dashboard/time-off/balance/${item.id}`">
-                    <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
-                        <div class="size-8 rounded-full bg-black"></div>
-                        <div class="font-medium">
+
+    <EmptyStateMember 
+        v-if="dashboard?.members && dashboard.members.length === 0" 
+        icon-src="/icons/users.svg"
+        title="No Employees Found" 
+        description="There are no employees with time off balances at the moment." 
+    />
+
+    <div v-else>
+        <div class="px-12 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template v-if="dashboard?.members?.length > 0">
+                <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
+                    <NuxtLink :to="`/admin/dashboard/time-off/balance/${item.id}`">
+                        <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
+                            <div class="size-8 rounded-full bg-black"></div>
+                            <div class="font-medium">
+                                <div>
+                                    {{ item.user.first_name }} {{ item.user.last_name }}
+                                </div>
+                                <div class="text-14 text-gray-200">
+                                    {{ item.position }}
+                                </div>
+                            </div>
+                            <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                        </div>
+                    </NuxtLink>
+                    <div class="flex text-14 font-medium">
+                        <div class="center flex-col m-auto py-3">
+                            <div class="text-gray-200">
+                                Balance
+                            </div>
                             <div>
-                                {{ item.user.first_name }} {{ item.user.last_name }}
-                            </div>
-                            <div class="text-14 text-gray-200">
-                                {{ item.position }}
+                                {{ item.time_off_balance.remaining_balance }}/{{ item.time_off_balance.annual_quota }}
                             </div>
                         </div>
-                        <img src="/public/icons/arrow-right.svg" class="ml-auto">
-                    </div>
-                </NuxtLink>
-                <div class="flex text-14 font-medium">
-                    <div class="center flex-col m-auto py-3">
-                        <div class="text-gray-200">
-                            Balance
-                        </div>
-                        <div>
-                            {{ item.time_off_balance.remaining_balance }}/{{ item.time_off_balance.annual_quota }}
-                        </div>
-                    </div>
-                    <div class="border border-gray-75 h-auto py-3"></div>
-                    <div class="center flex-col m-auto">
-                        <div class="text-gray-200">
-                            Pending
-                        </div>
-                        <div>
-                            {{ item.time_off_balance.pending_paid_leave }}
+                        <div class="border border-gray-75 h-auto py-3"></div>
+                        <div class="center flex-col m-auto">
+                            <div class="text-gray-200">
+                                Pending
+                            </div>
+                            <div>
+                                {{ item.time_off_balance.pending_paid_leave }}
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </template>
-    </div>
-    <div class="px-12">
-        <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchBalanceDashboard"></Pagination>
+            </template>
+        </div>
+        <div class="px-12">
+            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchBalanceDashboard"></Pagination>
+        </div>
     </div>
 </template>
 

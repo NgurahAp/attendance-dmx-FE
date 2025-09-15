@@ -54,7 +54,15 @@
                 </div>
             </div>
         </div>
-        <div class="px-12 mb-6">
+
+        <EmptyStateMember 
+            v-if="dashboard.invitations && dashboard.invitations.length === 0" 
+            icon-src="/icons/mail.svg"
+            title="No Invitations Sent" 
+            description="You haven't sent any invitations yet. Click 'Add Invitation' to invite new employees to join your team." 
+        />
+
+        <div v-else class="px-12 mb-6">
             <div class="border border-gray-100 rounded-2xl py-6 mb-6">
                 <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
                     <div class="w-2/6">
@@ -103,11 +111,10 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="px-12">
             <Pagination :current-page="currentPage" :total-pages="totalPages"
                 @change-page="fetchEmployeeInvitationDashboard" />
         </div>
+        
         <ModalInvitation :show="showModal" @close="closeModal" @invited="fetchEmployeeInvitationDashboard" />
     </template>
 </template>

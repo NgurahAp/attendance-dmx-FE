@@ -36,7 +36,8 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg">
                     </div>
-                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Request" @input="onSearch">
+                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9"
+                        placeholder="Search Request" @input="onSearch">
                     <div class="absolute top-[13px] right-3" v-if="typing">
                         <img src="/public/icons/loading.svg" class="size-[14px]">
                     </div>
@@ -46,29 +47,37 @@
                 </div>
             </div>
         </div>
-        <div class="px-12">
-            <div class="border border-gray-100 rounded-2xl py-6 mb-6">
-                <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex gap-2">
-                    <div class="w-1/6">
-                        Employee ID
+
+        <EmptyStateMember 
+            v-if="dashboard.time_offs && dashboard.time_offs.length === 0" 
+            icon-src="/icons/umbrella.svg"
+            title="No Time Off Request" 
+            description="There are no time off requests at the moment." 
+        />
+
+        <div v-else>
+            <div class="px-12">
+                <div class="border border-gray-100 rounded-2xl py-6 mb-6">
+                    <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex gap-2">
+                        <div class="w-1/6">
+                            Employee ID
+                        </div>
+                        <div class="w-1/6">
+                            Name
+                        </div>
+                        <div class="w-1/6">
+                            Dates
+                        </div>
+                        <div class="w-2/6">
+                            Notes
+                        </div>
+                        <div class="w-1/6 text-center">
+                            File
+                        </div>
+                        <div class="w-1/6 text-center">
+                            Status
+                        </div>
                     </div>
-                    <div class="w-1/6">
-                        Name
-                    </div>
-                    <div class="w-1/6">
-                        Dates
-                    </div>
-                    <div class="w-2/6">
-                        Notes
-                    </div>
-                    <div class="w-1/6 text-center">
-                        File
-                    </div>
-                    <div class="w-1/6 text-center">
-                        Status
-                    </div>
-                </div>
-                <template v-if="dashboard?.time_offs?.length > 0">
                     <div v-for="(item, index) in dashboard.time_offs" :key="index"
                         class="px-6 py-3 flex gap-2 items-center text-14 font-medium border-y border-y-gray-75">
                         <div class="w-1/6">
@@ -77,7 +86,8 @@
                         <div class="w-1/6 flex gap-3 items-center">
                             <div class="size-8 rounded-full bg-gray-100"></div>
                             <div @click="openModal(item)" class="cursor-pointer">
-                                {{ item.organization_member.user.userDetails.first_name }} {{ item.organization_member.user.userDetails.last_name }}
+                                {{ item.organization_member.user.userDetails.first_name }} {{
+                                    item.organization_member.user.userDetails.last_name }}
                             </div>
                         </div>
                         <div class="w-1/6">
@@ -108,12 +118,15 @@
                             </div>
                         </div>
                     </div>
-                </template>
+                </div>
+                <Pagination :current-page="currentPage" :total-pages="totalPages"
+                    @change-page="fetchTimeOffDashboard" />
             </div>
-            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchTimeOffDashboard" />
         </div>
+
     </template>
-    <ModalEditTimeOff :show="showModal" :employee="selectedEmployee" @close="closeModal" @updated="fetchTimeOffDashboard" />
+    <ModalEditTimeOff :show="showModal" :employee="selectedEmployee" @close="closeModal"
+        @updated="fetchTimeOffDashboard" />
 </template>
 
 <script setup>
