@@ -33,51 +33,51 @@
             </div>
             <div class="border border-gray-100 rounded-2xl py-6 mb-6">
                 <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
-                    <div class="w-1/6">
+                    <div class="flex-[1]">
                         Employee ID
                     </div>
-                    <div class="w-1/6">
+                    <div class="flex-[3]">
                         Name
                     </div>
-                    <div class="w-1/6">
+                    <div class="flex-[2]">
                         Dates
                     </div>
-                    <div class="w-2/6">
+                    <div class="flex-[2]">
                         Notes
                     </div>
-                    <div class="w-1/6 text-center">
+                    <div class="flex-[1] text-center">
                         File
                     </div>
-                    <div class="w-1/6 text-center">
+                    <div class="flex-[1] text-center">
                         Status
                     </div>
                 </div>
                 <template v-if="dashboard?.time_offs?.length > 0">
                     <div v-for="(item, index) in dashboard.time_offs" :key="index"
                         class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                        <div class="w-1/6">
+                        <div class="flex-[1]">
                             {{ item.organization_member.id_number }}
                         </div>
-                        <div class="w-1/6 flex gap-3 items-center">
+                        <div class="flex-[3] flex gap-3 items-center">
                             <div class="size-8 rounded-full bg-gray-100"></div>
                             <div @click="openModal(item)" class="cursor-pointer">
                                 {{ item.organization_member.user.userDetails.first_name }} {{ item.organization_member.user.userDetails.last_name }}
                             </div>
                         </div>
-                        <div class="w-1/6">
+                        <div class="flex-[2]">
                             {{ formatRangeDates(item.range_dates, false) }}
                         </div>
-                        <div class="w-2/6 text-12 font-normal">
+                        <div class="flex-[2] text-12 font-normal">
                             {{ item.note }}
                         </div>
-                        <div class="w-1/6 center">
+                        <div class="flex-[1] center">
                             <div v-if="item.document">
                                 <NuxtLink :to="getDocumentUrl(item.document)" target="_blank" rel="noopener noreferrer">
-                                    <img src="/public/icons/file.svg">
+                                    <img src="/public/icons/file.svg" />
                                 </NuxtLink>
                             </div>
                         </div>
-                        <div class="w-1/6 center text-center">
+                        <div class="flex-[1] center text-center">
                             <div v-if="item.status === 'pending'"
                                 class="w-[89px] py-1 rounded-full text-gray-300 bg-gray-75">
                                 Pending
