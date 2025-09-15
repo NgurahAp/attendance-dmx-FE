@@ -3,8 +3,8 @@ export default defineNuxtConfig({
     plugins: ['~/plugins/axios.js'],
     runtimeConfig: {
         public: {
-        apiBase: process.env.API_BASE_URL 
-        // apiBase: "https://attendance-back-bf8x.onrender.com/api"
+        // apiBase: process.env.API_BASE_URL 
+        apiBase: "https://attendance-back-bf8x.onrender.com/api"
         }
     },
     // Fix untuk FormData error
@@ -15,7 +15,12 @@ export default defineNuxtConfig({
     devtools: {
         enabled: true,
     },
-    modules: ["@nuxtjs/tailwindcss", "@nuxtjs/google-fonts", "dayjs-nuxt"],
+    modules: [
+        "@nuxtjs/tailwindcss", 
+        "@nuxtjs/google-fonts", 
+        "dayjs-nuxt", 
+        'nuxt-toast',
+    ],
     tailwindcss: {
         cssPath: ["~/assets/css/main.css", { injectPosition: "first" }],
     },

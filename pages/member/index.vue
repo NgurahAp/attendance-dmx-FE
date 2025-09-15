@@ -148,6 +148,8 @@ import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useDashboardService } from '~/service/dashboardService';
 import { useAttendanceService } from '~/service/attendanceService';
 
+const toast = useToast()
+
 const dashboardService = useDashboardService()
 const attendanceService = useAttendanceService()
 
@@ -396,14 +398,17 @@ const clockIn = async () => {
         );
 
         if (response.success) {
-            console.log('Clock in successful!');
-            // Refresh dashboard data
+
+            
             await fetchMemberDashboard();
+            toast.success({ title: 'Clock in successful!' });
+
         } else {
-            console.error('Clock in failed:', response.message);
+            toast.error({ title: 'Clock in failed' });
         }
     } catch (error) {
         console.error('Clock in error:', error);
+        toast.error({ title: 'An error occurred during clock in' });
     } finally {
         attendanceLoading.value = false;
     }
@@ -435,14 +440,18 @@ const clockOut = async () => {
         );
 
         if (response.success) {
-            console.log('Clock out successful!');
+
             await fetchMemberDashboard();
+            toast.success({ title: 'Clock out successful!' });
             showClockOutModal.value = false;
+
         } else {
             console.error('Clock out failed:', response.message);
+            toast.error({ title: 'Clock out failed' });
         }
     } catch (error) {
         console.error('Clock out error:', error);
+        toast.error({ title: 'An error occurred during clock out' });
     } finally {
         attendanceLoading.value = false;
     }

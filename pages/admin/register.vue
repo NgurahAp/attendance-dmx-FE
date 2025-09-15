@@ -101,6 +101,8 @@ import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 import { useAuthService } from '~/service/authService';
 
+            toast.success({ title: 'Clock in successful!' });
+
 // State untuk loading dan error handling
 const isSubmitting = ref(false);
 const errorMessage = ref('');
@@ -144,24 +146,25 @@ const onSubmit = handleSubmit(async (formValues) => {
             formData.append('logo', formValues.logo);
         }
 
-        // Call the registration service
         const result = await authService.registerAdmin(formData);
 
         if (result.success) {
-            // Success handling
-            console.log('Registration successful:', result.data);
 
-            // Redirect to login page
+            toast.success({ title: 'Registration successful!' });
+
             await navigateTo('/admin/verify');
         } else {
-            // Error handling - menampilkan error message dari API
             console.error('Registration failed:', result.error);
             errorMessage.value = result.message;
+            toast.error({ title: result.message });
+            
         }
 
     } catch (error) {
         console.error('Unexpected error:', error);
         errorMessage.value = 'An unexpected error occurred. Please try again.';
+        toast.error({ title: errorMessage.value });
+        
     } finally {
         isSubmitting.value = false;
     }

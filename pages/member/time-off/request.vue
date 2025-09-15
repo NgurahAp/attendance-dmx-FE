@@ -117,6 +117,8 @@ import * as yup from 'yup';
 import { useDashboardService } from '~/service/dashboardService';
 import { useTimeOffService } from '~/service/timeoffService';
 
+const toast = useToast()
+
 const dashboardService = useDashboardService();
 const timeoffService = useTimeOffService();
 
@@ -188,14 +190,16 @@ const onSubmit = async (values) => {
         });
 
         if (result.success) {
-            successMessage.value = result.message || 'Request time off success!';
+            toast.success({ title: 'Request time off success!' });
             await navigateTo('/member/time-off')
         } else {
             errorMessage.value = result.message || 'Failed to request time off. Please try again.';
+            toast.error({ title: errorMessage.value });
         }
     } catch (error) {
         console.error('Request time off error:', error);
         errorMessage.value = 'An unexpected error occurred. Please try again.';
+        toast.error({ title: errorMessage.value });
     } finally {
         isSubmitting.value = false;
     }
