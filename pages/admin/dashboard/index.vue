@@ -14,7 +14,7 @@
                     readonly utc />
             </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
             <div class="py-6 border border-gray-100 rounded-2xl">
                 <div class="flex items-center gap-3 mb-8 px-6">
                     <div class="size-8 border rounded center">
@@ -98,7 +98,13 @@
                         <div class="text-14 font-medium">
                             {{ item.first_name }} {{ item.last_name }}
                         </div>
-                        <div class="text-12 font-medium text-gray-300 ml-auto mr-4">
+                        <div v-if="item.attendance.status === 'late'" class="ml-auto mr-4 flex items-center gap-1">
+                            <div class="size-2 rounded-full bg-orange"></div>
+                            <div class="text-14 text-orange font-medium">
+                                Late
+                            </div>
+                        </div>
+                        <div class="text-12 font-medium text-gray-300 mr-4" :class="{'ml-auto': item.attendance.status !== 'late'}">
                             {{ getClockInTime(item.latest_checkin) }}
                         </div>
                         <div v-if="item.attendance.type === 'wfo'"
@@ -149,36 +155,45 @@
                             See Detail
                         </NuxtLink>
                     </div>
-                    <div class="text-12 font-semibold text-gray-300 mb-4 px-6">
-                        Time Off
-                    </div>
-                    <div class="mb-6">
-                        <div v-for="(item, index) in dashboard?.todays_off?.paid_leave?.members" :key="index"
-                            class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                            <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
-                            <div class="text-14 font-medium">
-                                {{ item.first_name }} {{ item.last_name }}
+                    <template v-if="dashboard.todays_off.total === 0">
+                        <div class="text-14 font-medium text-center">
+                            There are no leave requests at the moment.
+                        </div>
+                    </template>
+                    <template v-else>
+                        <div>
+                            <div class="text-12 font-semibold text-gray-300 mb-4 px-6">
+                                Time Off
                             </div>
-                            <div class="ml-auto text-12 font-medium text-gray-300">
-                                {{ formatRangeDates(item.date, false) }}
+                            <div class="mb-6">
+                                <div v-for="(item, index) in dashboard?.todays_off?.paid_leave?.members" :key="index"
+                                    class="px-6 py-3 border-y border-y-gray-75 flex items-center">
+                                    <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
+                                    <div class="text-14 font-medium">
+                                        {{ item.first_name }} {{ item.last_name }}
+                                    </div>
+                                    <div class="ml-auto text-12 font-medium text-gray-300">
+                                        {{ formatRangeDates(item.date, false) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-12 font-semibold text-gray-300 mb-4 px-6">
+                                Sick Leave
+                            </div>
+                            <div>
+                                <div v-for="(item, index) in dashboard?.todays_off?.sick_leave?.members" :key="index"
+                                    class="px-6 py-3 border-y border-y-gray-75 flex items-center">
+                                    <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
+                                    <div class="text-14 font-medium">
+                                        {{ item.first_name }} {{ item.last_name }}
+                                    </div>
+                                    <div class="ml-auto text-12 font-medium text-gray-300">
+                                        {{ formatRangeDates(item.date, false) }}
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="text-12 font-semibold text-gray-300 mb-4 px-6">
-                        Sick Leave
-                    </div>
-                    <div>
-                        <div v-for="(item, index) in dashboard?.todays_off?.sick_leave?.members" :key="index"
-                            class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                            <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
-                            <div class="text-14 font-medium">
-                                {{ item.first_name }} {{ item.last_name }}
-                            </div>
-                            <div class="ml-auto text-12 font-medium text-gray-300">
-                                {{ formatRangeDates(item.date, false) }}
-                            </div>
-                        </div>
-                    </div>
+                    </template>
                 </div>
                 <div class="py-6 border border-gray-100 rounded-2xl">
                     <div class="flex items-center mb-8 px-6">
@@ -262,7 +277,7 @@ const notAttendCount = computed(() =>
 )
 
 const getCurrentTime = computed(() =>
-    date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    date.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 );
 
 const getRemainingTime = computed(() => {
@@ -366,11 +381,6 @@ definePageMeta({
 </script>
 
 <style scoped>
-:deep(.dp__main) {
-    position: static !important;
-    display: block !important;
-}
-
 :deep(.dp__input_wrap) {
     display: flex !important;
     align-items: center !important;

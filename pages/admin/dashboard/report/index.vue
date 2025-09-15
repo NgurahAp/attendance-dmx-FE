@@ -469,11 +469,6 @@
 </script>
 
 <style scoped>
-:deep(.dp__main) {
-    position: static !important;
-    display: block !important;
-}
-
 :deep(.dp__input_wrap) {
     display: flex !important;
     align-items: center !important;
