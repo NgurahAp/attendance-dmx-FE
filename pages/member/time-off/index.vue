@@ -37,58 +37,73 @@
                 </div>
             </div>
         </div>
+
         <div class="text-14 font-semibold mb-[21px]">
             Time Off History
         </div>
-        <div v-for="(item, index) in timeOffHistory.data" :key="index" @click="handleCardClick(item)"
-            class="w-full border-b border-b-gray-100 pt-4 pb-6"
-            :class="{ 'cursor-pointer': item.status === 'rejected' }">
-            <div class="flex justify-between mb-[10px]">
-                <div class="text-14 font-semibold">
-                    {{ formatRangeDates(item.range_dates) }}
-                </div>
-                <div class="text-14 font-semibold capitalize" :class="getStatusClass(item.status)">
-                    {{ item.status }}
-                </div>
-            </div>
-            <div class="text-12 text-gray-300 mb-6">
-                {{ item.note }}
-            </div>
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-10 font-medium text-gray-300">
-                        Requested
+
+        <EmptyStateMember 
+            v-if="timeOffHistory.data && timeOffHistory.data.length === 0"
+            icon-src="/icons/umbrella.svg"
+            title="No Time Off History"
+            description="You haven't requested any time off yet. Start by creating your first time off request."
+        />
+
+        <div v-else>
+            <div v-for="(item, index) in timeOffHistory.data" :key="index" @click="handleCardClick(item)"
+                class="w-full border-b border-b-gray-100 pt-4 pb-6"
+                :class="{ 'cursor-pointer': item.status === 'rejected' }">
+                <div class="flex justify-between mb-[10px]">
+                    <div class="text-14 font-semibold">
+                        {{ formatRangeDates(item.range_dates) }}
                     </div>
-                    <div class="text-12">
-                        {{ formatRangeDates(item.created_at, false) }}
-                    </div>
-                </div>
-                <div v-if="item.status !== 'pending'">
-                    <div class="text-10 font-medium text-gray-300 capitalize">
+                    <div class="text-14 font-semibold capitalize" :class="getStatusClass(item.status)">
                         {{ item.status }}
                     </div>
-                    <div class="text-12">
-                        {{ formatRangeDates(item.updated_at, false) }}
-                    </div>
                 </div>
-                <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
-                    <div class="bg-black rounded-full size-4 center">
-                        <div class="text-4 text-white font-bold">
-                            {{ acronym(item.time_off_logs[0].creator.userDetails.first_name, item.time_off_logs[0].creator.userDetails.last_name) }}
+                <div class="text-12 text-gray-300 mb-6">
+                    {{ item.note }}
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-10 font-medium text-gray-300">
+                            Requested
+                        </div>
+                        <div class="text-12">
+                            {{ formatRangeDates(item.created_at, false) }}
                         </div>
                     </div>
-                    <div class="text-12">
-                        {{ item.time_off_logs[0].creator.userDetails.first_name }} {{ item.time_off_logs[0].creator.userDetails.last_name }}
+                    <div v-if="item.status !== 'pending'">
+                        <div class="text-10 font-medium text-gray-300 capitalize">
+                            {{ item.status }}
+                        </div>
+                        <div class="text-12">
+                            {{ formatRangeDates(item.updated_at, false) }}
+                        </div>
+                    </div>
+                    <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
+                        <div class="bg-black rounded-full size-4 center">
+                            <div class="text-4 text-white font-bold">
+                                {{ acronym(item.time_off_logs[0].creator.userDetails.first_name,
+                                    item.time_off_logs[0].creator.userDetails.last_name) }}
+                            </div>
+                        </div>
+                        <div class="text-12">
+                            {{ item.time_off_logs[0].creator.userDetails.first_name }} {{
+                                item.time_off_logs[0].creator.userDetails.last_name }}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        
         <div class="fixed bottom-[130px] w-[342px] mx-auto">
             <NuxtLink to="/member/time-off/request" class="mobile-btn-second">
                 Request Time Off
             </NuxtLink>
         </div>
     </div>
+
     <teleport to="body">
         <ModalRejectDetail :show="showModal" :selectedItem="selectedItem" @close="closeModal" />
     </teleport>
