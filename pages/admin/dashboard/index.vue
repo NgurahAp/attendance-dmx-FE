@@ -10,7 +10,8 @@
                 </div>
             </div>
             <div>
-                <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" readonly utc />
+                <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat"
+                    readonly utc />
             </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -365,21 +366,53 @@ definePageMeta({
 </script>
 
 <style scoped>
-/* :deep(.dp__main) {
-    position: static;
+:deep(.dp__main) {
+    position: static !important;
+    display: block !important;
 }
 
 :deep(.dp__input_wrap) {
-    box-sizing: border-box;
-} */
-
-:deep(.dp__input) {
-    padding: 16px 0px 16px 24px;
-    text-align: center;
-    width: fit-content;
+    display: flex !important;
+    align-items: center !important;
+    flex-direction: row-reverse !important;
+    border: 1px solid #D9DFE3 !important;
+    padding: 16px 20px !important;
+    border-radius: 8px !important;
+    width: fit-content !important;
+    position: static !important;
 }
 
 :deep(.dp__input_icons) {
-    padding: 6px 12px;
+    order: -1 !important;
+    position: static !important;
+    display: flex !important;
+    margin-right: 8px !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+}
+
+:deep(.dp__input_icon) {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+}
+
+:deep(.dp__input) {
+    text-align: center !important;
+    border: none !important;
+    outline: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    font-family: 'Radio Canada' !important;
+    width: fit-content !important;
 }
 </style>
