@@ -52,132 +52,136 @@
             <template v-if="dashboard?.members_attendance?.length > 0">
                 <div class="border border-gray-100 rounded-2xl pl-6 pr-8 py-6"
                     v-for="(item, index) in dashboard.members_attendance" :key="index">
-                    <div class="flex justify-between gap-1">
-                        <div class="flex items-center mb-auto gap-4 w-52">
-                            <div class="size-8 rounded-full bg-black"></div>
-                            <div class="font-medium">
-                                <div>
-                                    {{ item.first_name }} {{ item.last_name }}
-                                </div>
-                                <div class="text-14 text-gray-200">
-                                    {{ item.position }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex gap-6 mb-auto">
-                            <div class="center flex-col gap-3 w-64">
-                                <div class="flex w-full justify-between">
-                                    <div v-for="n in getMemberProgressBar(item).onSite" :key="`onsite-${n}`"
-                                        class="w-[6px] h-5 rounded bg-teal"></div>
-                                    <div v-for="n in getMemberProgressBar(item).onSiteLate" :key="`onsite-late-${n}`"
-                                        class="w-[6px] h-5 rounded bg-teal">
-                                        <div class="w-full h-1/2 rounded bg-orange"></div>
+                    <div class="overflow-x-auto 2xl:overflow-visible">
+                        <div class="min-w-[900px]">
+                            <div class="flex justify-between gap-1">
+                                <div class="flex items-center mb-auto gap-4 w-52">
+                                    <div class="size-8 rounded-full bg-black"></div>
+                                    <div class="font-medium">
+                                        <div>
+                                            {{ item.first_name }} {{ item.last_name }}
+                                        </div>
+                                        <div class="text-14 text-gray-200">
+                                            {{ item.position }}
+                                        </div>
                                     </div>
-                                    <div v-for="n in getMemberProgressBar(item).remote" :key="`remote-${n}`"
-                                        class="w-[6px] h-5 rounded bg-purple"></div>
-                                    <div v-for="n in getMemberProgressBar(item).remoteLate" :key="`remote-late-${n}`"
-                                        class="w-[6px] h-5 rounded bg-purple">
-                                        <div class="w-full h-1/2 rounded bg-orange"></div>
-                                    </div>
-                                    <div v-for="n in getMemberProgressBar(item).notAttend" :key="`absent-${n}`"
-                                        class="w-[6px] h-5 rounded bg-gray-100"></div>
                                 </div>
-                                <div class="flex w-full justify-between">
-                                    <div class="center flex-col">
-                                        <div class="flex items-center gap-1">
-                                            <div class="size-[6px] bg-green rounded-full"></div>
-                                            <div class="text-8">
-                                                On Site
+                                <div class="flex gap-6 mb-auto">
+                                    <div class="center flex-col gap-3 w-64">
+                                        <div class="flex w-full justify-between">
+                                            <div v-for="n in getMemberProgressBar(item).onSite" :key="`onsite-${n}`"
+                                                class="w-[6px] h-5 rounded bg-teal"></div>
+                                            <div v-for="n in getMemberProgressBar(item).onSiteLate" :key="`onsite-late-${n}`"
+                                                class="w-[6px] h-5 rounded bg-teal">
+                                                <div class="w-full h-1/2 rounded bg-orange"></div>
+                                            </div>
+                                            <div v-for="n in getMemberProgressBar(item).remote" :key="`remote-${n}`"
+                                                class="w-[6px] h-5 rounded bg-purple"></div>
+                                            <div v-for="n in getMemberProgressBar(item).remoteLate" :key="`remote-late-${n}`"
+                                                class="w-[6px] h-5 rounded bg-purple">
+                                                <div class="w-full h-1/2 rounded bg-orange"></div>
+                                            </div>
+                                            <div v-for="n in getMemberProgressBar(item).notAttend" :key="`absent-${n}`"
+                                                class="w-[6px] h-5 rounded bg-gray-100"></div>
+                                        </div>
+                                        <div class="flex w-full justify-between">
+                                            <div class="center flex-col">
+                                                <div class="flex items-center gap-1">
+                                                    <div class="size-[6px] bg-green rounded-full"></div>
+                                                    <div class="text-8">
+                                                        On Site
+                                                    </div>
+                                                </div>
+                                                <div class="text-16 font-semibold">
+                                                    {{ getMemberStats(item).onSiteRate }}%
+                                                </div>
+                                                <div class="text-8 text-gray-300">
+                                                    {{ item.attendance_stats.status_breakdown.wfo }} Times
+                                                </div>
+                                            </div>
+                                            <div class="center flex-col">
+                                                <div class="flex items-center gap-1">
+                                                    <div class="size-[6px] bg-purple rounded-full"></div>
+                                                    <div class="text-8">
+                                                        Remote
+                                                    </div>
+                                                </div>
+                                                <div class="text-16 font-semibold">
+                                                    {{ getMemberStats(item).remoteRate }}%
+                                                </div>
+                                                <div class="text-8 text-gray-300">
+                                                    {{ item.attendance_stats.status_breakdown.wfh }} Times
+                                                </div>
+                                            </div>
+                                            <div class="center flex-col">
+                                                <div class="flex items-center gap-1">
+                                                    <div class="size-[6px] bg-orange rounded-full"></div>
+                                                    <div class="text-8">
+                                                        Late
+                                                    </div>
+                                                </div>
+                                                <div class="text-16 font-semibold">
+                                                    {{ getMemberStats(item).lateRate }}%
+                                                </div>
+                                                <div class="text-8 text-gray-300">
+                                                    {{ item.attendance_stats.status_breakdown.late }} Times
+                                                </div>
+                                            </div>
+                                            <div class="center flex-col">
+                                                <div class="flex items-center gap-1">
+                                                    <div class="size-[6px] bg-gray-300 rounded-full"></div>
+                                                    <div class="text-8">
+                                                        Not Attend
+                                                    </div>
+                                                </div>
+                                                <div class="text-16 font-semibold">
+                                                    {{ getMemberStats(item).notAttendRate }}%
+                                                </div>
+                                                <div class="text-8 text-gray-300">
+                                                    {{ item.attendance_stats.absent_days }} Times
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="text-16 font-semibold">
-                                            {{ getMemberStats(item).onSiteRate }}%
-                                        </div>
-                                        <div class="text-8 text-gray-300">
-                                            {{ item.attendance_stats.status_breakdown.wfo }} Times
-                                        </div>
                                     </div>
-                                    <div class="center flex-col">
-                                        <div class="flex items-center gap-1">
-                                            <div class="size-[6px] bg-purple rounded-full"></div>
-                                            <div class="text-8">
-                                                Remote
-                                            </div>
+                                    <div>
+                                        <div class="text-18 font-semibold">
+                                            {{ Math.round(item.attendance_stats.attendance_rate) }}%
                                         </div>
-                                        <div class="text-16 font-semibold">
-                                            {{ getMemberStats(item).remoteRate }}%
-                                        </div>
-                                        <div class="text-8 text-gray-300">
-                                            {{ item.attendance_stats.status_breakdown.wfh }} Times
-                                        </div>
-                                    </div>
-                                    <div class="center flex-col">
-                                        <div class="flex items-center gap-1">
-                                            <div class="size-[6px] bg-orange rounded-full"></div>
-                                            <div class="text-8">
-                                                Late
-                                            </div>
-                                        </div>
-                                        <div class="text-16 font-semibold">
-                                            {{ getMemberStats(item).lateRate }}%
-                                        </div>
-                                        <div class="text-8 text-gray-300">
-                                            {{ item.attendance_stats.status_breakdown.late }} Times
-                                        </div>
-                                    </div>
-                                    <div class="center flex-col">
-                                        <div class="flex items-center gap-1">
-                                            <div class="size-[6px] bg-gray-300 rounded-full"></div>
-                                            <div class="text-8">
-                                                Not Attend
-                                            </div>
-                                        </div>
-                                        <div class="text-16 font-semibold">
-                                            {{ getMemberStats(item).notAttendRate }}%
-                                        </div>
-                                        <div class="text-8 text-gray-300">
-                                            {{ item.attendance_stats.absent_days }} Times
+                                        <div class="text-12 font-medium text-gray-300">
+                                            Attendance Rate
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="text-18 font-semibold">
-                                    {{ Math.round(item.attendance_stats.attendance_rate) }}%
+                                <div class="flex gap-8 h-fit">
+                                    <div>
+                                        <div class="text-8 text-gray-300">
+                                            Time Off
+                                        </div>
+                                        <div class="text-14 font-medium">
+                                            {{ item.attendance_stats.paid_leave_count }} Day
+                                        </div>
+                                    </div>
+                                    <div class="border border-gray-100"></div>
+                                    <div>
+                                        <div class="text-8 text-gray-300">
+                                            Sick Leave
+                                        </div>
+                                        <div class="text-14 font-medium">
+                                            {{ item.attendance_stats.sick_leave_count }} Days
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="text-12 font-medium text-gray-300">
-                                    Attendance Rate
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex gap-8 h-fit">
-                            <div>
-                                <div class="text-8 text-gray-300">
-                                    Time Off
-                                </div>
-                                <div class="text-14 font-medium">
-                                    {{ item.attendance_stats.paid_leave_count }} Day
-                                </div>
-                            </div>
-                            <div class="border border-gray-100"></div>
-                            <div>
-                                <div class="text-8 text-gray-300">
-                                    Sick Leave
-                                </div>
-                                <div class="text-14 font-medium">
-                                    {{ item.attendance_stats.sick_leave_count }} Days
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex flex-col justify-between">
-                            <NuxtLink :to="`/admin/dashboard/report/${item.member_id}`">
-                                <img src="/public/icons/arrow-right.svg" class="ml-auto">
-                            </NuxtLink>
-                            <div class="flex items-center gap-2 cursor-pointer"
-                                @click="exportEmployeeReport(item.member_id)">
-                                <img src="/public/icons/download.svg">
-                                <div class="text-12 font-medium text-gray-300">
-                                    Download Report
+                                <div class="flex flex-col justify-between">
+                                    <NuxtLink :to="`/admin/dashboard/report/${item.member_id}`">
+                                        <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                                    </NuxtLink>
+                                    <div class="flex items-center gap-2 cursor-pointer"
+                                        @click="exportEmployeeReport(item.member_id)">
+                                        <img src="/public/icons/download.svg">
+                                        <div class="text-12 font-medium text-gray-300">
+                                            Download Report
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

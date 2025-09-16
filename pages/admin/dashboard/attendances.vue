@@ -175,7 +175,7 @@
                     <template v-if="dashboard?.attendance_data?.length > 0">
                         <div v-for="(item, index) in dashboard.attendance_data" :key="index"
                             class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75"
-                            :class="{ 'opacity-30': !item.attendance?.clock_in }">
+                            :class="{ 'opacity-30': !item.attendance?.clock_in && !item.time_off }">
                             <div class="w-1/5">
                                 {{ item.id_number }}
                             </div>
@@ -223,7 +223,7 @@
                                     Remote
                                 </div>
                                 <div v-else-if="!item.attendance.clock_in && item.time_off"
-                                    class="w-[89px] py-1 rounded-full bg-black text-white">
+                                    class="w-[89px] py-1 rounded-full bg-black text-white !opacity-100">
                                     {{ formatTimeOffType(item.time_off.type) }}
                                 </div>
                                 <div v-else-if="!item.attendance.clock_in"
