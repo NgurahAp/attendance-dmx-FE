@@ -40,7 +40,8 @@
                     <div class="absolute top-[13px] left-3">
                         <img src="/public/icons/search-gray.svg" alt="search">
                     </div>
-                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9" placeholder="Search Employee" @input="onSearch">
+                    <input type="text" v-model="search" class="form-control w-[300px] !pl-9"
+                        placeholder="Search Employee" @input="onSearch">
                     <div class="absolute top-[13px] right-3" v-if="typing">
                         <img src="/public/icons/loading.svg" class="size-[14px]">
                     </div>
@@ -172,7 +173,8 @@
                             <NuxtLink :to="`/admin/dashboard/report/${item.member_id}`">
                                 <img src="/public/icons/arrow-right.svg" class="ml-auto">
                             </NuxtLink>
-                            <div class="flex items-center gap-2 cursor-pointer" @click="exportEmployeeReport(item.member_id)">
+                            <div class="flex items-center gap-2 cursor-pointer"
+                                @click="exportEmployeeReport(item.member_id)">
                                 <img src="/public/icons/download.svg">
                                 <div class="text-12 font-medium text-gray-300">
                                     Download Report
@@ -188,284 +190,297 @@
 </template>
 
 <script setup>
-    import { useDashboardService } from '~/service/dashboardService';
+import { useDashboardService } from '~/service/dashboardService';
 
-    const dashboardService = useDashboardService()
+const dashboardService = useDashboardService()
 
-    const status = ref('loading')
-    const message = ref('')
-    const search = ref('')
-    const orgData = ref(null)
-    const debounceTimer = ref(null)
-    const dashboard = ref(null)
-    const today = new Date()
-    const start_date = ref(new Date(today.getFullYear(), today.getMonth(), 1))
-    const end_date = ref(new Date(today.getFullYear(), today.getMonth() + 1, 0))
-    const currentPage = ref(1)
-    const pageSize = ref(5)
-    const totalPages = ref(1)
-    const typing = ref(false)
+const status = ref('loading')
+const message = ref('')
+const search = ref('')
+const orgData = ref(null)
+const debounceTimer = ref(null)
+const dashboard = ref(null)
+const today = new Date()
+const start_date = ref(new Date(today.getFullYear(), today.getMonth(), 1))
+const end_date = ref(new Date(today.getFullYear(), today.getMonth() + 1, 0))
+const currentPage = ref(1)
+const pageSize = ref(5)
+const totalPages = ref(1)
+const typing = ref(false)
 
-    const organizationId = computed(() => {
-        return orgData.value?.id;
-    });
+const organizationId = computed(() => {
+    return orgData.value?.id;
+});
 
-    const dateRange = computed({
-        get: () => [start_date.value, end_date.value],
-        set: (val) => {
-            if (Array.isArray(val)) {
-                start_date.value = val[0] || null
-                end_date.value = val[1] || null
-            }
-        }
-    })
-
-    const prevDay = () => {
-        if (start_date.value) {
-            const d = new Date(start_date.value)
-            d.setDate(d.getDate() - 1)
-            start_date.value = d
-        }
-        if (end_date.value) {
-            const d = new Date(end_date.value)
-            d.setDate(d.getDate() - 1)
-            end_date.value = d
+const dateRange = computed({
+    get: () => [start_date.value, end_date.value],
+    set: (val) => {
+        if (Array.isArray(val)) {
+            start_date.value = val[0] || null
+            end_date.value = val[1] || null
         }
     }
+})
 
-    const nextDay = () => {
-        if (start_date.value) {
-            const d = new Date(start_date.value)
-            d.setDate(d.getDate() + 1)
-            start_date.value = d
-        }
-        if (end_date.value) {
-            const d = new Date(end_date.value)
-            d.setDate(d.getDate() + 1)
-            end_date.value = d
-        }
+const prevDay = () => {
+    if (start_date.value) {
+        const d = new Date(start_date.value)
+        d.setDate(d.getDate() - 1)
+        start_date.value = d
+    }
+    if (end_date.value) {
+        const d = new Date(end_date.value)
+        d.setDate(d.getDate() - 1)
+        end_date.value = d
+    }
+}
+
+const nextDay = () => {
+    if (start_date.value) {
+        const d = new Date(start_date.value)
+        d.setDate(d.getDate() + 1)
+        start_date.value = d
+    }
+    if (end_date.value) {
+        const d = new Date(end_date.value)
+        d.setDate(d.getDate() + 1)
+        end_date.value = d
+    }
+}
+
+const datePickerFormat = (date) => {
+    if (!date) return ''
+    if (Array.isArray(date)) {
+        const [start, end] = date
+        if (!start || !end) return ''
+        const options1 = { day: '2-digit', month: 'short' }
+        const options2 = { day: '2-digit', month: 'short', year: 'numeric' }
+        return `${start.toLocaleDateString('en-GB', options1)} - ${end.toLocaleDateString('en-GB', options2)}`
+    }
+    return date.toLocaleDateString('en-GB')
+}
+
+const onSearch = () => {
+    typing.value = true
+    if (debounceTimer.value) {
+        clearTimeout(debounceTimer.value)
     }
 
-    const datePickerFormat = (date) => {
-        if (!date) return ''
-        if (Array.isArray(date)) {
-            const [start, end] = date
-            if (!start || !end) return ''
-            const options1 = { day: '2-digit', month: 'short' }
-            const options2 = { day: '2-digit', month: 'short', year: 'numeric' }
-            return `${start.toLocaleDateString('en-GB', options1)} - ${end.toLocaleDateString('en-GB', options2)}`
-        }
-        return date.toLocaleDateString('en-GB')
-    }
+    debounceTimer.value = setTimeout(() => {
+        currentPage.value = 1
+        fetchReportDashboard(1)
+    }, 500)
+}
 
-    const onSearch = () => {
-        typing.value = true
-        if (debounceTimer.value) {
-            clearTimeout(debounceTimer.value)
-        }
+const getMemberStats = (member) => {
+    const stats = member.attendance_stats
+    const totalWorkingDays = stats.total_working_days
 
-        debounceTimer.value = setTimeout(() => {
-            currentPage.value = 1
-            fetchReportDashboard(1)
-        }, 500)
-    }
-
-    const getMemberStats = (member) => {
-        const stats = member.attendance_stats
-        const totalWorkingDays = stats.total_working_days
-
-        if (totalWorkingDays === 0) {
-            return {
-                onSiteRate: 0,
-                remoteRate: 0,
-                lateRate: 0,
-                notAttendRate: 0
-            }
-        }
-
+    if (totalWorkingDays === 0) {
         return {
-            onSiteRate: Math.round((stats.status_breakdown.wfo / totalWorkingDays) * 100),
-            remoteRate: Math.round((stats.status_breakdown.wfh / totalWorkingDays) * 100),
-            lateRate: Math.round((stats.status_breakdown.late / totalWorkingDays) * 100),
-            notAttendRate: Math.round(((stats.absent_days + stats.paid_leave_count + stats.sick_leave_count) / totalWorkingDays) * 100)
+            onSiteRate: 0,
+            remoteRate: 0,
+            lateRate: 0,
+            notAttendRate: 0
         }
     }
 
-    const getMemberProgressBar = (member) => {
-        const totalBars = 24
-        const attendanceData = member.attendance_stats || {}
-        const totalWorkingDays = attendanceData.total_working_days || 0
+    return {
+        onSiteRate: Math.round((stats.status_breakdown.wfo / totalWorkingDays) * 100),
+        remoteRate: Math.round((stats.status_breakdown.wfh / totalWorkingDays) * 100),
+        lateRate: Math.round((stats.status_breakdown.late / totalWorkingDays) * 100),
+        notAttendRate: Math.round(((stats.absent_days + stats.paid_leave_count + stats.sick_leave_count) / totalWorkingDays) * 100)
+    }
+}
 
-        if (totalWorkingDays === 0) {
-            return {
-                onSite: 0,
-                onSiteLate: 0,
-                remote: 0,
-                remoteLate: 0,
-                notAttend: totalBars
-            }
-        }
+const getMemberProgressBar = (member) => {
+    const totalBars = 24
+    const attendanceData = member.attendance_stats || {}
+    const totalWorkingDays = attendanceData.total_working_days || 0
 
-        const wfo = attendanceData.status_breakdown?.wfo || 0
-        const wfh = attendanceData.status_breakdown?.wfh || 0
-        const late = attendanceData.status_breakdown?.late || 0
-        const absent = attendanceData.absent_days || 0
-        const paidLeave = attendanceData.paid_leave_count || 0
-        const sickLeave = attendanceData.sick_leave_count || 0
-
-        let onSiteCount = Math.round((wfo / totalWorkingDays) * totalBars)
-        let remoteCount = Math.round((wfh / totalWorkingDays) * totalBars)
-        let notAttendCount = Math.round(((absent + paidLeave + sickLeave) / totalWorkingDays) * totalBars)
-
-        let onSiteLateCount = Math.round((wfo > 0 ? (late / wfo) * onSiteCount : 0))
-        let remoteLateCount = Math.round((wfh > 0 ? (late / wfh) * remoteCount : 0))
-
-        let totalAssigned = onSiteCount + remoteCount + notAttendCount
-        if (totalAssigned > totalBars) {
-            const excess = totalAssigned - totalBars
-            notAttendCount = Math.max(0, notAttendCount - excess)
-        }
-
+    if (totalWorkingDays === 0) {
         return {
-            onSite: Math.max(0, onSiteCount - onSiteLateCount),
-            onSiteLate: Math.max(0, onSiteLateCount),
-            remote: Math.max(0, remoteCount - remoteLateCount),
-            remoteLate: Math.max(0, remoteLateCount),
-            notAttend: Math.max(0, notAttendCount)
+            onSite: 0,
+            onSiteLate: 0,
+            remote: 0,
+            remoteLate: 0,
+            notAttend: totalBars
         }
     }
 
-    const fetchReportDashboard = async (page = 1) => {
-        try {
-            const response = await dashboardService.getReportDashboard(
-                organizationId.value,
-                page,
-                pageSize.value,
-                start_date.value,
-                end_date.value,
-                search.value
-            )
+    const wfo = attendanceData.status_breakdown?.wfo || 0
+    const wfh = attendanceData.status_breakdown?.wfh || 0
+    const late = attendanceData.status_breakdown?.late || 0
+    const absent = attendanceData.absent_days || 0
+    const paidLeave = attendanceData.paid_leave_count || 0
+    const sickLeave = attendanceData.sick_leave_count || 0
 
-            if (response.success) {
-                console.log(response.data)
-                dashboard.value = response.data.data
-                totalPages.value = response.data.data.paging.total_pages
-                currentPage.value = response.data.data.paging.page
-                status.value = 'success'
-                typing.value = false
-            } else {
-                status.value = 'error'
-                message.value = response.message || 'Failed to load dashboard'
-            }
-        } catch (error) {
+    let onSiteCount = Math.round((wfo / totalWorkingDays) * totalBars)
+    let remoteCount = Math.round((wfh / totalWorkingDays) * totalBars)
+    let notAttendCount = Math.round(((absent + paidLeave + sickLeave) / totalWorkingDays) * totalBars)
+
+    let onSiteLateCount = Math.round((wfo > 0 ? (late / wfo) * onSiteCount : 0))
+    let remoteLateCount = Math.round((wfh > 0 ? (late / wfh) * remoteCount : 0))
+
+    let totalAssigned = onSiteCount + remoteCount + notAttendCount
+    if (totalAssigned > totalBars) {
+        const excess = totalAssigned - totalBars
+        notAttendCount = Math.max(0, notAttendCount - excess)
+    }
+
+    return {
+        onSite: Math.max(0, onSiteCount - onSiteLateCount),
+        onSiteLate: Math.max(0, onSiteLateCount),
+        remote: Math.max(0, remoteCount - remoteLateCount),
+        remoteLate: Math.max(0, remoteLateCount),
+        notAttend: Math.max(0, notAttendCount)
+    }
+}
+
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+const fetchReportDashboard = async (page = 1) => {
+    try {
+        const response = await dashboardService.getReportDashboard(
+            organizationId.value,
+            page,
+            pageSize.value,
+            formatDateLocal(start_date.value),
+            formatDateLocal(end_date.value),
+            search.value
+        )
+
+        if (response.success) {
+            console.log(response.data)
+            dashboard.value = response.data.data
+            totalPages.value = response.data.data.paging.total_pages
+            currentPage.value = response.data.data.paging.page
+            status.value = 'success'
+            typing.value = false
+        } else {
             status.value = 'error'
-            message.value = error.message || 'An error occurred while loading the dashboard'
-            dashboard.value = null
+            message.value = response.message || 'Failed to load dashboard'
         }
+    } catch (error) {
+        status.value = 'error'
+        message.value = error.message || 'An error occurred while loading the dashboard'
+        dashboard.value = null
+    }
+}
+
+const exportEmployeesReport = async () => {
+    try {
+        console.log(start_date.value)
+        console.log(end_date.value)
+
+        const response = await dashboardService.exportEmployeesReport(
+            organizationId.value,
+            currentPage.value,
+            pageSize.value,
+            formatDateLocal(start_date.value),
+            formatDateLocal(end_date.value),
+        );
+
+        if (response.success) {
+            const blob = new Blob(
+                [response.data],
+                { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+            );
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+
+            const start = formatDateLocal(start_date.value);
+            const end = formatDateLocal(end_date.value);
+            link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(url);
+        } else {
+            alert(response.message || 'Failed to export report');
+        }
+    } catch (error) {
+        console.error('Download error:', error);
+        alert('Failed to export report');
+    }
+};
+
+const exportEmployeeReport = async (organizationMemberId) => {
+    try {
+        const response = await dashboardService.exportEmployeeReport(
+            organizationId.value,
+            organizationMemberId,
+            currentPage.value,
+            pageSize.value,
+            formatDateLocal(start_date.value),
+            formatDateLocal(end_date.value),
+        );
+
+        if (response.success) {
+            const blob = new Blob(
+                [response.data],
+                { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+            );
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+
+            const start = formatDateLocal(start_date.value);
+            const end = formatDateLocal(end_date.value);
+            link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(url);
+        } else {
+            alert(response.message || 'Failed to export report');
+        }
+    } catch (error) {
+        console.error('Download error:', error);
+        alert('Failed to export report');
+    }
+};
+
+watch(dateRange, () => {
+    fetchReportDashboard(currentPage.value);
+});
+
+onMounted(() => {
+    const stored = localStorage.getItem('organization-data');
+
+    if (!stored) {
+        console.warn('No organization data found in localStorage');
+        navigateTo('/admin');
+        return;
     }
 
-    const exportEmployeesReport = async () => {
-        try {
-            const response = await dashboardService.exportEmployeesReport(
-                organizationId.value,
-                currentPage.value,
-                pageSize.value,
-                start_date.value,
-                end_date.value
-            );
+    try {
+        orgData.value = JSON.parse(stored)
+    } catch (error) {
+        console.error('Failed to parse organization data:', error)
+    }
 
-            if (response.success) {
-                const blob = new Blob(
-                    [response.data],
-                    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
-                );
+    fetchReportDashboard();
+    console.log(start_date.value)
+    console.log(end_date.value)
+});
 
-                const url = window.URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-
-                const start = start_date.value.toISOString().slice(0, 10);
-                const end = end_date.value.toISOString().slice(0, 10);
-                link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
-
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-
-                window.URL.revokeObjectURL(url);
-            } else {
-                alert(response.message || 'Failed to export report');
-            }
-        } catch (error) {
-            console.error('Download error:', error);
-            alert('Failed to export report');
-        }
-    };
-
-    const exportEmployeeReport = async (organizationMemberId) => {
-        try {
-            const response = await dashboardService.exportEmployeeReport(
-                organizationId.value,
-                organizationMemberId,
-                currentPage.value,
-                pageSize.value,
-                start_date.value,
-                end_date.value
-            );
-
-            if (response.success) {
-                const blob = new Blob(
-                    [response.data],
-                    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
-                );
-
-                const url = window.URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-
-                const start = start_date.value.toISOString().slice(0, 10);
-                const end = end_date.value.toISOString().slice(0, 10);
-                link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
-
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-
-                window.URL.revokeObjectURL(url);
-            } else {
-                alert(response.message || 'Failed to export report');
-            }
-        } catch (error) {
-            console.error('Download error:', error);
-            alert('Failed to export report');
-        }
-    };
-
-    watch(dateRange, () => {
-        fetchReportDashboard(currentPage.value);
-    });
-
-    onMounted(() => {
-        const stored = localStorage.getItem('organization-data');
-
-        if (!stored) {
-            console.warn('No organization data found in localStorage');
-            navigateTo('/admin');
-            return;
-        }
-
-        try {
-            orgData.value = JSON.parse(stored)
-        } catch (error) {
-            console.error('Failed to parse organization data:', error)
-        }
-
-        fetchReportDashboard();
-    });
-
-    definePageMeta({
-        layout: 'admin'
-    })
+definePageMeta({
+    layout: 'admin'
+})
 </script>
 
 <style scoped>

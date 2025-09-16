@@ -433,7 +433,7 @@ const fetchAttendanceDashboard = async (page = 1) => {
             organizationId.value,
             page,
             pageSize.value,
-            date.value
+            date.value.toISOString().split('T')[0]
         )
 
         if (response.success) {

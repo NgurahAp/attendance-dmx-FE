@@ -1,4 +1,10 @@
 <template>
+    <div v-if="status === 'loading'" class="p-12 text-center">
+        Loading dashboard...
+    </div>
+    <div v-else-if="status === 'error'" class="p-12 text-center text-red-500">
+        {{ message }}
+    </div>
     <div class="p-12" v-if="dashboard">
         <div class="flex items-center justify-between gap-5 mb-12">
             <div>
@@ -157,7 +163,7 @@
                     </div>
                     <template v-if="dashboard.todays_off.total === 0">
                         <div class="text-14 font-medium text-center">
-                            There are no leave requests at the moment.
+                            There are no time off requests at the moment.
                         </div>
                     </template>
                     <template v-else>
