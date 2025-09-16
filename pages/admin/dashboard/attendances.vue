@@ -117,7 +117,7 @@
                         <div class="text-18 font-bold">
                             {{ attendanceStats.attendanceRate }}%
                         </div>
-                        <div class="text-12 text-nowrap font-medium text-gray-300">
+                        <div class="text-12 font-medium text-gray-300">
                             Attendance Rate
                         </div>
                     </div>

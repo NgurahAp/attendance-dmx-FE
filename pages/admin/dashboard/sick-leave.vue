@@ -41,67 +41,70 @@
 
             <div v-else>
                 <div class="border border-gray-100 rounded-2xl py-6 mb-6">
-                    <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
-                        <div class="w-1/6">
-                            Employee ID
-                        </div>
-                        <div class="w-1/6">
-                            Name
-                        </div>
-                        <div class="w-1/6">
-                            Dates
-                        </div>
-                        <div class="w-2/6">
-                            Notes
-                        </div>
-                        <div class="w-1/6 text-center">
-                            File
-                        </div>
-                        <div class="w-1/6 text-center">
-                            Status
+                    <div class="overflow-x-auto 2xl:overflow-visible">
+                        <div class="min-w-[900px]">
+                            <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex gap-2">
+                                <div class="flex-[1]">
+                                    Employee ID
+                                </div>
+                                <div class="flex-[2]">
+                                    Name
+                                </div>
+                                <div class="flex-[2]">
+                                    Dates
+                                </div>
+                                <div class="flex-[2]">
+                                    Notes
+                                </div>
+                                <div class="flex-[1] text-center">
+                                    File
+                                </div>
+                                <div class="flex-[1] text-center">
+                                    Status
+                                </div>
+                            </div>
+                            <div v-for="(item, index) in dashboard.time_offs" :key="index"
+                                class="px-6 py-3 flex gap-2 items-center text-14 font-medium border-y border-y-gray-75">
+                                <div class="flex-[1]">
+                                    {{ item.organization_member.id_number }}
+                                </div>
+                                <div class="flex-[2] flex gap-3 items-center">
+                                    <div class="size-8 rounded-full bg-gray-100"></div>
+                                    <div @click="openModal(item)" class="cursor-pointer">
+                                        {{ item.organization_member.user.userDetails.first_name }} {{
+                                            item.organization_member.user.userDetails.last_name }}
+                                    </div>
+                                </div>
+                                <div class="flex-[2]">
+                                    {{ formatRangeDates(item.range_dates, false) }}
+                                </div>
+                                <div class="flex-[2] text-12 font-normal">
+                                    {{ item.note }}
+                                </div>
+                                <div class="flex-[1] center">
+                                    <div v-if="item.document">
+                                        <NuxtLink :to="getDocumentUrl(item.document)" target="_blank" rel="noopener noreferrer">
+                                            <img src="/public/icons/file.svg">
+                                        </NuxtLink>
+                                    </div>
+                                </div>
+                                <div class="flex-[1] center text-center">
+                                    <div v-if="item.status === 'pending'"
+                                        class="w-[89px] py-1 rounded-full text-gray-300 bg-gray-75">
+                                        Pending
+                                    </div>
+                                    <div v-if="item.status === 'approved'"
+                                        class="w-[89px] py-1 rounded-full text-white bg-teal">
+                                        Accepted
+                                    </div>
+                                    <div v-if="item.status === 'rejected'"
+                                        class="w-[89px] py-1 rounded-full text-white bg-black">
+                                        Rejected
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <template v-if="dashboard?.time_offs?.length > 0">
-                        <div v-for="(item, index) in dashboard.time_offs" :key="index"
-                            class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75">
-                            <div class="w-1/6">
-                                {{ item.organization_member.id_number }}
-                            </div>
-                            <div class="w-1/6 flex gap-3 items-center">
-                                <div class="size-8 rounded-full bg-gray-100"></div>
-                                <div @click="openModal(item)" class="cursor-pointer">
-                                    {{ item.organization_member.user.userDetails.first_name }} {{ item.organization_member.user.userDetails.last_name }}
-                                </div>
-                            </div>
-                            <div class="w-1/6">
-                                {{ formatRangeDates(item.range_dates, false) }}
-                            </div>
-                            <div class="w-2/6 text-12 font-normal">
-                                {{ item.note }}
-                            </div>
-                            <div class="w-1/6 center">
-                                <div v-if="item.document">
-                                    <NuxtLink :to="getDocumentUrl(item.document)" target="_blank" rel="noopener noreferrer">
-                                        <img src="/public/icons/file.svg">
-                                    </NuxtLink>
-                                </div>
-                            </div>
-                            <div class="w-1/6 center text-center">
-                                <div v-if="item.status === 'pending'"
-                                    class="w-[89px] py-1 rounded-full text-gray-300 bg-gray-75">
-                                    Pending
-                                </div>
-                                <div v-if="item.status === 'approved'"
-                                    class="w-[89px] py-1 rounded-full text-white bg-teal">
-                                    Accepted
-                                </div>
-                                <div v-if="item.status === 'rejected'"
-                                    class="w-[89px] py-1 rounded-full text-white bg-black">
-                                    Rejected
-                                </div>
-                            </div>
-                        </div>
-                    </template>
                 </div>
                 <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchTimeOffDashboard" />
             </div>
