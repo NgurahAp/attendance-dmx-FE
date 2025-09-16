@@ -44,7 +44,8 @@
     
         <EmptyStateMember 
             v-if="dashboard?.members && dashboard.members.length === 0" 
-            icon-src="/icons/users.svg"
+            icon-src="/icons/users-black.svg"
+            icon-class="opacity-30 w-10 h-10"
             title="No Employees Found" 
             description="There are no employees with time off balances at the moment." 
         />

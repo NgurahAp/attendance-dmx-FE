@@ -54,6 +54,8 @@
 <script setup>
 import { useTimeOffService } from '~/service/timeoffService'
 
+const toast = useToast()
+
 const timeoffService = useTimeOffService()
 
 const props = defineProps({
@@ -108,15 +110,15 @@ const handleAction = async (action, reason = null) => {
         const response = await timeoffService.updateTimeOff(props.employee.id, payload)
 
         if (response.success) {
-            alert(`Time off ${action} successfully!`)
+            toast.success({ title: `Time off ${action} successfully!` })
             emit('updated')
             closeModal()
         } else {
-            alert(response.message || `Failed to ${action} time off`)
+            toast.error({ title: response.message || `Failed to ${action} time off` })
         }
     } catch (error) {
         console.error(`${action} time off error:`, error)
-        alert(error.message || 'An error occurred while updating')
+        toast.error({ title: 'An unexpected error occurred. Please try again.' })
     } finally {
         isProcessing.value = false
     }
