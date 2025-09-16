@@ -34,15 +34,15 @@
                         <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
                     </button>
                     <VueDatePicker v-model="dateRange" :enable-time-picker="false" :clearable="false"
-                        :format="datePickerFormat" utc range />
+                        :format="datePickerFormat" range />
                     <button @click="nextDay" class="p-[10px]">
                         <img src="/public/icons/angle-right-gray.svg">
                     </button>
                 </div>
             </div>
         </div>
-        <div class="mb-12 grid grid-cols-4 gap-7">
-            <div class="px-6 pt-4 pb-8 border border-gray-100 rounded-2xl">
+        <div class="mb-12 flex gap-7">
+            <div class="px-6 pt-4 pb-8 border border-gray-100 rounded-2xl min-w-72">
                 <div class="flex items-center mb-6 gap-4">
                     <div class="size-8 rounded-full bg-black"></div>
                     <div class="font-medium">
@@ -166,7 +166,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-span-3">
+            <div class="flex-1">
                 <div class="py-6 mb-6 border border-gray-100 rounded-2xl">
                     <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
                         <div class="w-1/4">

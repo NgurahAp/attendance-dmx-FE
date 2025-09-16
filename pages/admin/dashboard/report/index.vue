@@ -21,7 +21,7 @@
                         <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
                     </button>
                     <VueDatePicker v-model="dateRange" :enable-time-picker="false" :clearable="false"
-                        :format="datePickerFormat" utc range />
+                        :format="datePickerFormat" range />
                     <button @click="nextDay" class="p-[10px]">
                         <img src="/public/icons/angle-right-gray.svg">
                     </button>
