@@ -20,7 +20,7 @@
                     <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
                 </button>
                 <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat"
-                    utc />
+                    utc class="flex-1 min-w-[200px] text-center" />
                 <button @click="nextDay" class="p-[10px]">
                     <img src="/public/icons/angle-right-gray.svg">
                 </button>
@@ -193,11 +193,12 @@
                                     <div :class="item.attendance?.clock_in?.status === 'late' ? 'text-orange' : ''">
                                         {{ getClockInTime(item.attendance?.clock_in?.time) }}
                                     </div>
-                                    <div class="flex items-center relative mx-2">
-                                        <div class="w-[121px] border-t border-gray-200"></div>
+                                    <div class="flex items-center relative mx-2 flex-1">
+                                        <div class="border-t border-gray-200 w-full"></div>
                                         <div v-if="item.attendance?.clock_in?.time && item.attendance?.clock_out?.time"
                                             class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                                            {{ calculateWorkDuration(item.attendance.clock_in.time, item.attendance.clock_out.time) }}
+                                            {{ calculateWorkDuration(item.attendance.clock_in.time,
+                                            item.attendance.clock_out.time) }}
                                         </div>
                                     </div>
                                     <div>
@@ -483,6 +484,7 @@ const handleSaveAttendance = async (formData) => {
 }
 
 onMounted(() => {
+    console.log(date.value.toISOString().split('T')[0])
     const stored = localStorage.getItem('organization-data');
 
     if (!stored) {
@@ -551,11 +553,13 @@ definePageMeta({
 }
 
 :deep(.dp__input) {
+    min-width: 200px !important;
+    max-width: 100% !important;
     text-align: center !important;
     border: none !important;
     outline: none !important;
     padding: 0 !important;
-    margin: 0 !important;
+    margin-left: 10px !important;
     font-size: 16px !important;
     font-weight: 600 !important;
     font-family: 'Radio Canada' !important;
