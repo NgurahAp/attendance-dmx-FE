@@ -101,7 +101,7 @@ import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 import { useAuthService } from '~/service/authService';
 
-            toast.success({ title: 'Clock in successful!' });
+const toast = useToast()
 
 // State untuk loading dan error handling
 const isSubmitting = ref(false);
