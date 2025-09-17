@@ -73,40 +73,30 @@
                 </div>
             </div>
             <div class="mb-6">
-                <div class="flex gap-2">
-                    <div class="relative">
-                        <div class="absolute top-[13px] left-3">
-                            <img src="/public/icons/search-gray.svg" alt="search">
-                        </div>
-                        <input type="text" class="form-control w-[300px] !pl-9" placeholder="Search Request">
-                    </div>
-                    <div class="ml-auto">
-                        <DropdownSortFilter id="filter" type="filter"></DropdownSortFilter>
-                    </div>
-                </div>
+                <DropdownSortFilter id="filter" type="filter" v-model="selectedFilter" />
             </div>
             <div class="border border-gray-100 rounded-2xl py-6 mb-6">
                 <div class="overflow-x-auto 2xl:overflow-visible">
                     <div class="min-w-[900px]">
                         <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex gap-2">
                             <div class="flex-[1]">
-                                    Employee ID
-                                </div>
-                                <div class="flex-[2]">
-                                    Name
-                                </div>
-                                <div class="flex-[2]">
-                                    Dates
-                                </div>
-                                <div class="flex-[2]">
-                                    Notes
-                                </div>
-                                <div class="flex-[1] text-center">
-                                    File
-                                </div>
-                                <div class="flex-[1] text-center">
-                                    Status
-                                </div>
+                                Employee ID
+                            </div>
+                            <div class="flex-[2]">
+                                Name
+                            </div>
+                            <div class="flex-[2]">
+                                Dates
+                            </div>
+                            <div class="flex-[2]">
+                                Notes
+                            </div>
+                            <div class="flex-[1] text-center">
+                                File
+                            </div>
+                            <div class="flex-[1] text-center">
+                                Status
+                            </div>
                         </div>
                         <template v-if="dashboard?.time_offs?.length > 0">
                             <div v-for="(item, index) in dashboard.time_offs" :key="index"
@@ -128,7 +118,8 @@
                                 </div>
                                 <div class="flex-[1] center">
                                     <div v-if="item.document">
-                                        <NuxtLink :to="getDocumentUrl(item.document)" target="_blank" rel="noopener noreferrer">
+                                        <NuxtLink :to="getDocumentUrl(item.document)" target="_blank"
+                                            rel="noopener noreferrer">
                                             <img src="/public/icons/file.svg">
                                         </NuxtLink>
                                     </div>
@@ -140,7 +131,7 @@
                                     </div>
                                     <div v-if="item.status === 'approved'"
                                         class="w-[89px] py-1 rounded-full text-white bg-teal">
-                                        Accepted
+                                        Approved
                                     </div>
                                     <div v-if="item.status === 'rejected'"
                                         class="w-[89px] py-1 rounded-full text-white bg-black">
@@ -169,13 +160,12 @@ const organizationMemberId = computed(() => route.params.memberId)
 
 const status = ref('loading')
 const message = ref('')
-const search = ref('')
 const orgData = ref(null)
 const dashboard = ref(null)
+const selectedFilter = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
-const typing = ref(false)
 
 const organizationId = computed(() => orgData.value?.id)
 
@@ -211,7 +201,8 @@ const fetchDetailTimeOff = async (page = 1) => {
             organizationId.value,
             organizationMemberId.value,
             page,
-            pageSize.value
+            pageSize.value,
+            selectedFilter.value
         )
 
         if (response.success) {
@@ -245,6 +236,11 @@ onMounted(() => {
     }
 
     fetchDetailTimeOff()
+})
+
+watch(selectedFilter, () => {
+    currentPage.value = 1
+    fetchDetailTimeOff(1)
 })
 
 definePageMeta({
