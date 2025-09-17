@@ -154,9 +154,11 @@ export class DashboardService {
         }
     }
 
-    async getDetailTimeOff(organizationId, organizationMemberId) {
+    async getDetailTimeOff(organizationId, organizationMemberId, page = 1, size = 3, status) {
         try {
-            const response = await this.api.get(`/admin/time-offs/${organizationId}/${organizationMemberId}`);
+            const response = await this.api.get(`/admin/time-offs/${organizationId}/${organizationMemberId}`, {
+                params: { page, size, status }
+            });
             return {
                 success: true,
                 data: response.data,
