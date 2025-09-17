@@ -388,21 +388,22 @@ definePageMeta({
 
 <style scoped>
 :deep(.dp__input_wrap) {
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
     flex-direction: row-reverse !important;
     border: 1px solid #D9DFE3 !important;
     padding: 16px 20px !important;
     border-radius: 8px !important;
-    width: fit-content !important;
+    width: auto !important;
+    min-width: 270px !important;
     position: static !important;
+    box-sizing: border-box !important;
 }
 
 :deep(.dp__input_icons) {
     order: -1 !important;
     position: static !important;
     display: flex !important;
-    margin-right: 8px !important;
     margin-left: 0 !important;
     flex-shrink: 0 !important;
     padding: 0 !important;
@@ -418,6 +419,7 @@ definePageMeta({
     width: 16px !important;
     height: 16px !important;
     margin: 0 !important;
+    margin-right: 10px !important;
 }
 
 :deep(.dp__input) {
@@ -429,6 +431,8 @@ definePageMeta({
     font-size: 16px !important;
     font-weight: 600 !important;
     font-family: 'Radio Canada' !important;
-    width: fit-content !important;
+    width: 100% !important;
+    min-width: max-content !important;
+    box-sizing: border-box !important;
 }
 </style>
