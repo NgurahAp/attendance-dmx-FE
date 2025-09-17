@@ -258,6 +258,7 @@ const end_date = ref(new Date(today.getFullYear(), today.getMonth() + 1, 0))
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
+const hasUserChangedDate = ref(false)
 
 const organizationMemberId = computed(() => route.params.memberId)
 
@@ -408,6 +409,13 @@ const datePickerFormat = (date) => {
     return date.toLocaleDateString('en-GB')
 }
 
+const getCutOffDateRange = (cutOffDate) => {
+    const today = new Date()
+    let start = new Date(today.getFullYear(), today.getMonth() - 1, cutOffDate + 1)
+    let end = new Date(today.getFullYear(), today.getMonth(), cutOffDate)
+    return { start, end }
+}
+
 const formatTimeOffType = (type) => {
     if (!type) return '-';
     return type.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -417,6 +425,14 @@ const formatTime = (timeString) => {
     if (!timeString) return '';
     const [hours, minutes] = timeString.split(':');
     return `${hours}:${minutes}`;
+};
+
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 };
 
 const calculateWorkDuration = (start, end) => {
@@ -436,13 +452,20 @@ const fetchEmployeeDetailReport = async (page = 1) => {
             organizationMemberId.value,
             page,
             pageSize.value,
-            start_date.value,
-            end_date.value,
+            formatDateLocal(start_date.value),
+            formatDateLocal(end_date.value),
         )
 
         if (response.success) {
             console.log(response.data)
             dashboard.value = response.data.data
+
+            if (!hasUserChangedDate.value && dashboard.value.organization?.cut_off_date) {
+                const { start, end } = getCutOffDateRange(dashboard.value.organization.cut_off_date)
+                start_date.value = start
+                end_date.value = end
+            }
+
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
             status.value = 'success'
@@ -478,8 +501,8 @@ const exportEmployeeReport = async () => {
             const link = document.createElement('a');
             link.href = url;
 
-            const start = start_date.value.toISOString().slice(0, 10);
-            const end = end_date.value.toISOString().slice(0, 10);
+            const start = formatDateLocal(start_date.value);
+            const end = formatDateLocal(end_date.value);
             link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
 
             document.body.appendChild(link);
@@ -496,9 +519,10 @@ const exportEmployeeReport = async () => {
     }
 };
 
-watch(dateRange, () => {
-    fetchEmployeeDetailReport(currentPage.value);
-});
+watch([start_date, end_date], () => {
+    hasUserChangedDate.value = true
+    fetchEmployeeDetailReport(currentPage.value)
+}, { immediate: false })
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');

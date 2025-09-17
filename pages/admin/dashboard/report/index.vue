@@ -211,6 +211,7 @@ const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
 const typing = ref(false)
+const hasUserChangedDate = ref(false)
 
 const organizationId = computed(() => {
     return orgData.value?.id;
@@ -262,6 +263,13 @@ const datePickerFormat = (date) => {
         return `${start.toLocaleDateString('en-GB', options1)} - ${end.toLocaleDateString('en-GB', options2)}`
     }
     return date.toLocaleDateString('en-GB')
+}
+
+const getCutOffDateRange = (cutOffDate) => {
+    const today = new Date()
+    let start = new Date(today.getFullYear(), today.getMonth() - 1, cutOffDate + 1)
+    let end = new Date(today.getFullYear(), today.getMonth(), cutOffDate)
+    return { start, end }
 }
 
 const onSearch = () => {
@@ -363,6 +371,13 @@ const fetchReportDashboard = async (page = 1) => {
         if (response.success) {
             console.log(response.data)
             dashboard.value = response.data.data
+
+            if (!hasUserChangedDate.value && dashboard.value.organization?.cut_off_date) {
+                const { start, end } = getCutOffDateRange(dashboard.value.organization.cut_off_date)
+                start_date.value = start
+                end_date.value = end
+            }
+
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
             status.value = 'success'
@@ -380,9 +395,6 @@ const fetchReportDashboard = async (page = 1) => {
 
 const exportEmployeesReport = async () => {
     try {
-        console.log(start_date.value)
-        console.log(end_date.value)
-
         const response = await dashboardService.exportEmployeesReport(
             organizationId.value,
             currentPage.value,
@@ -458,9 +470,10 @@ const exportEmployeeReport = async (organizationMemberId) => {
     }
 };
 
-watch(dateRange, () => {
-    fetchReportDashboard(currentPage.value);
-});
+watch([start_date, end_date], () => {
+    hasUserChangedDate.value = true
+    fetchReportDashboard(currentPage.value)
+}, { immediate: false })
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');
@@ -478,8 +491,6 @@ onMounted(() => {
     }
 
     fetchReportDashboard();
-    console.log(start_date.value)
-    console.log(end_date.value)
 });
 
 definePageMeta({
