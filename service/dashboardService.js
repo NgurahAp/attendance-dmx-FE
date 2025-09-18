@@ -1,3 +1,5 @@
+import { useCookie } from '#app'
+
 export class DashboardService {
     constructor(api) {
         this.api = api;
@@ -15,6 +17,16 @@ export class DashboardService {
             console.error('Get member dashboard error:', error);
 
             let errorMessage = 'Get member dashboard failed';
+
+            if (error.response?.status === 401) {
+                const token = useCookie('auth-token');
+                const adminToken = useCookie('admin-token');
+                const memberToken = useCookie('member-token');
+                token.value = null;
+                adminToken.value = null;
+                memberToken.value = null;
+                navigateTo('/login');
+            }
 
             if (error.response?.data?.errors) {
                 errorMessage = error.response.data.errors;
@@ -73,8 +85,18 @@ export class DashboardService {
             };
         } catch (error) {
             console.error('Get admin dashboard error:', error);
-
+            
             let errorMessage = 'Get admin dashboard failed';
+
+            if (error.response?.status === 401) {
+                const token = useCookie('auth-token');
+                const adminToken = useCookie('admin-token');
+                const memberToken = useCookie('member-token');
+                token.value = null;
+                adminToken.value = null;
+                memberToken.value = null;
+                navigateTo('/login');
+            }
 
             if (error.response?.data?.errors) {
                 errorMessage = error.response.data.errors;
@@ -157,7 +179,7 @@ export class DashboardService {
     async getDetailTimeOff(organizationId, organizationMemberId, page = 1, size = 3, status) {
         try {
             const response = await this.api.get(`/admin/time-offs/${organizationId}/${organizationMemberId}`, {
-                params: { page, size, status }
+                params: { page, size, status },
             });
             return {
                 success: true,
