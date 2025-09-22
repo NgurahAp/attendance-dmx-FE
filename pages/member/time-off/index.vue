@@ -193,7 +193,6 @@ const fetchTimeOffHistory = async () => {
     try {
         const response = await timeOffService.retrievedTimeOff(dashboard.value.organization.id, 'paid_leave')
         if (response.success) {
-            console.log(response.data)
             timeOffHistory.value = response.data;
             status.value = 'success'
         } else {

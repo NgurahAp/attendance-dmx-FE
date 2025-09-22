@@ -181,7 +181,6 @@ const fetchEmployeeInvitationDashboard = async (page = 1) => {
         )
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page

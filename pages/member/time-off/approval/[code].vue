@@ -117,7 +117,6 @@ const fetchRequestTimeOff = async () => {
         const response = await timeoffService.getRequestTimeOff(timeOffCode.value);
 
         if (response.success) {
-            console.log(response.data)
             timeOff.value = response.data
             status.value = 'success'
         } else {

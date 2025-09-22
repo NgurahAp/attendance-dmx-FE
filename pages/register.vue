@@ -97,7 +97,6 @@ const onSubmit = handleSubmit(async (formData) => {
 
         if (result.success) {
             // Success handling - langsung redirect tanpa delay
-            console.log('Account created successfully:', result.data);
             await navigateTo('/login');
         } else {
             // Error handling - menampilkan error message dari API

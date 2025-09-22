@@ -390,8 +390,6 @@ const clockIn = async () => {
             })
         };
 
-        console.log('Clock in request:', request);
-
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
             request
@@ -459,7 +457,6 @@ const clockOut = async () => {
 
 const handleClockToggle = () => {
     if (isWorkFinished.value) {
-        console.log('Work finished - no action needed');
         return;
     }
     if (attendanceLoading.value) {

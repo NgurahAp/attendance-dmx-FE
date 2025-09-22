@@ -199,7 +199,6 @@ const fetchTimeOffDashboard = async (page = 1, type = 'paid_leave') => {
         const response = await dashboardService.getTimeOffDashboard(organizationId.value, page, pageSize.value, type, search.value, selectedFilter.value)
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page

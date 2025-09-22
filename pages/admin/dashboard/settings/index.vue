@@ -182,12 +182,25 @@ const onSubmitOrganization = handleSubmit(async (formValues) => {
         }
 
         const formData = new FormData()
-        formData.append('name', formValues.name)
-        formData.append('long', formValues.longitude)
-        formData.append('lat', formValues.latitude)
-        formData.append('start_hours', formValues.start_hours)
-        formData.append('end_hours', formValues.end_hours)
-        formData.append('cut_off_date', formValues.cut_off_date)
+
+        if (formValues.name) {
+            formData.append('name', formValues.name)
+        }
+        if (formValues.longitude) {
+            formData.append('long', formValues.longitude)
+        }
+        if (formValues.latitude) {
+            formData.append('lat', formValues.latitude)
+        }
+        if (formValues.start_hours) {
+            formData.append('start_hours', formValues.start_hours)
+        }
+        if (formValues.end_hours) {
+            formData.append('end_hours', formValues.end_hours)
+        }
+        if (formValues.cut_off_date) {
+            formData.append('cut_off_date', formValues.cut_off_date)
+        }
         if (formValues.logo) {
             formData.append('logo', formValues.logo)
         }

@@ -438,7 +438,6 @@ const fetchAttendanceDashboard = async (page = 1) => {
         )
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
@@ -474,7 +473,6 @@ const handleSaveAttendance = async (formData) => {
         if (response.success) {
             await fetchAttendanceDashboard();
             closeModal();
-            console.log('Attendance updated successfully');
         } else {
             console.error('Failed to update attendance:', response.message);
         }
@@ -484,7 +482,6 @@ const handleSaveAttendance = async (formData) => {
 }
 
 onMounted(() => {
-    console.log(date.value.toISOString().split('T')[0])
     const stored = localStorage.getItem('organization-data');
 
     if (!stored) {

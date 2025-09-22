@@ -123,7 +123,6 @@ const fetchBalanceDashboard = async (page = 1) => {
         const response = await dashboardService.getBalanceDashboard(organizationId.value, page, pageSize.value, search.value)
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page

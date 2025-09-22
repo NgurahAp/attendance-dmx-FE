@@ -369,7 +369,6 @@ const fetchReportDashboard = async (page = 1) => {
         )
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
 
             if (!hasUserChangedDate.value && dashboard.value.organization?.cut_off_date) {

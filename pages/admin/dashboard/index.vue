@@ -355,7 +355,6 @@ const fetchAdminDashboard = async () => {
     try {
         const response = await dashboardService.getAdminDashboard()
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
             status.value = 'success'
         } else {
