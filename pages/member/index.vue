@@ -13,14 +13,10 @@
     <div v-else-if="status === 'success'">
         <div
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
-            <div class="rounded-full size-10 overflow-hidden center">
-                <img v-if="avatarUrl" :src="avatarUrl" alt="avatar" class="object-cover w-full h-full rounded-full" />
-                <div v-else class="bg-black w-full h-full flex items-center justify-center rounded-full">
-                    <div class="text-12 text-white font-bold">
-                        {{ acronym(dashboard.user.first_name, dashboard.user.last_name) }}
-                    </div>
-                </div>
-            </div>
+            <UserAvatar
+                :first-name="dashboard.user.first_name"
+                :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl"/>
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -133,7 +129,8 @@
                 </div>
             </div>
         </div>
-        <div class="mx-auto text-16 text-center font-bold mt-5 p-2 w-[100px] border-2 border-red text-red rounded-lg cursor-pointer" @click="logout">
+        <div class="mx-auto text-16 text-center font-bold mt-5 p-2 w-[100px] border-2 border-red text-red rounded-lg cursor-pointer"
+            @click="logout">
             Log Out
         </div>
     </div>
@@ -237,10 +234,6 @@ const isBeforeEndHours = computed(() => {
 
     return now < endTime;
 });
-
-const acronym = (firstName, lastName) => {
-    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
-};
 
 const getCurrentDate = () => {
     const date = new Date();
@@ -380,7 +373,7 @@ const clockIn = async () => {
         attendanceLoading.value = true;
 
         const location = await getCurrentLocation();
-        
+
         const request = {
             type: workType.value,
             in_out: "in",
@@ -397,7 +390,7 @@ const clockIn = async () => {
 
         if (response.success) {
 
-            
+
             await fetchMemberDashboard();
             toast.success({ title: 'Clock in successful!' });
 

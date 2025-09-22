@@ -12,11 +12,10 @@
     <div v-else-if="status === 'success'">
         <div
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
-            <div class="bg-black rounded-full size-10 center">
-                <div class="text-12 text-white font-bold">
-                    {{ acronym(dashboard.user.first_name, dashboard.user.last_name) }}
-                </div>
-            </div>
+            <UserAvatar
+                :first-name="dashboard.user.first_name"
+                :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl"/>
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -82,12 +81,11 @@
                         </div>
                     </div>
                     <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
-                        <div class="bg-black rounded-full size-4 center">
-                            <div class="text-4 text-white font-bold">
-                                {{ acronym(item.time_off_logs[0].creator.userDetails.first_name,
-                                    item.time_off_logs[0].creator.userDetails.last_name) }}
-                            </div>
-                        </div>
+                        <UserAvatar
+                            :first-name="item.time_off_logs[0].creator.userDetails.first_name"
+                            :last-name="item.time_off_logs[0].creator.userDetails.last_name"
+                            :size="'size-4 text-8'"    
+                        />
                         <div class="text-12">
                             {{ item.time_off_logs[0].creator.userDetails.first_name }} {{
                                 item.time_off_logs[0].creator.userDetails.last_name }}
@@ -153,6 +151,13 @@ const handleCardClick = (item) => {
         showModal.value = true
     }
 }
+
+const avatarUrl = computed(() => {
+    if (!dashboard.value || !dashboard.value.user) return null;
+    return dashboard.value.user.avatar
+        ? `${assetBaseUrl}${dashboard.value.user.avatar}`
+        : null;
+});
 
 const closeModal = () => {
     showModal.value = false

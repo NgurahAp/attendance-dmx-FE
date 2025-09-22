@@ -12,11 +12,10 @@
     <div v-else-if="status === 'success'">
         <div
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
-            <div class="bg-black rounded-full size-10 center">
-                <div class="text-12 text-white font-bold">
-                    {{ acronym(dashboard.user.first_name, dashboard.user.last_name) }}
-                </div>
-            </div>
+            <UserAvatar
+                :first-name="dashboard.user.first_name"
+                :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl"/>
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -81,13 +80,14 @@
                         </div>
                     </div>
                     <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
-                        <div class="bg-black rounded-full size-4 center">
-                            <div class="text-4 text-white font-bold">
-                                {{ supervisorAcronym('Victor Osman') }}
-                            </div>
-                        </div>
+                        <UserAvatar
+                            :first-name="item.time_off_logs[0].creator.userDetails.first_name"
+                            :last-name="item.time_off_logs[0].creator.userDetails.last_name"
+                            :size="'size-4 text-8'"    
+                        />
                         <div class="text-12">
-                            Victor Osman
+                            {{ item.time_off_logs[0].creator.userDetails.first_name }} {{
+                                item.time_off_logs[0].creator.userDetails.last_name }}
                         </div>
                     </div>
                 </div>
@@ -120,14 +120,12 @@ const showModal = ref(false)
 const selectedItem = ref(null)
 const timeOffHistory = ref([])
 
-const acronym = (firstName, lastName) => {
-    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
-};
-
-const supervisorAcronym = (name) => {
-    const names = name.split(' ')
-    return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
-}
+const avatarUrl = computed(() => {
+    if (!dashboard.value || !dashboard.value.user) return null;
+    return dashboard.value.user.avatar
+        ? `${assetBaseUrl}${dashboard.value.user.avatar}`
+        : null;
+});
 
 const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };
