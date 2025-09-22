@@ -8,13 +8,17 @@
                     Edit Attendance
                 </div>
                 <div class="w-full flex items-center p-6 mb-8 border border-gray-100 rounded-2xl text-14">
-                    <div class="flex-shrink-0 size-8 bg-black rounded-full mr-4"></div>
+                    <UserAvatar 
+                        :first-name="employee.first_name" 
+                        :last-name="employee.last_name"
+                        :size="`text-14 size-10 mr-4`" 
+                    />                    
                     <div class="font-medium">
                         <div class="text-16">
                             {{ employee?.first_name }} {{ employee?.last_name }}
                         </div>
                         <div class="text-gray-400">
-                            {{ employee?.member_id || 'N/A' }}
+                            {{ employee?.id_number || 'N/A' }}
                         </div>
                     </div>
                     <div class="ml-auto font-medium">

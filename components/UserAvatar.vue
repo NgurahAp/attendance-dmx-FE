@@ -1,4 +1,3 @@
-<!-- components/UserAvatar.vue -->
 <template>
   <div class="rounded-full overflow-hidden center" :class="size">
     <img 

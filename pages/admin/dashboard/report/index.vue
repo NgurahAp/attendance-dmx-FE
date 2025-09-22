@@ -56,7 +56,11 @@
                         <div class="min-w-[900px]">
                             <div class="flex justify-between gap-1">
                                 <div class="flex items-center mb-auto gap-4 w-52">
-                                    <div class="size-8 rounded-full bg-black"></div>
+                                    <UserAvatar 
+                                        :first-name="item.first_name" 
+                                        :last-name="item.last_name"
+                                        :size="`text-12 size-8`" 
+                                    />
                                     <div class="font-medium">
                                         <div>
                                             {{ item.first_name }} {{ item.last_name }}

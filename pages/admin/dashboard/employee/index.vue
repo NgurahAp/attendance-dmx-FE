@@ -54,7 +54,11 @@
             <div class="px-12 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
                     <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
-                        <div class="size-8 rounded-full bg-black"></div>
+                        <UserAvatar 
+                            :first-name="item.first_name" 
+                            :last-name="item.last_name"
+                            :size="`text-12 size-8`" 
+                        />
                         <div class="font-medium">
                             <div>
                                 {{ item.first_name }} {{ item.last_name }}
@@ -75,7 +79,7 @@
                                 ID Number
                             </div>
                             <div>
-                                {{ item.id_number }}
+                                {{ item.id_number || "N/A"}}
                             </div>
                         </div>
                         <div class="flex flex-col ml-auto w-1/2">
@@ -83,7 +87,7 @@
                                 Phone
                             </div>
                             <div>
-                                {{ item.phone_number }}
+                                {{ item.phone_number || "N/A"}}
                             </div>
                         </div>
                     </div>

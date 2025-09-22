@@ -44,7 +44,11 @@
         <div class="mb-12 flex gap-7">
             <div class="px-6 pt-4 pb-8 border border-gray-100 rounded-2xl min-w-72">
                 <div class="flex items-center mb-6 gap-4">
-                    <div class="size-8 rounded-full bg-black"></div>
+                    <UserAvatar 
+                        :first-name="dashboard.user.first_name" 
+                        :last-name="dashboard.user.last_name"
+                        :size="`text-12 size-8`" 
+                    />
                     <div class="font-medium">
                         <div class="mb-1">
                             {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}

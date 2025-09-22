@@ -177,10 +177,14 @@
                             class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75"
                             :class="{ 'opacity-30': !item.attendance?.clock_in && !item.time_off }">
                             <div class="w-1/5">
-                                {{ item.id_number }}
+                                {{ item.id_number || 'N/A' }}
                             </div>
                             <div class="w-1/5 flex gap-3 items-center cursor-pointer" @click="openModal(item)">
-                                <div class="size-8 rounded-full bg-gray-100"></div>
+                                <UserAvatar 
+                                    :first-name="item.first_name" 
+                                    :last-name="item.last_name"
+                                    :size="`text-10 size-6 mr-2`" 
+                                />
                                 <div>
                                     {{ item.first_name }} {{ item.last_name }}
                                 </div>

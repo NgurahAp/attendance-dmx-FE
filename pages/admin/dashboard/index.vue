@@ -100,7 +100,11 @@
                 <div class="mb-8">
                     <div v-for="(item, index) in dashboard?.todays_attendance?.clocked_in" :key="index"
                         class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                        <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
+                        <UserAvatar 
+                            :first-name="item.first_name" 
+                            :last-name="item.last_name"
+                            :size="`text-10 size-6 mr-2`" 
+                        />
                         <div class="text-14 font-medium">
                             {{ item.first_name }} {{ item.last_name }}
                         </div>
@@ -110,7 +114,8 @@
                                 Late
                             </div>
                         </div>
-                        <div class="text-12 font-medium text-gray-300 mr-4" :class="{'ml-auto': item.attendance.status !== 'late'}">
+                        <div class="text-12 font-medium text-gray-300 mr-4"
+                            :class="{ 'ml-auto': item.attendance.status !== 'late' }">
                             {{ getClockInTime(item.latest_checkin) }}
                         </div>
                         <div v-if="item.attendance.type === 'wfo'"
@@ -129,7 +134,11 @@
                 <div class="opacity-30">
                     <div v-for="(item, index) in dashboard?.todays_attendance?.not_attendance" :key="index"
                         class="px-6 py-3 border-y border-y-gray-100 flex items-center">
-                        <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
+                        <UserAvatar 
+                            :first-name="item.first_name" 
+                            :last-name="item.last_name"
+                            :size="`text-10 size-6 mr-2`" 
+                        />
                         <div class="text-14 font-medium">
                             {{ item.first_name }} {{ item.last_name }}
                         </div>
@@ -174,7 +183,11 @@
                             <div class="mb-6">
                                 <div v-for="(item, index) in dashboard?.todays_off?.paid_leave?.members" :key="index"
                                     class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                                    <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
+                                    <UserAvatar 
+                                        :first-name="item.first_name" 
+                                        :last-name="item.last_name"
+                                        :size="`text-10 size-6 mr-2`" 
+                                    />
                                     <div class="text-14 font-medium">
                                         {{ item.first_name }} {{ item.last_name }}
                                     </div>
@@ -189,7 +202,11 @@
                             <div>
                                 <div v-for="(item, index) in dashboard?.todays_off?.sick_leave?.members" :key="index"
                                     class="px-6 py-3 border-y border-y-gray-75 flex items-center">
-                                    <div class="size-8 rounded-full bg-gray-100 mr-3"></div>
+                                    <UserAvatar 
+                                        :first-name="item.first_name" 
+                                        :last-name="item.last_name"
+                                        :size="`text-10 size-6 mr-2`" 
+                                    />
                                     <div class="text-14 font-medium">
                                         {{ item.first_name }} {{ item.last_name }}
                                     </div>
@@ -265,6 +282,7 @@ const dashboard = ref(null)
 const date = ref(new Date())
 
 let intervalId;
+
 
 const onSiteCount = computed(() =>
     dashboard.value?.todays_attendance?.clocked_in?.filter(item => item.attendance.type === 'wfo').length || 0

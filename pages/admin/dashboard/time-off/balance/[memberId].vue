@@ -33,7 +33,11 @@
                 </div>
             </div>
             <div class="flex items-center border border-gray-100 rounded-2xl pl-6 mb-6">
-                <div class="size-8 rounded-full bg-black mr-4"></div>
+                <UserAvatar 
+                    :first-name="dashboard.user.first_name" 
+                    :last-name="dashboard.user.last_name"
+                    :size="`text-14 size-10 mr-4`" 
+                />                
                 <div class="font-medium">
                     <div>
                         {{ dashboard?.user?.first_name + ' ' + dashboard?.user?.last_name || 'Not yet assigned' }}
@@ -42,7 +46,11 @@
                         {{ dashboard?.user?.position }}
                     </div>
                 </div>
-                <div class="size-8 rounded-full bg-black mr-4 ml-auto"></div>
+                <UserAvatar 
+                    :first-name="dashboard?.user?.supervisor?.first_name || ''" 
+                    :last-name="dashboard?.user?.supervisor?.last_name || ''"
+                    :size="`text-14 size-10 mr-4 ml-auto`" 
+                />                 
                 <div class="font-medium mr-10">
                     <div class="text-gray-200">
                         Supervisor
@@ -102,10 +110,14 @@
                             <div v-for="(item, index) in dashboard.time_offs" :key="index"
                                 class="px-6 py-3 flex gap-2 items-center text-14 font-medium border-y border-y-gray-75">
                                 <div class="flex-[1]">
-                                    {{ item.id_number }}
+                                    {{ item.id_number || "N/A"}}
                                 </div>
                                 <div class="flex-[2] flex gap-3 items-center">
-                                    <div class="size-8 rounded-full bg-gray-100"></div>
+                                    <UserAvatar 
+                                        :first-name="dashboard.user.first_name" 
+                                        :last-name="dashboard.user.last_name"
+                                        :size="`text-10 size-6`" 
+                                    />
                                     <div>
                                         {{ item.name }}
                                     </div>

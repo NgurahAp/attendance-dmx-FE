@@ -56,7 +56,11 @@
                     <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
                         <NuxtLink :to="`/admin/dashboard/time-off/balance/${item.id}`">
                             <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
-                                <div class="size-8 rounded-full bg-black"></div>
+                                <UserAvatar 
+                                    :first-name="item.user.first_name" 
+                                    :last-name="item.user.last_name"
+                                    :size="`text-12 size-8`" 
+                                />
                                 <div class="font-medium">
                                     <div>
                                         {{ item.user.first_name }} {{ item.user.last_name }}
