@@ -1,4 +1,3 @@
-//layouts/member.vue
 <template>
     <div>
         <div class="mobile-main-container bg-white">
