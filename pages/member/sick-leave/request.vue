@@ -51,7 +51,6 @@
                         v-model="field.value" 
                         :name="field.name"
                         :enable-time-picker="false" 
-                        utc
                         @update:model-value="field.onChange"
                     />
                     <div v-if="errorMessage" class="text-red text-12 mt-1">
@@ -160,18 +159,12 @@ const validationSchema = yup.object({
         })
 });
 
-const getTrimmedDate = (value) => {
-    if (!value) return null;
-
-    if (typeof value === 'string') {
-        return value.split('T')[0];
-    }
-
-    if (value instanceof Date) {
-        return value.toISOString().split('T')[0];
-    }
-
-    return null;
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 };
 
 const onSubmit = async (values) => {
@@ -180,7 +173,7 @@ const onSubmit = async (values) => {
         errorMessage.value = '';
         successMessage.value = '';
 
-        const trimmedDate = getTrimmedDate(values.date);
+        const trimmedDate = formatDateLocal(values.date);
 
         const result = await timeoffService.requestTimeOff(dashboard.value.organization.id, {
             type: 'sick_leave',

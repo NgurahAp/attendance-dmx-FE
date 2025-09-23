@@ -432,13 +432,21 @@ const closeModal = () => {
     selectedEmployee.value = null
 }
 
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
 const fetchAttendanceDashboard = async (page = 1) => {
     try {
         const response = await dashboardService.getAttendanceDashboard(
             organizationId.value,
             page,
             pageSize.value,
-            date.value.toISOString().split('T')[0]
+            formatDateLocal(date.value)
         )
 
         if (response.success) {

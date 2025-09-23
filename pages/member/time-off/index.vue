@@ -121,10 +121,6 @@ const showModal = ref(false)
 const selectedItem = ref(null)
 const timeOffHistory = ref([])
 
-const acronym = (firstName, lastName) => {
-    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
-};
-
 const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };
     if (withWeekday) options.weekday = 'short';
