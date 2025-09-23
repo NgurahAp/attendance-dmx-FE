@@ -30,14 +30,16 @@
             </div>
             <div class="ml-auto">
                 <div class="center border border-gray-100 rounded-lg">
-                    <button @click="prevDay" class="p-[10px]">
+                    <button @click="prevMonth" class="p-[10px]">
                         <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
                     </button>
-                    <VueDatePicker v-model="dateRange" :enable-time-picker="false" :clearable="false"
-                        :format="datePickerFormat" range />
-                    <button @click="nextDay" class="p-[10px]">
+                    <VueDatePicker v-model="dateRange" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" range month-picker />
+                    <button @click="nextMonth" class="p-[10px]">
                         <img src="/public/icons/angle-right-gray.svg">
                     </button>
+                </div>
+                <div v-if="dateRangeError" class="text-red-500 text-10 mt-2 text-center max-w-64">
+                    {{ dateRangeError }}
                 </div>
             </div>
         </div>
@@ -254,6 +256,7 @@ const route = useRoute()
 
 const status = ref('loading')
 const message = ref('')
+const dateRangeError = ref('')
 const orgData = ref(null);
 const dashboard = ref(null)
 const today = new Date()
@@ -271,14 +274,84 @@ const organizationId = computed(() => {
 });
 
 const dateRange = computed({
-    get: () => [start_date.value, end_date.value],
+    get: () => {
+        // Convert Date objects to month picker format for display
+        if (start_date.value && end_date.value) {
+            return [
+                { month: start_date.value.getMonth(), year: start_date.value.getFullYear() },
+                { month: end_date.value.getMonth(), year: end_date.value.getFullYear() }
+            ]
+        }
+        return [start_date.value, end_date.value]
+    },
     set: (val) => {
-        if (Array.isArray(val)) {
-            start_date.value = val[0] || null
-            end_date.value = val[1] || null
+        if (Array.isArray(val) && val.length === 2) {
+            const startVal = val[0]
+            const endVal = val[1]
+
+            let startMonth, startYear, endMonth, endYear
+
+            // Extract month and year from the selected values
+            if (startVal) {
+                if (startVal instanceof Date) {
+                    startMonth = startVal.getMonth()
+                    startYear = startVal.getFullYear()
+                } else if (typeof startVal === 'object' && startVal.month !== undefined && startVal.year !== undefined) {
+                    startMonth = startVal.month
+                    startYear = startVal.year
+                }
+            }
+
+            if (endVal) {
+                if (endVal instanceof Date) {
+                    endMonth = endVal.getMonth()
+                    endYear = endVal.getFullYear()
+                } else if (typeof endVal === 'object' && endVal.month !== undefined && endVal.year !== undefined) {
+                    endMonth = endVal.month
+                    endYear = endVal.year
+                }
+            }
+
+            // Validation: Check if same month and year
+            if (startMonth !== undefined && startYear !== undefined && endMonth !== undefined && endYear !== undefined) {
+                // Clear previous error
+                dateRangeError.value = ''
+
+                if (startYear === endYear && startMonth === endMonth) {
+                    dateRangeError.value = 'Start and end month cannot be the same. Please select different months.'
+                    return
+                }
+
+                // Validation: Check if end month is before start month
+                const startDate = new Date(startYear, startMonth)
+                const endDate = new Date(endYear, endMonth)
+
+                if (endDate < startDate) {
+                    dateRangeError.value = 'End month must be after start month.'
+                    return
+                }
+
+                const cutOffDate = dashboard.value?.organization?.cut_off_date || 25
+
+                // Set start date to (cutOffDate + 1) of the start month
+                const calculatedStartDate = new Date(startYear, startMonth, cutOffDate + 1)
+
+                // Set end date to cutOffDate of the end month  
+                const calculatedEndDate = new Date(endYear, endMonth, cutOffDate)
+
+                // Final validation: ensure end_date > start_date
+                if (calculatedEndDate <= calculatedStartDate) {
+                    dateRangeError.value = 'The selected date range is invalid. Please choose a wider range.'
+                    return
+                }
+
+                start_date.value = calculatedStartDate
+                end_date.value = calculatedEndDate
+            }
         }
     }
 })
+
 
 const getMemberStats = computed(() => {
     const stats = dashboard.value.user.statusBreakdown
@@ -355,29 +428,37 @@ const getMemberProgressBar = computed(() => {
     }
 })
 
-const prevDay = () => {
-    if (start_date.value) {
-        const d = new Date(start_date.value)
-        d.setDate(d.getDate() - 1)
-        start_date.value = d
-    }
-    if (end_date.value) {
-        const d = new Date(end_date.value)
-        d.setDate(d.getDate() - 1)
-        end_date.value = d
+const prevMonth = () => {
+    if (start_date.value && end_date.value) {
+        dateRangeError.value = '' // Clear error
+        const cutOffDate = dashboard.value?.organization?.cut_off_date || 25
+
+        const startD = new Date(start_date.value)
+        const endD = new Date(end_date.value)
+
+        startD.setMonth(startD.getMonth() - 1)
+        endD.setMonth(endD.getMonth() - 1)
+
+        // Apply cut-off date logic
+        start_date.value = new Date(startD.getFullYear(), startD.getMonth(), cutOffDate + 1)
+        end_date.value = new Date(endD.getFullYear(), endD.getMonth(), cutOffDate)
     }
 }
 
-const nextDay = () => {
-    if (start_date.value) {
-        const d = new Date(start_date.value)
-        d.setDate(d.getDate() + 1)
-        start_date.value = d
-    }
-    if (end_date.value) {
-        const d = new Date(end_date.value)
-        d.setDate(d.getDate() + 1)
-        end_date.value = d
+const nextMonth = () => {
+    if (start_date.value && end_date.value) {
+        dateRangeError.value = '' // Clear error
+        const cutOffDate = dashboard.value?.organization?.cut_off_date || 25
+
+        const startD = new Date(start_date.value)
+        const endD = new Date(end_date.value)
+
+        startD.setMonth(startD.getMonth() + 1)
+        endD.setMonth(endD.getMonth() + 1)
+
+        // Apply cut-off date logic
+        start_date.value = new Date(startD.getFullYear(), startD.getMonth(), cutOffDate + 1)
+        end_date.value = new Date(endD.getFullYear(), endD.getMonth(), cutOffDate)
     }
 }
 
@@ -406,17 +487,54 @@ const datePickerFormat = (date) => {
     if (Array.isArray(date)) {
         const [start, end] = date
         if (!start || !end) return ''
-        const options1 = { day: '2-digit', month: 'short' }
-        const options2 = { day: '2-digit', month: 'short', year: 'numeric' }
-        return `${start.toLocaleDateString('en-GB', options1)} - ${end.toLocaleDateString('en-GB', options2)}`
+
+        // Handle month picker object format
+        let startMonth, startYear, endMonth, endYear
+
+        if (typeof start === 'object' && start.month !== undefined) {
+            startMonth = start.month
+            startYear = start.year
+        } else if (start instanceof Date) {
+            startMonth = start.getMonth()
+            startYear = start.getFullYear()
+        } else {
+            return ''
+        }
+
+        if (typeof end === 'object' && end.month !== undefined) {
+            endMonth = end.month
+            endYear = end.year
+        } else if (end instanceof Date) {
+            endMonth = end.getMonth()
+            endYear = end.getFullYear()
+        } else {
+            return ''
+        }
+
+        const formatMonthYear = (month, year) => {
+            const date = new Date(year, month, 1);
+            return date.toLocaleString('en', { month: 'short', year: 'numeric' });
+        };
+
+        return `${formatMonthYear(startMonth, startYear)} - ${formatMonthYear(endMonth, endYear)}`;
     }
     return date.toLocaleDateString('en-GB')
 }
 
 const getCutOffDateRange = (cutOffDate) => {
     const today = new Date()
-    let start = new Date(today.getFullYear(), today.getMonth() - 1, cutOffDate + 1)
-    let end = new Date(today.getFullYear(), today.getMonth(), cutOffDate)
+    let start, end
+
+    if (cutOffDate <= today.getDate()) {
+        // Current month period: cutoff of current month to cutoff of next month
+        start = new Date(today.getFullYear(), today.getMonth(), cutOffDate + 1)
+        end = new Date(today.getFullYear(), today.getMonth() + 1, cutOffDate)
+    } else {
+        // Previous month period: cutoff of previous month to cutoff of current month
+        start = new Date(today.getFullYear(), today.getMonth() - 1, cutOffDate + 1)
+        end = new Date(today.getFullYear(), today.getMonth(), cutOffDate)
+    }
+
     return { start, end }
 }
 
