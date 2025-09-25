@@ -13,10 +13,8 @@
     <div v-else-if="status === 'success'">
         <div
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
-            <UserAvatar
-                :first-name="dashboard.user.first_name"
-                :last-name="dashboard.user.last_name"
-                :avatar="avatarUrl"/>
+            <UserAvatar :first-name="dashboard.user.first_name" :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl" />
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -53,7 +51,7 @@
                 :class="getRingColor()">
                 <div class="center size-[213px] rounded-full border-4 border-opacity-[0.09]" :class="getRingColor()">
                     <div class="center flex-col size-[159px] rounded-full text-white text-center cursor-pointer"
-                        :class="getButtonColor()" :disabled="attendanceLoading" @click="handleClockToggle">
+                        :class="getButtonColor()" :disabled="attendanceLoading" @click="openCamera">
                         <div class="text-16 font-bold">
                             {{ getLoadingText() }}
                         </div>
@@ -66,7 +64,7 @@
 
             <div v-if="isWorkFinished"
                 class="center size-[159px] rounded-full text-white text-center cursor-pointer bg-gray-400"
-                @click="handleClockToggle">
+                @click="handlePostAttendance">
                 <div class="text-16 font-bold">
                     CLOCKED OUT
                 </div>
@@ -138,6 +136,8 @@
     <!-- Modal Clock Out -->
     <ModalClockOut :show="showClockOutModal" :remaining-time="getRemainingTime()" :loading="attendanceLoading"
         @close="showClockOutModal = false" @confirm="handleConfirmClockOut" />
+
+    <ModalCamera :show="showCamera" @close="showCamera = false" @captured="handleCapturedPhoto" />
 </template>
 
 <script setup>
@@ -145,6 +145,7 @@ import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useDashboardService } from '~/service/dashboardService';
 import { useAttendanceService } from '~/service/attendanceService';
 
+const { base64ToFile } = useBase64ToFile()
 const toast = useToast()
 
 const dashboardService = useDashboardService()
@@ -155,6 +156,29 @@ const message = ref('')
 const dashboard = ref(null);
 const attendanceLoading = ref(false);
 const showClockOutModal = ref(false);
+const showCamera = ref(false)
+const capturedPhotoData = ref(null) 
+
+const openCamera = () => {
+    if (attendanceLoading.value) return
+    showCamera.value = true
+}
+
+const handleCapturedPhoto = (photoData) => {
+    console.log("Captured photo:", photoData)
+    console.log("Photo data length:", photoData ? photoData.length : 'null')
+    
+    if (!photoData || !photoData.startsWith('data:image/')) {
+        console.error('Invalid photo data received')
+        toast.error({ title: 'Invalid photo data. Please try again.' })
+        return
+    }
+    
+    capturedPhotoData.value = photoData
+    showCamera.value = false
+    
+    handlePostAttendance()
+}
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
 
@@ -362,10 +386,15 @@ const getCurrentLocation = () => {
     });
 };
 
-// Clock In function with location
 const clockIn = async () => {
     if (!dashboard.value?.organizationMember?.id) {
         console.error('Organization member ID not found');
+        return;
+    }
+
+    if (!capturedPhotoData.value) {
+        console.error('No photo captured');
+        toast.error({ title: 'Photo is required for attendance' });
         return;
     }
 
@@ -374,26 +403,30 @@ const clockIn = async () => {
 
         const location = await getCurrentLocation();
 
-        const request = {
-            type: workType.value,
-            in_out: "in",
-            ...(location.lat && location.long && {
-                lat: location.lat,
-                long: location.long
-            })
-        };
+        const imageFile = base64ToFile(capturedPhotoData.value);
+        if (!imageFile) {
+            toast.error({ title: 'Failed to process photo. Please try again.' });
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('type', workType.value);
+        formData.append('in_out', 'in');
+        if (location.lat && location.long) {
+            formData.append('lat', location.lat.toString());
+            formData.append('long', location.long.toString());
+        }        
+        formData.append('image', imageFile, 'attendance_photo.png');
 
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
-            request
+            formData
         );
 
         if (response.success) {
-
-
             await fetchMemberDashboard();
             toast.success({ title: 'Clock in successful!' });
-
+            capturedPhotoData.value = null; // Clear captured photo
         } else {
             toast.error({ title: 'Clock in failed' });
         }
@@ -411,31 +444,42 @@ const clockOut = async () => {
         return;
     }
 
+    if (!capturedPhotoData.value) {
+        console.error('No photo captured');
+        toast.error({ title: 'Photo is required for attendance' });
+        return;
+    }
+
     try {
         attendanceLoading.value = true;
 
         const location = await getCurrentLocation();
+        
+        const imageFile = base64ToFile(capturedPhotoData.value);
+        if (!imageFile) {
+            toast.error({ title: 'Failed to process photo. Please try again.' });
+            return;
+        }
 
-        const request = {
-            type: currentWorkType.value,
-            in_out: "out",
-            ...(location.lat && location.long && {
-                lat: location.lat,
-                long: location.long
-            })
-        };
+        const formData = new FormData();        
+        formData.append('type', currentWorkType.value);
+        formData.append('in_out', 'out');
+        if (location.lat && location.long) {
+            formData.append('lat', location.lat.toString());
+            formData.append('long', location.long.toString());
+        }
+        formData.append('image', imageFile, 'attendance_photo.png');
 
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
-            request
+            formData
         );
 
         if (response.success) {
-
             await fetchMemberDashboard();
             toast.success({ title: 'Clock out successful!' });
             showClockOutModal.value = false;
-
+            capturedPhotoData.value = null; 
         } else {
             console.error('Clock out failed:', response.message);
             toast.error({ title: 'Clock out failed' });
@@ -448,13 +492,19 @@ const clockOut = async () => {
     }
 };
 
-const handleClockToggle = () => {
+const handlePostAttendance = () => {
     if (isWorkFinished.value) {
         return;
     }
     if (attendanceLoading.value) {
         return;
     }
+    
+    // If no photo is captured, don't proceed
+    if (!capturedPhotoData.value) {
+        return;
+    }
+    
     if (working.value) {
         // Check if it's before end hours
         if (isBeforeEndHours.value) {
