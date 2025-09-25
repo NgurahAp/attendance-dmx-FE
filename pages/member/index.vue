@@ -64,7 +64,7 @@
 
             <div v-if="isWorkFinished"
                 class="center size-[159px] rounded-full text-white text-center cursor-pointer bg-gray-400"
-                @click="handleClockToggle">
+                @click="handlePostAttendance">
                 <div class="text-16 font-bold">
                     CLOCKED OUT
                 </div>
@@ -145,6 +145,7 @@ import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useDashboardService } from '~/service/dashboardService';
 import { useAttendanceService } from '~/service/attendanceService';
 
+const { base64ToFile } = useBase64ToFile()
 const toast = useToast()
 
 const dashboardService = useDashboardService()
@@ -156,7 +157,7 @@ const dashboard = ref(null);
 const attendanceLoading = ref(false);
 const showClockOutModal = ref(false);
 const showCamera = ref(false)
-const capturedPhotoData = ref(null) // Store captured photo
+const capturedPhotoData = ref(null) 
 
 const openCamera = () => {
     if (attendanceLoading.value) return
@@ -167,7 +168,6 @@ const handleCapturedPhoto = (photoData) => {
     console.log("Captured photo:", photoData)
     console.log("Photo data length:", photoData ? photoData.length : 'null')
     
-    // Validate photo data
     if (!photoData || !photoData.startsWith('data:image/')) {
         console.error('Invalid photo data received')
         toast.error({ title: 'Invalid photo data. Please try again.' })
@@ -177,8 +177,7 @@ const handleCapturedPhoto = (photoData) => {
     capturedPhotoData.value = photoData
     showCamera.value = false
     
-    // Proceed with clock in/out after capturing photo
-    handleClockToggle()
+    handlePostAttendance()
 }
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
@@ -387,67 +386,6 @@ const getCurrentLocation = () => {
     });
 };
 
-// Helper function to convert base64 to File/Blob
-const base64ToBlob = (base64Data, contentType = 'image/png') => {
-    try {
-        // Remove data URL prefix if present
-        const base64String = base64Data.includes(',') 
-            ? base64Data.split(',')[1] 
-            : base64Data;
-        
-        console.log('Converting base64 to blob, length:', base64String.length)
-        
-        const byteCharacters = atob(base64String);
-        const byteNumbers = new Array(byteCharacters.length);
-        
-        for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: contentType });
-        
-        console.log('Blob created:', blob)
-        console.log('Blob size:', blob.size)
-        console.log('Blob type:', blob.type)
-        
-        return blob;
-    } catch (error) {
-        console.error('Error converting base64 to blob:', error)
-        return null;
-    }
-};
-
-// Alternative function to create File instead of Blob
-const base64ToFile = (base64Data, filename = 'attendance_photo.png', contentType = 'image/png') => {
-    try {
-        const base64String = base64Data.includes(',') 
-            ? base64Data.split(',')[1] 
-            : base64Data;
-        
-        const byteCharacters = atob(base64String);
-        const byteNumbers = new Array(byteCharacters.length);
-        
-        for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        
-        const byteArray = new Uint8Array(byteNumbers);
-        const file = new File([byteArray], filename, { type: contentType });
-        
-        console.log('File created:', file)
-        console.log('File size:', file.size)
-        console.log('File name:', file.name)
-        console.log('File type:', file.type)
-        
-        return file;
-    } catch (error) {
-        console.error('Error converting base64 to file:', error)
-        return null;
-    }
-};
-
-// Clock In function with location and photo
 const clockIn = async () => {
     if (!dashboard.value?.organizationMember?.id) {
         console.error('Organization member ID not found');
@@ -465,34 +403,20 @@ const clockIn = async () => {
 
         const location = await getCurrentLocation();
 
-        // Create FormData
-        const formData = new FormData();
-        
-        // Add basic fields
-        formData.append('type', workType.value);
-        formData.append('in_out', 'in');
-        
-        // Add location if available
-        if (location.lat && location.long) {
-            formData.append('lat', location.lat.toString());
-            formData.append('long', location.long.toString());
-        }
-        
-        // Convert base64 image to file and append to FormData
         const imageFile = base64ToFile(capturedPhotoData.value);
         if (!imageFile) {
             toast.error({ title: 'Failed to process photo. Please try again.' });
             return;
         }
-        
-        console.log('Appending image file to FormData:', imageFile)
+
+        const formData = new FormData();
+        formData.append('type', workType.value);
+        formData.append('in_out', 'in');
+        if (location.lat && location.long) {
+            formData.append('lat', location.lat.toString());
+            formData.append('long', location.long.toString());
+        }        
         formData.append('image', imageFile, 'attendance_photo.png');
-        
-        // Log FormData contents for debugging
-        console.log('FormData contents:')
-        for (let [key, value] of formData.entries()) {
-            console.log(key, value)
-        }
 
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
@@ -530,35 +454,21 @@ const clockOut = async () => {
         attendanceLoading.value = true;
 
         const location = await getCurrentLocation();
-
-        // Create FormData
-        const formData = new FormData();
         
-        // Add basic fields
-        formData.append('type', currentWorkType.value);
-        formData.append('in_out', 'out');
-        
-        // Add location if available
-        if (location.lat && location.long) {
-            formData.append('lat', location.lat.toString());
-            formData.append('long', location.long.toString());
-        }
-        
-        // Convert base64 image to file and append to FormData
         const imageFile = base64ToFile(capturedPhotoData.value);
         if (!imageFile) {
             toast.error({ title: 'Failed to process photo. Please try again.' });
             return;
         }
-        
-        console.log('Appending image file to FormData:', imageFile)
-        formData.append('image', imageFile, 'attendance_photo.png');
-        
-        // Log FormData contents for debugging
-        console.log('FormData contents:')
-        for (let [key, value] of formData.entries()) {
-            console.log(key, value)
+
+        const formData = new FormData();        
+        formData.append('type', currentWorkType.value);
+        formData.append('in_out', 'out');
+        if (location.lat && location.long) {
+            formData.append('lat', location.lat.toString());
+            formData.append('long', location.long.toString());
         }
+        formData.append('image', imageFile, 'attendance_photo.png');
 
         const response = await attendanceService.postAttendance(
             dashboard.value.organizationMember.id,
@@ -569,7 +479,7 @@ const clockOut = async () => {
             await fetchMemberDashboard();
             toast.success({ title: 'Clock out successful!' });
             showClockOutModal.value = false;
-            capturedPhotoData.value = null; // Clear captured photo
+            capturedPhotoData.value = null; 
         } else {
             console.error('Clock out failed:', response.message);
             toast.error({ title: 'Clock out failed' });
@@ -582,7 +492,7 @@ const clockOut = async () => {
     }
 };
 
-const handleClockToggle = () => {
+const handlePostAttendance = () => {
     if (isWorkFinished.value) {
         return;
     }

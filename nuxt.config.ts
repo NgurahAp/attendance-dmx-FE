@@ -11,6 +11,11 @@ export default defineNuxtConfig({
   build: {
     transpile: ["form-data", "@vuepic/vue-datepicker"],
   },
+  imports: {
+    dirs: [
+      '~/composables',
+    ]
+  },
   compatibilityDate: "2025-05-15",
   devtools: {
     enabled: true,

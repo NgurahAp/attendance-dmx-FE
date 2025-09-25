@@ -40,7 +40,7 @@
         <template v-else>
           <button
             @click="retakePhoto"
-            class="px-4 py-2 bg-yellow-500 text-white rounded-lg font-bold"
+            class="px-4 py-2 bg-red text-white rounded-lg font-bold"
           >
             Retake
           </button>
