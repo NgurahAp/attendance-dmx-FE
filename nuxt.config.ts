@@ -3,8 +3,8 @@ export default defineNuxtConfig({
   plugins: ["~/plugins/axios.js"],
   runtimeConfig: {
     public: {
-      apiBase: process.env.API_BASE_URL
-      // apiBase: "https://attendance-back-5qwk.onrender.com/api",
+      // apiBase: process.env.API_BASE_URL
+      apiBase: "https://attendance-back-5qwk.onrender.com/api",
     },
   },
   // Fix untuk FormData error
