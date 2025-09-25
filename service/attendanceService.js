@@ -5,7 +5,15 @@ export class AttendanceService {
 
   async postAttendance(organizationMemberId, request) {
     try {
-      const response = await this.api.post(`/attendance/${organizationMemberId}`, request);
+      const response = await this.api.post(
+        `/attendance/${organizationMemberId}`,
+        request,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
       return {
         success: true,
         data: response.data,
@@ -34,7 +42,10 @@ export class AttendanceService {
 
   async updateAttendance(organizationMemberId, formData) {
     try {
-      const response = await this.api.put(`/admin/attendance/${organizationMemberId}`, formData);
+      const response = await this.api.put(
+        `/admin/attendance/${organizationMemberId}`,
+        formData
+      );
       return {
         success: true,
         data: response.data,
