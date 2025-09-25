@@ -13,10 +13,8 @@
     <div v-else-if="status === 'success'">
         <div
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
-            <UserAvatar
-                :first-name="dashboard.user.first_name"
-                :last-name="dashboard.user.last_name"
-                :avatar="avatarUrl"/>
+            <UserAvatar :first-name="dashboard.user.first_name" :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl" />
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -53,7 +51,7 @@
                 :class="getRingColor()">
                 <div class="center size-[213px] rounded-full border-4 border-opacity-[0.09]" :class="getRingColor()">
                     <div class="center flex-col size-[159px] rounded-full text-white text-center cursor-pointer"
-                        :class="getButtonColor()" :disabled="attendanceLoading" @click="handleClockToggle">
+                        :class="getButtonColor()" :disabled="attendanceLoading" @click="openCamera">
                         <div class="text-16 font-bold">
                             {{ getLoadingText() }}
                         </div>
@@ -138,6 +136,8 @@
     <!-- Modal Clock Out -->
     <ModalClockOut :show="showClockOutModal" :remaining-time="getRemainingTime()" :loading="attendanceLoading"
         @close="showClockOutModal = false" @confirm="handleConfirmClockOut" />
+
+    <ModalCamera :show="showCamera" @close="showCamera = false" @captured="handleCapturedPhoto" />
 </template>
 
 <script setup>
@@ -155,6 +155,16 @@ const message = ref('')
 const dashboard = ref(null);
 const attendanceLoading = ref(false);
 const showClockOutModal = ref(false);
+const showCamera = ref(false)
+
+const openCamera = () => {
+    if (attendanceLoading.value) return
+    showCamera.value = true
+}
+
+const handleCapturedPhoto = (photoData) => {
+    console.log("Captured photo:", photoData)
+}
 
 const assetBaseUrl = import.meta.env.API_ASSETS_URL;
 
