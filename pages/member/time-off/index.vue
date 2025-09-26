@@ -10,12 +10,11 @@
     </div>
 
     <div v-else-if="status === 'success'">
-        <div
-            class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
-            <UserAvatar
-                :first-name="dashboard.user.first_name"
-                :last-name="dashboard.user.last_name"
-                :avatar="avatarUrl"/>
+        <NuxtLink
+            to="/member/setting"
+            class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
+            <UserAvatar :first-name="dashboard.user.first_name" :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl" />
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -35,7 +34,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </NuxtLink>
 
         <div class="text-14 font-semibold mb-[21px]">
             Time Off History

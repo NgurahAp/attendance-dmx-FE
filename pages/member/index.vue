@@ -11,7 +11,8 @@
 
     <!-- Success State -->
     <div v-else-if="status === 'success'">
-        <div
+        <NuxtLink
+            to="/member/setting"
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
             <UserAvatar :first-name="dashboard.user.first_name" :last-name="dashboard.user.last_name"
                 :avatar="avatarUrl" />
@@ -34,7 +35,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </NuxtLink>
         <div class="text-center text-gray-300 text-12 mb-[35px]">
             <div class="font-medium">
                 Work Hour
@@ -126,10 +127,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="mx-auto text-16 text-center font-bold mt-5 p-2 w-[100px] border-2 border-red text-red rounded-lg cursor-pointer"
-            @click="logout">
-            Log Out
         </div>
     </div>
 
@@ -536,15 +533,6 @@ const fetchMemberDashboard = async () => {
         status.value = 'error';
         message.value = err.message || 'An error occurred while loading the dashboard';
     }
-}
-
-const logout = () => {
-    const token = useCookie('auth-token');
-    const memberToken = useCookie('member-token')
-    token.value = null;
-    memberToken.value = null;
-
-    return navigateTo('/login');
 }
 
 onMounted(() => {
