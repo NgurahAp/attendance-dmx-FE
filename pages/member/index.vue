@@ -128,10 +128,6 @@
                 </div>
             </div>
         </div>
-        <div class="mx-auto text-16 text-center font-bold mt-5 p-2 w-[100px] border-2 border-red text-red rounded-lg cursor-pointer"
-            @click="logout">
-            Log Out
-        </div>
     </div>
 
     <!-- Modal Clock Out -->
@@ -537,15 +533,6 @@ const fetchMemberDashboard = async () => {
         status.value = 'error';
         message.value = err.message || 'An error occurred while loading the dashboard';
     }
-}
-
-const logout = () => {
-    const token = useCookie('auth-token');
-    const memberToken = useCookie('member-token')
-    token.value = null;
-    memberToken.value = null;
-
-    return navigateTo('/login');
 }
 
 onMounted(() => {

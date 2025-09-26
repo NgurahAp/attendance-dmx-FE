@@ -14,8 +14,7 @@
     <!-- Menu Items -->
     <div class="py-4">
       <!-- Personal Info -->
-      <div class="flex items-center px-6 py-4 cursor-pointer"
-        @click="navigateToPersonalInfo">
+      <div class="flex items-center px-6 py-4 cursor-pointer" @click="navigateToPersonalInfo">
         <div class="w-5 h-5 mr-4 flex-shrink-0">
           <img src="/public/icons/users.svg" alt="Personal Info">
         </div>
@@ -23,20 +22,18 @@
       </div>
 
       <!-- Change Password -->
-      <div class="flex items-center px-6 py-4 cursor-pointer"
-        @click="navigateToChangePassword">
+      <div class="flex items-center px-6 py-4 cursor-pointer" @click="navigateToChangePassword">
         <div class="w-5 h-5 mr-4 flex-shrink-0">
-            <img src="/public/icons/eye.svg" alt="Password">
+          <img src="/public/icons/eye.svg" alt="Password">
         </div>
         <span class="text-14 text-gray-600">Change Password</span>
       </div>
     </div>
 
     <!-- Sign Out -->
-    <div class="flex items-center absolute bottom-12 px-6 cursor-pointer"
-      @click="handleLogout">
+    <div class="flex items-center absolute bottom-12 px-6 cursor-pointer" @click="handleLogout">
       <div class="w-5 h-5 mr-4 flex-shrink-0">
-          <img src="/public/icons/sign-out.svg" alt="Sign Out">
+        <img src="/public/icons/sign-out.svg" alt="Sign Out">
       </div>
       <span class="text-14 text-gray-600">Sign Out</span>
     </div>
@@ -53,10 +50,12 @@ const navigateToChangePassword = () => {
 }
 
 const handleLogout = () => {
-  console.log('Logging out...')
   const token = useCookie('auth-token');
   const memberToken = useCookie('member-token')
   token.value = null;
   memberToken.value = null;
+
+  return navigateTo('/login');
+
 }
 </script>
