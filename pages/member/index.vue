@@ -11,7 +11,8 @@
 
     <!-- Success State -->
     <div v-else-if="status === 'success'">
-        <div
+        <NuxtLink
+            to="/member/setting"
             class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
             <UserAvatar :first-name="dashboard.user.first_name" :last-name="dashboard.user.last_name"
                 :avatar="avatarUrl" />
@@ -34,7 +35,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </NuxtLink>
         <div class="text-center text-gray-300 text-12 mb-[35px]">
             <div class="font-medium">
                 Work Hour
