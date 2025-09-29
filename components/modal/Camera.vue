@@ -1,7 +1,7 @@
 <template>
   <div v-if="show" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
     <div class="bg-white p-4 rounded-lg w-[90%] max-w-md relative">
-      <!-- Kamera -->
+
       <video
         v-if="!capturedPhoto"
         ref="videoRef"
@@ -10,7 +10,6 @@
         class="w-full rounded-lg"
       ></video>
 
-      <!-- Preview Foto -->
       <img
         v-else
         :src="capturedPhoto"
@@ -18,12 +17,10 @@
         class="w-full rounded-lg"
       />
 
-      <!-- Tombol -->
       <div class="flex justify-between mt-4">
-        <!-- Kalau belum foto -->
         <template v-if="!capturedPhoto">
           <button
-            @click="capturePhoto"
+            @click="handleCapture"
             class="px-4 py-2 bg-teal-600 text-black rounded-lg font-bold"
           >
             Capture
@@ -36,7 +33,6 @@
           </button>
         </template>
 
-        <!-- Kalau sudah foto -->
         <template v-else>
           <button
             @click="retakePhoto"
@@ -45,7 +41,7 @@
             Retake
           </button>
           <button
-            @click="confirmPhoto"
+            @click="handleConfirm"
             class="px-4 py-2 bg-teal-600 text-black rounded-lg font-bold"
           >
             Confirm
@@ -57,83 +53,48 @@
 </template>
 
 <script setup>
-import { ref, watch, onBeforeUnmount } from "vue";
+import { watch } from 'vue'
+import { useCamera } from '~/composables/useCamera'
 
 const props = defineProps({
   show: Boolean,
-});
+})
 
-const emit = defineEmits(["close", "captured"]);
+const emit = defineEmits(['close', 'captured'])
 
-const videoRef = ref(null);
-let stream = null;
-const capturedPhoto = ref(null);
+const {
+  videoRef,
+  capturedPhoto,
+  startCamera,
+  capturePhoto,
+  retakePhoto,
+  resetCamera
+} = useCamera()
 
-// Start/stop camera
 watch(
   () => props.show,
   async (val) => {
     if (val) {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        if (videoRef.value) {
-          videoRef.value.srcObject = stream;
-        }
-      } catch (err) {
-        console.error("Camera access error:", err);
-      }
+      await startCamera()
     } else {
-      stopStream();
-      capturedPhoto.value = null;
+      resetCamera()
     }
   }
-);
+)
 
-const capturePhoto = () => {
-  if (!videoRef.value) return;
-  const video = videoRef.value;
-  const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0);
-  capturedPhoto.value = canvas.toDataURL("image/png");
-  stopStream();
-};
+const handleCapture = () => {
+  capturePhoto()
+}
 
-const retakePhoto = async () => {
-  capturedPhoto.value = null;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: true });
-    if (videoRef.value) {
-      videoRef.value.srcObject = stream;
-    }
-  } catch (err) {
-    console.error("Retake camera error:", err);
-  }
-};
-
-const confirmPhoto = () => {
+const handleConfirm = () => {
   if (capturedPhoto.value) {
-    emit("captured", capturedPhoto.value);
+    emit('captured', capturedPhoto.value)
   }
-  handleClose();
-};
+  handleClose()
+}
 
 const handleClose = () => {
-  emit("close");
-  capturedPhoto.value = null;
-  stopStream();
-};
-
-const stopStream = () => {
-  if (stream) {
-    stream.getTracks().forEach((track) => track.stop());
-    stream = null;
-  }
-};
-
-onBeforeUnmount(() => {
-  stopStream();
-});
+  emit('close')
+  resetCamera()
+}
 </script>
