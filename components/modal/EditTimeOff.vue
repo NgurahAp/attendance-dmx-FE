@@ -8,7 +8,11 @@
                     Edit Time Off
                 </div>
                 <div class="w-full flex items-center p-6 mb-8 border border-gray-100 rounded-2xl text-14">
-                    <div class="flex-shrink-0 size-8 bg-black rounded-full mr-4"></div>
+                    <UserAvatar 
+                        :first-name="employee.organization_member.user.userDetails.first_name" 
+                        :last-name="employee.organization_member.user.userDetails.last_name"
+                        :size="`text-14 size-10 mr-4`" 
+                    />
                     <div class="font-medium">
                         <div class="text-16">
                             {{ employee.organization_member.user.userDetails.first_name }}
@@ -53,6 +57,8 @@
 
 <script setup>
 import { useTimeOffService } from '~/service/timeoffService'
+
+const toast = useToast()
 
 const timeoffService = useTimeOffService()
 
@@ -108,15 +114,15 @@ const handleAction = async (action, reason = null) => {
         const response = await timeoffService.updateTimeOff(props.employee.id, payload)
 
         if (response.success) {
-            alert(`Time off ${action} successfully!`)
+            toast.success({ title: `Time off ${action} successfully!` })
             emit('updated')
             closeModal()
         } else {
-            alert(response.message || `Failed to ${action} time off`)
+            toast.error({ title: response.message || `Failed to ${action} time off` })
         }
     } catch (error) {
         console.error(`${action} time off error:`, error)
-        alert(error.message || 'An error occurred while updating')
+        toast.error({ title: 'An unexpected error occurred. Please try again.' })
     } finally {
         isProcessing.value = false
     }

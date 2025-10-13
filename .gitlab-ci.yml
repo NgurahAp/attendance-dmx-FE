@@ -1,0 +1,19 @@
+stages:
+  - release
+
+deploy-main:
+  stage: release
+  script:
+    - cd /var/www/html/attendance-front
+    - cp -f $ENV .env
+    - git config pull.rebase false
+    - git pull origin main
+    - rm package-lock.json || true
+    - npm install
+    - pm2 restart attendance-front --update-env
+  only:
+    - main
+  tags:
+    - shell
+    - private
+    - beta

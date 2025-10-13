@@ -101,6 +101,8 @@ import * as yup from 'yup'
 import { useOrganizationService } from '~/service/organizationService'
 import { useTimeOffService } from '~/service/timeoffService'
 
+const toast = useToast()
+
 const organizationService = useOrganizationService()
 const timeoffService = useTimeOffService()
 
@@ -180,12 +182,25 @@ const onSubmitOrganization = handleSubmit(async (formValues) => {
         }
 
         const formData = new FormData()
-        formData.append('name', formValues.name)
-        formData.append('long', formValues.longitude)
-        formData.append('lat', formValues.latitude)
-        formData.append('start_hours', formValues.start_hours)
-        formData.append('end_hours', formValues.end_hours)
-        formData.append('cut_off_date', formValues.cut_off_date)
+
+        if (formValues.name) {
+            formData.append('name', formValues.name)
+        }
+        if (formValues.longitude) {
+            formData.append('long', formValues.longitude)
+        }
+        if (formValues.latitude) {
+            formData.append('lat', formValues.latitude)
+        }
+        if (formValues.start_hours) {
+            formData.append('start_hours', formValues.start_hours)
+        }
+        if (formValues.end_hours) {
+            formData.append('end_hours', formValues.end_hours)
+        }
+        if (formValues.cut_off_date) {
+            formData.append('cut_off_date', formValues.cut_off_date)
+        }
         if (formValues.logo) {
             formData.append('logo', formValues.logo)
         }
@@ -197,15 +212,18 @@ const onSubmitOrganization = handleSubmit(async (formValues) => {
 
         if (result.success) {
             successMessage.value = 'Organization updated successfully!'
+            toast.success({ title: 'Organization updated successfully!' })
             await fetchOrganizationData()
 
             localStorage.setItem('organization-data', JSON.stringify(orgData.value))
             window.dispatchEvent(new Event('storage'))
         } else {
             errorMessage.value = result.message || 'Failed to update organization.'
+            toast.error({ title: errorMessage.value })
         }
     } catch (error) {
         errorMessage.value = error.message || 'Unexpected error occurred.'
+        toast.error({ title: "An unexpected error occurred. Please try again." })
     } finally {
         isSubmittingOrg.value = false
     }

@@ -90,6 +90,8 @@ import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 import { useOrganizationService } from '~/service/organizationService';
 
+const toast = useToast()
+
 const organizationService = useOrganizationService();
 const router = useRouter();
 const config = useRuntimeConfig()
@@ -174,15 +176,18 @@ const onSubmit = handleSubmit(async (formValues) => {
 
         if (result.success) {
             successMessage.value = result.message || 'Organization updated successfully!';
+            toast.success({ title: "Organization updated successfully" });
             setTimeout(() => {
                 router.push('/admin/dashboard');
             }, 2000);
         } else {
             errorMessage.value = result.message || 'Failed to update organization. Please try again.';
+            toast.error({ title: errorMessage.value });
         }
     } catch (error) {
         console.error('Update organization error:', error)
         errorMessage.value = 'An unexpected error occurred. Please try again.';
+        toast.error({ title: errorMessage.value });
     } finally {
         isSubmitting.value = false;
     }

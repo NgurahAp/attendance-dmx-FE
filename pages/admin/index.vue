@@ -60,6 +60,8 @@
     import * as yup from 'yup';
     import { useAuthService } from '~/service/authService';
 
+    const toast = useToast()
+
     const router = useRouter();
     const isSubmitting = ref(false);
     const errorMessage = ref('');
@@ -99,6 +101,8 @@
                     const memberToken = useCookie('member-token');
                     memberToken.value = null;
 
+                    toast.success({ title: 'Login successful!' });
+
                     if (!organization.start_hours) {
                         await navigateTo('/admin/dashboard/invite-member')
                     } else {
@@ -114,15 +118,19 @@
                     const adminToken = useCookie('admin-token');
                     adminToken.value = null;
 
+                    toast.success({ title: 'Login successful!' });
+
                     await navigateTo('/member')
                 }
             } else {
                 console.error(result.error);
                 errorMessage.value = result.message;
+                toast.error({ title: result.message });
             }
         } catch (error) {
             console.error(error);
             errorMessage.value = 'An unexpected error occurred. Please try again.'
+            toast.error({ title: errorMessage.value });
         } finally {
             isSubmitting.value = false
         }

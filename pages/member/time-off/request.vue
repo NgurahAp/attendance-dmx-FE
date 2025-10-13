@@ -50,8 +50,7 @@
                     <VueDatePicker 
                         v-model="field.value" 
                         :name="field.name"
-                        :enable-time-picker="false" 
-                        utc
+                        :enable-time-picker="false"
                         @update:model-value="field.onChange"
                     />
                     <div v-if="errorMessage" class="text-red text-12 mt-1">
@@ -117,6 +116,8 @@ import * as yup from 'yup';
 import { useDashboardService } from '~/service/dashboardService';
 import { useTimeOffService } from '~/service/timeoffService';
 
+const toast = useToast()
+
 const dashboardService = useDashboardService();
 const timeoffService = useTimeOffService();
 
@@ -158,19 +159,27 @@ const validationSchema = yup.object({
         })
 });
 
-const getTrimmedDate = (value) => {
-    if (!value) return null;
-
-    if (typeof value === 'string') {
-        return value.split('T')[0];
-    }
-
-    if (value instanceof Date) {
-        return value.toISOString().split('T')[0];
-    }
-
-    return null;
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 };
+
+// const getTrimmedDate = (value) => {
+//     if (!value) return null;
+
+//     if (typeof value === 'string') {
+//         return value.split('T')[0];
+//     }
+
+//     if (value instanceof Date) {
+//         return formatDateLocal(value);
+//     }
+
+//     return null;
+// };
 
 const onSubmit = async (values) => {
     try {
@@ -178,7 +187,7 @@ const onSubmit = async (values) => {
         errorMessage.value = '';
         successMessage.value = '';
 
-        const trimmedDate = getTrimmedDate(values.date);
+        const trimmedDate = formatDateLocal(values.date);
 
         const result = await timeoffService.requestTimeOff(dashboard.value.organization.id, {
             type: 'paid_leave',
@@ -188,14 +197,16 @@ const onSubmit = async (values) => {
         });
 
         if (result.success) {
-            successMessage.value = result.message || 'Request time off success!';
+            toast.success({ title: 'Request time off success!' });
             await navigateTo('/member/time-off')
         } else {
             errorMessage.value = result.message || 'Failed to request time off. Please try again.';
+            toast.error({ title: errorMessage.value });
         }
     } catch (error) {
         console.error('Request time off error:', error);
         errorMessage.value = 'An unexpected error occurred. Please try again.';
+        toast.error({ title: errorMessage.value });
     } finally {
         isSubmitting.value = false;
     }

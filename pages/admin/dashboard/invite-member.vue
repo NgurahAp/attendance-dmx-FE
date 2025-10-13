@@ -86,6 +86,8 @@ import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 import { useOrganizationService } from '~/service/organizationService';
 
+const toast = useToast()
+
 const router = useRouter();
 const organizationService = useOrganizationService();
 
@@ -189,16 +191,19 @@ const onSubmit = handleSubmit(async (formValues) => {
 
         if (result.success) {
             successMessage.value = result.message || 'Members invited successfully!';
+            toast.success({ title: "Members invited successfully" });
 
             setTimeout(() => {
                 router.push('/admin/dashboard/update-organization');
             }, 2000)
         } else {
             errorMessage.value = result.message || 'Failed to invite members. Please try again.';
+            toast.error({ title: errorMessage.value });
         }
     } catch (error) {
         console.error('Invite members error:', error);
         errorMessage.value = 'An unexpected error occurred. Please try again.'
+        toast.error({ title: errorMessage.value });
     } finally {
         isSubmitting.value = false
     }

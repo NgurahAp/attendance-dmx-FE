@@ -30,21 +30,27 @@
             </div>
             <div class="ml-auto">
                 <div class="center border border-gray-100 rounded-lg">
-                    <button @click="prevDay" class="p-[10px]">
+                    <button @click="prevMonth" class="p-[10px]">
                         <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
                     </button>
-                    <VueDatePicker v-model="dateRange" :enable-time-picker="false" :clearable="false"
-                        :format="datePickerFormat" utc range />
-                    <button @click="nextDay" class="p-[10px]">
+                    <VueDatePicker v-model="dateRange" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" range month-picker />
+                    <button @click="nextMonth" class="p-[10px]">
                         <img src="/public/icons/angle-right-gray.svg">
                     </button>
                 </div>
+                <div v-if="dateRangeError" class="text-red-500 text-10 mt-2 text-center max-w-64">
+                    {{ dateRangeError }}
+                </div>
             </div>
         </div>
-        <div class="mb-12 grid grid-cols-4 gap-7">
-            <div class="px-6 pt-4 pb-8 border border-gray-100 rounded-2xl">
+        <div class="mb-12 flex gap-7">
+            <div class="px-6 pt-4 pb-8 border border-gray-100 rounded-2xl min-w-72">
                 <div class="flex items-center mb-6 gap-4">
-                    <div class="size-8 rounded-full bg-black"></div>
+                    <UserAvatar 
+                        :first-name="dashboard.user.first_name" 
+                        :last-name="dashboard.user.last_name"
+                        :size="`text-12 size-8`" 
+                    />
                     <div class="font-medium">
                         <div class="mb-1">
                             {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -166,7 +172,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-span-3">
+            <div class="flex-1">
                 <div class="py-6 mb-6 border border-gray-100 rounded-2xl">
                     <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
                         <div class="w-1/4">
@@ -250,6 +256,7 @@ const route = useRoute()
 
 const status = ref('loading')
 const message = ref('')
+const dateRangeError = ref('')
 const orgData = ref(null);
 const dashboard = ref(null)
 const today = new Date()
@@ -258,6 +265,7 @@ const end_date = ref(new Date(today.getFullYear(), today.getMonth() + 1, 0))
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
+const hasUserChangedDate = ref(false)
 
 const organizationMemberId = computed(() => route.params.memberId)
 
@@ -266,14 +274,84 @@ const organizationId = computed(() => {
 });
 
 const dateRange = computed({
-    get: () => [start_date.value, end_date.value],
+    get: () => {
+        // Convert Date objects to month picker format for display
+        if (start_date.value && end_date.value) {
+            return [
+                { month: start_date.value.getMonth(), year: start_date.value.getFullYear() },
+                { month: end_date.value.getMonth(), year: end_date.value.getFullYear() }
+            ]
+        }
+        return [start_date.value, end_date.value]
+    },
     set: (val) => {
-        if (Array.isArray(val)) {
-            start_date.value = val[0] || null
-            end_date.value = val[1] || null
+        if (Array.isArray(val) && val.length === 2) {
+            const startVal = val[0]
+            const endVal = val[1]
+
+            let startMonth, startYear, endMonth, endYear
+
+            // Extract month and year from the selected values
+            if (startVal) {
+                if (startVal instanceof Date) {
+                    startMonth = startVal.getMonth()
+                    startYear = startVal.getFullYear()
+                } else if (typeof startVal === 'object' && startVal.month !== undefined && startVal.year !== undefined) {
+                    startMonth = startVal.month
+                    startYear = startVal.year
+                }
+            }
+
+            if (endVal) {
+                if (endVal instanceof Date) {
+                    endMonth = endVal.getMonth()
+                    endYear = endVal.getFullYear()
+                } else if (typeof endVal === 'object' && endVal.month !== undefined && endVal.year !== undefined) {
+                    endMonth = endVal.month
+                    endYear = endVal.year
+                }
+            }
+
+            // Validation: Check if same month and year
+            if (startMonth !== undefined && startYear !== undefined && endMonth !== undefined && endYear !== undefined) {
+                // Clear previous error
+                dateRangeError.value = ''
+
+                if (startYear === endYear && startMonth === endMonth) {
+                    dateRangeError.value = 'Start and end month cannot be the same. Please select different months.'
+                    return
+                }
+
+                // Validation: Check if end month is before start month
+                const startDate = new Date(startYear, startMonth)
+                const endDate = new Date(endYear, endMonth)
+
+                if (endDate < startDate) {
+                    dateRangeError.value = 'End month must be after start month.'
+                    return
+                }
+
+                const cutOffDate = dashboard.value?.organization?.cut_off_date || 25
+
+                // Set start date to (cutOffDate + 1) of the start month
+                const calculatedStartDate = new Date(startYear, startMonth, cutOffDate + 1)
+
+                // Set end date to cutOffDate of the end month  
+                const calculatedEndDate = new Date(endYear, endMonth, cutOffDate)
+
+                // Final validation: ensure end_date > start_date
+                if (calculatedEndDate <= calculatedStartDate) {
+                    dateRangeError.value = 'The selected date range is invalid. Please choose a wider range.'
+                    return
+                }
+
+                start_date.value = calculatedStartDate
+                end_date.value = calculatedEndDate
+            }
         }
     }
 })
+
 
 const getMemberStats = computed(() => {
     const stats = dashboard.value.user.statusBreakdown
@@ -350,29 +428,37 @@ const getMemberProgressBar = computed(() => {
     }
 })
 
-const prevDay = () => {
-    if (start_date.value) {
-        const d = new Date(start_date.value)
-        d.setDate(d.getDate() - 1)
-        start_date.value = d
-    }
-    if (end_date.value) {
-        const d = new Date(end_date.value)
-        d.setDate(d.getDate() - 1)
-        end_date.value = d
+const prevMonth = () => {
+    if (start_date.value && end_date.value) {
+        dateRangeError.value = '' // Clear error
+        const cutOffDate = dashboard.value?.organization?.cut_off_date || 25
+
+        const startD = new Date(start_date.value)
+        const endD = new Date(end_date.value)
+
+        startD.setMonth(startD.getMonth() - 1)
+        endD.setMonth(endD.getMonth() - 1)
+
+        // Apply cut-off date logic
+        start_date.value = new Date(startD.getFullYear(), startD.getMonth(), cutOffDate + 1)
+        end_date.value = new Date(endD.getFullYear(), endD.getMonth(), cutOffDate)
     }
 }
 
-const nextDay = () => {
-    if (start_date.value) {
-        const d = new Date(start_date.value)
-        d.setDate(d.getDate() + 1)
-        start_date.value = d
-    }
-    if (end_date.value) {
-        const d = new Date(end_date.value)
-        d.setDate(d.getDate() + 1)
-        end_date.value = d
+const nextMonth = () => {
+    if (start_date.value && end_date.value) {
+        dateRangeError.value = '' // Clear error
+        const cutOffDate = dashboard.value?.organization?.cut_off_date || 25
+
+        const startD = new Date(start_date.value)
+        const endD = new Date(end_date.value)
+
+        startD.setMonth(startD.getMonth() + 1)
+        endD.setMonth(endD.getMonth() + 1)
+
+        // Apply cut-off date logic
+        start_date.value = new Date(startD.getFullYear(), startD.getMonth(), cutOffDate + 1)
+        end_date.value = new Date(endD.getFullYear(), endD.getMonth(), cutOffDate)
     }
 }
 
@@ -401,11 +487,55 @@ const datePickerFormat = (date) => {
     if (Array.isArray(date)) {
         const [start, end] = date
         if (!start || !end) return ''
-        const options1 = { day: '2-digit', month: 'short' }
-        const options2 = { day: '2-digit', month: 'short', year: 'numeric' }
-        return `${start.toLocaleDateString('en-GB', options1)} - ${end.toLocaleDateString('en-GB', options2)}`
+
+        // Handle month picker object format
+        let startMonth, startYear, endMonth, endYear
+
+        if (typeof start === 'object' && start.month !== undefined) {
+            startMonth = start.month
+            startYear = start.year
+        } else if (start instanceof Date) {
+            startMonth = start.getMonth()
+            startYear = start.getFullYear()
+        } else {
+            return ''
+        }
+
+        if (typeof end === 'object' && end.month !== undefined) {
+            endMonth = end.month
+            endYear = end.year
+        } else if (end instanceof Date) {
+            endMonth = end.getMonth()
+            endYear = end.getFullYear()
+        } else {
+            return ''
+        }
+
+        const formatMonthYear = (month, year) => {
+            const date = new Date(year, month, 1);
+            return date.toLocaleString('en', { month: 'short', year: 'numeric' });
+        };
+
+        return `${formatMonthYear(startMonth, startYear)} - ${formatMonthYear(endMonth, endYear)}`;
     }
     return date.toLocaleDateString('en-GB')
+}
+
+const getCutOffDateRange = (cutOffDate) => {
+    const today = new Date()
+    let start, end
+
+    if (cutOffDate <= today.getDate()) {
+        // Current month period: cutoff of current month to cutoff of next month
+        start = new Date(today.getFullYear(), today.getMonth(), cutOffDate + 1)
+        end = new Date(today.getFullYear(), today.getMonth() + 1, cutOffDate)
+    } else {
+        // Previous month period: cutoff of previous month to cutoff of current month
+        start = new Date(today.getFullYear(), today.getMonth() - 1, cutOffDate + 1)
+        end = new Date(today.getFullYear(), today.getMonth(), cutOffDate)
+    }
+
+    return { start, end }
 }
 
 const formatTimeOffType = (type) => {
@@ -419,11 +549,19 @@ const formatTime = (timeString) => {
     return `${hours}:${minutes}`;
 };
 
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
 const calculateWorkDuration = (start, end) => {
     if (!start || !end) return '0h 0m';
     const [startH, startM] = start.split(':').map(Number)
     const [endH, endM] = end.split(':').map(Number)
-    const durationMinutes = (endH * 60 + endM) - (startH * 60 - startM)
+    const durationMinutes = (endH * 60 + endM) - (startH * 60 + startM)
     const hours = Math.floor(durationMinutes / 60)
     const minutes = durationMinutes % 60
     return `${hours}h ${minutes}m`
@@ -436,13 +574,19 @@ const fetchEmployeeDetailReport = async (page = 1) => {
             organizationMemberId.value,
             page,
             pageSize.value,
-            start_date.value,
-            end_date.value,
+            formatDateLocal(start_date.value),
+            formatDateLocal(end_date.value),
         )
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
+
+            if (!hasUserChangedDate.value && dashboard.value.organization?.cut_off_date) {
+                const { start, end } = getCutOffDateRange(dashboard.value.organization.cut_off_date)
+                start_date.value = start
+                end_date.value = end
+            }
+
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
             status.value = 'success'
@@ -478,8 +622,8 @@ const exportEmployeeReport = async () => {
             const link = document.createElement('a');
             link.href = url;
 
-            const start = start_date.value.toISOString().slice(0, 10);
-            const end = end_date.value.toISOString().slice(0, 10);
+            const start = formatDateLocal(start_date.value);
+            const end = formatDateLocal(end_date.value);
             link.setAttribute('download', `employee_report_${start}_${end}.xlsx`);
 
             document.body.appendChild(link);
@@ -496,9 +640,10 @@ const exportEmployeeReport = async () => {
     }
 };
 
-watch(dateRange, () => {
-    fetchEmployeeDetailReport(currentPage.value);
-});
+watch([start_date, end_date], () => {
+    hasUserChangedDate.value = true
+    fetchEmployeeDetailReport(currentPage.value)
+}, { immediate: false })
 
 onMounted(() => {
     const stored = localStorage.getItem('organization-data');
@@ -524,13 +669,48 @@ definePageMeta({
 </script>
 
 <style scoped>
-:deep(.dp__input) {
-    border: 0px !important;
-    padding: 16px 0px 16px 24px;
-    text-align: center;
-}
+    :deep(.dp__input_wrap) {
+        display: flex !important;
+        align-items: center !important;
+        flex-direction: row-reverse !important;
+        padding: 16px 14px !important;
+        border-radius: 8px !important;
+        width: fit-content !important;
+        position: static !important;
+    }
 
-:deep(.dp__input_icons) {
-    padding: 6px 12px;
-}
+    :deep(.dp__input_icons) {
+        order: -1 !important;
+        position: static !important;
+        display: flex !important;
+        margin-right: 8px !important;
+        margin-left: 0 !important;
+        flex-shrink: 0 !important;
+        padding: 0 !important;
+    }
+
+    :deep(.dp__input_icon) {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+    }
+
+    :deep(.dp__input) {
+        text-align: center !important;
+        border: none !important;
+        outline: none !important;
+        padding: 0 !important;
+        padding-left: 10px !important;
+        margin: 0 !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        font-family: 'Radio Canada' !important;
+        width: fit-content !important;
+    }
 </style>

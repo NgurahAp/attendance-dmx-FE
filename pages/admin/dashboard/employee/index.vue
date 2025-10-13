@@ -41,46 +41,61 @@
                 </div>
             </div>
         </div>
-        <div class="px-12 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
-                <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
-                    <div class="size-8 rounded-full bg-black"></div>
-                    <div class="font-medium">
-                        <div>
-                            {{ item.first_name }} {{ item.last_name }}
+
+        <EmptyStateMember 
+            v-if="dashboard.members && dashboard.members.length === 0" 
+            icon-src="/icons/users-black.svg"
+            icon-class="opacity-30 w-9 h-9"
+            title="No Employees Found" 
+            description="There are no employees to display at the moment." 
+        />
+
+        <div v-else>
+            <div class="px-12 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div v-for="(item, index) in dashboard.members" :key="index" class="border border-gray-100 rounded-2xl w-full">
+                    <div class="flex items-center gap-4 px-6 py-4 border-b border-b-gray-75">
+                        <UserAvatar 
+                            :first-name="item.first_name" 
+                            :last-name="item.last_name"
+                            :size="`text-12 size-8`" 
+                        />
+                        <div class="font-medium">
+                            <div>
+                                {{ item.first_name }} {{ item.last_name }}
+                            </div>
+                            <div class="text-14 text-gray-200">
+                                {{ item.position }}
+                            </div>
                         </div>
-                        <div class="text-14 text-gray-200">
-                            {{ item.position }}
+                        <div class="ml-auto">
+                            <NuxtLink :to="`/admin/dashboard/employee/${item.id}`">
+                                <img src="/public/icons/arrow-right.svg" class="ml-auto">
+                            </NuxtLink>
                         </div>
                     </div>
-                    <div class="ml-auto">
-                        <NuxtLink :to="`/admin/dashboard/employee/${item.id}`">
-                            <img src="/public/icons/arrow-right.svg" class="ml-auto">
-                        </NuxtLink>
-                    </div>
-                </div>
-                <div class="flex text-14 font-medium px-6 py-3">
-                    <div class="flex flex-col w-1/2">
-                        <div class="text-gray-200">
-                            ID Number
+                    <div class="flex text-14 font-medium px-6 py-3">
+                        <div class="flex flex-col w-1/2">
+                            <div class="text-gray-200">
+                                ID Number
+                            </div>
+                            <div>
+                                {{ item.id_number || "N/A"}}
+                            </div>
                         </div>
-                        <div>
-                            {{ item.id_number }}
-                        </div>
-                    </div>
-                    <div class="flex flex-col ml-auto w-1/2">
-                        <div class="text-gray-200">
-                            Phone
-                        </div>
-                        <div>
-                            {{ item.phone_number }}
+                        <div class="flex flex-col ml-auto w-1/2">
+                            <div class="text-gray-200">
+                                Phone
+                            </div>
+                            <div>
+                                {{ item.phone_number || "N/A"}}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="px-12">
-            <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchEmployeesDashboard" />
+            <div class="px-12">
+                <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchEmployeesDashboard" />
+            </div>
         </div>
     </template>
 </template>
@@ -116,7 +131,6 @@
             )
 
             if (response.success) {
-                console.log(response.data)
                 dashboard.value = response.data.data
                 totalPages.value = response.data.data.paging.total_pages
                 currentPage.value = response.data.data.paging.page

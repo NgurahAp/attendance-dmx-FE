@@ -10,13 +10,11 @@
     </div>
 
     <div v-else-if="status === 'success'">
-        <div
-            class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[33px] rounded-2xl border flex items-center gap-4">
-            <div class="bg-black rounded-full size-10 center">
-                <div class="text-12 text-white font-bold">
-                    {{ acronym(dashboard.user.first_name, dashboard.user.last_name) }}
-                </div>
-            </div>
+        <NuxtLink
+            to="/member/setting"
+            class="w-full h-[72px] py-[16px] pl-[16px] pr-5 mt-[72px] mb-[27px] rounded-2xl border flex items-center gap-4">
+            <UserAvatar :first-name="dashboard.user.first_name" :last-name="dashboard.user.last_name"
+                :avatar="avatarUrl" />
             <div>
                 <div class="text-14 font-medium">
                     {{ dashboard.user.first_name }} {{ dashboard.user.last_name }}
@@ -36,53 +34,66 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </NuxtLink>
         <div class="text-14 font-semibold mb-[21px]">
             Sick Leave History
         </div>
-        <div v-for="(item, index) in timeOffHistory.data" :key="index" @click="handleCardClick(item)"
-            class="w-full border-b border-b-gray-100 pt-4 pb-6"
-            :class="{ 'cursor-pointer': item.status === 'rejected' }">
-            <div class="flex justify-between mb-[10px]">
-                <div class="text-14 font-semibold">
-                    {{ formatRangeDates(item.range_dates) }}
-                </div>
-                <div class="text-14 font-semibold capitalize" :class="getStatusClass(item.status)">
-                    {{ item.status }}
-                </div>
-            </div>
-            <div class="text-12 text-gray-300 mb-6">
-                {{ item.note }}
-            </div>
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-10 font-medium text-gray-300">
-                        Requested
+
+        <EmptyStateMember 
+            v-if="timeOffHistory.data && timeOffHistory.data.length === 0" 
+            icon-src="/icons/stethoscope.svg"
+            title="No sick leave History"
+            description="You haven't requested any sick leave yet. Start by creating your first sick leave request." 
+        />
+
+        <div v-else>
+            <div v-for="(item, index) in timeOffHistory.data" :key="index" @click="handleCardClick(item)"
+                class="w-full border-b border-b-gray-100 pt-4 pb-6"
+                :class="{ 'cursor-pointer': item.status === 'rejected' }">
+                <div class="flex justify-between mb-[10px]">
+                    <div class="text-14 font-semibold">
+                        {{ formatRangeDates(item.range_dates) }}
                     </div>
-                    <div class="text-12">
-                        {{ formatRangeDates(item.created_at, false) }}
-                    </div>
-                </div>
-                <div v-if="item.status !== 'pending'">
-                    <div class="text-10 font-medium text-gray-300 capitalize">
+                    <div class="text-14 font-semibold capitalize" :class="getStatusClass(item.status)">
                         {{ item.status }}
                     </div>
-                    <div class="text-12">
-                        {{ formatRangeDates(item.updated_at, false) }}
-                    </div>
                 </div>
-                <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
-                    <div class="bg-black rounded-full size-4 center">
-                        <div class="text-4 text-white font-bold">
-                            {{ supervisorAcronym('Victor Osman') }}
+                <div class="text-12 text-gray-300 mb-6">
+                    {{ item.note }}
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-10 font-medium text-gray-300">
+                            Requested
+                        </div>
+                        <div class="text-12">
+                            {{ formatRangeDates(item.created_at, false) }}
                         </div>
                     </div>
-                    <div class="text-12">
-                        Victor Osman
+                    <div v-if="item.status !== 'pending'">
+                        <div class="text-10 font-medium text-gray-300 capitalize">
+                            {{ item.status }}
+                        </div>
+                        <div class="text-12">
+                            {{ formatRangeDates(item.updated_at, false) }}
+                        </div>
+                    </div>
+                    <div class="flex gap-2 self-end" v-if="item.status !== 'pending'">
+                        <UserAvatar
+                            :first-name="item.time_off_logs[0].creator.userDetails.first_name"
+                            :last-name="item.time_off_logs[0].creator.userDetails.last_name"
+                            :size="'size-4 text-8'"    
+                        />
+                        <div class="text-12">
+                            {{ item.time_off_logs[0].creator.userDetails.first_name }} {{
+                                item.time_off_logs[0].creator.userDetails.last_name }}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+
+
         <div class="fixed bottom-[130px] w-[342px] mx-auto">
             <NuxtLink to="/member/sick-leave/request" class="mobile-btn-second">
                 Request Sick Leave
@@ -108,14 +119,12 @@ const showModal = ref(false)
 const selectedItem = ref(null)
 const timeOffHistory = ref([])
 
-const acronym = (firstName, lastName) => {
-    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
-};
-
-const supervisorAcronym = (name) => {
-    const names = name.split(' ')
-    return `${names[0].charAt(0).toUpperCase()}${names[1].charAt(0).toUpperCase()}`
-}
+const avatarUrl = computed(() => {
+    if (!dashboard.value || !dashboard.value.user) return null;
+    return dashboard.value.user.avatar
+        ? `${assetBaseUrl}${dashboard.value.user.avatar}`
+        : null;
+});
 
 const formatRangeDates = (dates, withWeekday = true) => {
     const options = { day: '2-digit', month: 'long', year: 'numeric' };

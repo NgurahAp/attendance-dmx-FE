@@ -79,6 +79,8 @@ import * as yup from 'yup'
 
 const timeoffService = useTimeOffService()
 
+const toast = useToast()
+
 const tab = ref('Time Off Policies')
 const status = ref('loading')
 const successMessage = ref('')
@@ -126,11 +128,14 @@ const onSubmitTimeOff = handleSubmit(async (formValues) => {
 
         if (result.success) {
             successMessage.value = 'Time Off Policies created successfully!'
+            toast.success({ title: 'Time Off Policies created successfully!' })
         } else {
             errorMessage.value = result.message || 'Failed to create time off policies.'
+            toast.error({ title: errorMessage.value })
         }
     } catch (error) {
         errorMessage.value = error.message || 'Unexpected error occurred.'
+        toast.error({ title: 'An unexpected error occurred. Please try again.' })
     } finally {
         isSubmittingTimeOff.value = false
     }

@@ -19,7 +19,8 @@
                 <button @click="prevDay" class="p-[10px]">
                     <img src="/public/icons/angle-right-gray.svg" class="rotate-180">
                 </button>
-                <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat" utc />
+                <VueDatePicker v-model="date" :enable-time-picker="false" :clearable="false" :format="datePickerFormat"
+                    utc class="flex-1 min-w-[200px] text-center" />
                 <button @click="nextDay" class="p-[10px]">
                     <img src="/public/icons/angle-right-gray.svg">
                 </button>
@@ -35,13 +36,14 @@
                         Today's Attendance
                     </div>
                 </div>
-                <div class="flex justify-between gap-1">
+                <div class="flex flex-wrap justify-between gap-2 lg:flex-nowrap">
                     <div>
-                        <div class="flex items-center gap-5">
+                        <div class="flex items-center gap-2">
                             <div class="text-32 font-semibold">
                                 {{ getCurrentTime }}
                             </div>
-                            <div class="text-12 text-center font-medium text-gray-300 bg-gray-75 px-2 py-1 rounded-2xl">
+                            <div
+                                class="text-12 text-center text-nowrap font-medium text-gray-300 bg-gray-75 px-2 py-1 rounded-2xl">
                                 {{ handleWorkStatus }}
                             </div>
                         </div>
@@ -51,13 +53,18 @@
                     </div>
                     <div class="center flex-col gap-3">
                         <div class="flex gap-1">
-                            <div v-for="n in progressBarCounts.onSite" :key="`onsite-${n}`" class="w-[6px] h-[49px] rounded bg-teal relative">
-                                <div v-if="n <= progressBarCounts.onSiteLate" class="absolute top-0 w-full h-1/2 bg-orange rounded"></div>
+                            <div v-for="n in progressBarCounts.onSite" :key="`onsite-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-teal relative">
+                                <div v-if="n <= progressBarCounts.onSiteLate"
+                                    class="absolute top-0 w-full h-1/2 bg-orange rounded"></div>
                             </div>
-                            <div v-for="n in progressBarCounts.remote" :key="`remote-${n}`" class="w-[6px] h-[49px] rounded bg-purple relative">
-                                <div v-if="n <= progressBarCounts.remoteLate" class="absolute top-0 w-full h-1/2 bg-orange rounded"></div>
+                            <div v-for="n in progressBarCounts.remote" :key="`remote-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-purple relative">
+                                <div v-if="n <= progressBarCounts.remoteLate"
+                                    class="absolute top-0 w-full h-1/2 bg-orange rounded"></div>
                             </div>
-                            <div v-for="n in progressBarCounts.notAttend" :key="`not-attend-${n}`" class="w-[6px] h-[49px] rounded bg-gray-100"></div>
+                            <div v-for="n in progressBarCounts.notAttend" :key="`not-attend-${n}`"
+                                class="w-[6px] h-[49px] rounded bg-gray-100"></div>
                         </div>
                         <div class="flex gap-8">
                             <div class="center flex-col">
@@ -145,93 +152,92 @@
                 </div>
             </div>
         </div>
-        <div class="border border-gray-100 rounded-2xl py-6 mb-6 overflow-x-auto">
-            <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
-                <div class="w-1/6">
-                    Employee ID
-                </div>
-                <div class="w-1/6">
-                    Name
-                </div>
-                <div class="w-1/6">
-                    Position
-                </div>
-                <div class="w-2/6">
-                    Clock In - Out
-                </div>
-                <div class="w-1/6 text-center">
-                    Status
-                </div>
-            </div>
-            <template v-if="dashboard?.attendance_data?.length > 0">
-                <div v-for="(item, index) in dashboard.attendance_data" :key="index"
-                    class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75"
-                    :class="{ 'opacity-30': !item.attendance?.clock_in }">
-
-                    <div class="w-1/6">
-                        {{ item.id_number }}
-                    </div>
-
-                    <div class="w-1/6 flex gap-3 items-center cursor-pointer" @click="openModal(item)">
-                        <div class="size-8 rounded-full bg-gray-100"></div>
-                        <div>
-                            {{ item.first_name }} {{ item.last_name }}
+        <div class="border border-gray-100 rounded-2xl py-6 mb-6">
+            <div class="overflow-x-auto 2xl:overflow-visible">
+                <div class="min-w-[900px]">
+                    <div class="text-12 font-medium text-gray-300 px-6 pb-6 flex">
+                        <div class="w-1/5">
+                            Employee ID
+                        </div>
+                        <div class="w-1/5">
+                            Name
+                        </div>
+                        <div class="w-1/5">
+                            Position
+                        </div>
+                        <div class="w-1/5">
+                            Clock In - Out
+                        </div>
+                        <div class="w-1/5 text-center">
+                            Status
                         </div>
                     </div>
-
-                    <div class="w-1/6">
-                        {{ item.position || '-' }}
-                    </div>
-
-                    <div class="w-2/6 flex items-center relative">
-                        <template v-if="item.attendance?.clock_in?.time">
-                            <div :class="item.attendance?.clock_in?.status === 'late' ? 'text-orange' : ''">
-                                {{ getClockInTime(item.attendance?.clock_in?.time) }}
+                    <template v-if="dashboard?.attendance_data?.length > 0">
+                        <div v-for="(item, index) in dashboard.attendance_data" :key="index"
+                            class="px-6 py-3 flex items-center text-14 font-medium border-y border-y-gray-75"
+                            :class="{ 'opacity-30': !item.attendance?.clock_in && !item.time_off }">
+                            <div class="w-1/5">
+                                {{ item.id_number || 'N/A' }}
                             </div>
-                            <div class="flex items-center relative mx-2">
-                                <div class="w-[121px] border-t border-gray-200"></div>
-                                <div v-if="item.attendance?.clock_in?.time && item.attendance?.clock_out?.time"
-                                    class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
-                                    {{ calculateWorkDuration(item.attendance.clock_in.time,
-                                        item.attendance.clock_out.time)
-                                    }}
+                            <div class="w-1/5 flex gap-3 items-center cursor-pointer" @click="openModal(item)">
+                                <UserAvatar 
+                                    :first-name="item.first_name" 
+                                    :last-name="item.last_name"
+                                    :size="`text-10 size-6 mr-2`" 
+                                />
+                                <div>
+                                    {{ item.first_name }} {{ item.last_name }}
                                 </div>
                             </div>
-                            <div>
-                                {{ getClockInTime(item.attendance?.clock_out?.time) }}
+                            <div class="w-1/5">
+                                {{ item.position || '-' }}
                             </div>
-                            <div v-if="item?.attendance?.clock_in?.status === 'late'"
-                                class="flex items-center gap-1 ml-[18px]">
-                                <div class="size-[6px] bg-orange rounded-full"></div>
-                                <div class="text-8">
-                                    Late
+                            <div class="w-1/5 flex items-center relative">
+                                <template v-if="item.attendance?.clock_in?.time">
+                                    <div :class="item.attendance?.clock_in?.status === 'late' ? 'text-orange' : ''">
+                                        {{ getClockInTime(item.attendance?.clock_in?.time) }}
+                                    </div>
+                                    <div class="flex items-center relative mx-2 flex-1">
+                                        <div class="border-t border-gray-200 w-full"></div>
+                                        <div v-if="item.attendance?.clock_in?.time && item.attendance?.clock_out?.time"
+                                            class="absolute left-1/2 -translate-x-1/2 bg-white px-2 text-10 font-medium text-gray-300 text-center whitespace-nowrap">
+                                            {{ calculateWorkDuration(item.attendance.clock_in.time,
+                                            item.attendance.clock_out.time) }}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        {{ getClockInTime(item.attendance?.clock_out?.time) }}
+                                    </div>
+                                    <div v-if="item?.attendance?.clock_in?.status === 'late'"
+                                        class="flex items-center gap-1 ml-[18px]">
+                                        <div class="size-[6px] bg-orange rounded-full"></div>
+                                        <div class="text-8">
+                                            Late
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="w-1/5 center text-center">
+                                <div v-if="item.attendance?.clock_in?.type === 'wfo'"
+                                    class="w-[89px] py-1 rounded-full bg-teal text-white">
+                                    On Site
+                                </div>
+                                <div v-else-if="item.attendance?.clock_in?.type === 'wfh'"
+                                    class="w-[89px] py-1 rounded-full bg-purple text-white">
+                                    Remote
+                                </div>
+                                <div v-else-if="!item.attendance.clock_in && item.time_off"
+                                    class="w-[89px] py-1 rounded-full bg-black text-white !opacity-100">
+                                    {{ formatTimeOffType(item.time_off.type) }}
+                                </div>
+                                <div v-else-if="!item.attendance.clock_in"
+                                    class="w-[89px] py-1 rounded-full bg-gray-100 text-gray-500">
+                                    Not Attend
                                 </div>
                             </div>
-                        </template>
-                    </div>
-
-                    <div class="w-1/6 center text-center">
-                        <div v-if="item.attendance?.clock_in?.type === 'wfo'"
-                            class="w-[89px] py-1 rounded-full bg-teal text-white">
-                            On Site
                         </div>
-                        <div v-else-if="item.attendance?.clock_in?.type === 'wfh'"
-                            class="w-[89px] py-1 rounded-full bg-purple text-white">
-                            Remote
-                        </div>
-                        <div v-else-if="!item.attendance.clock_in && item.time_off"
-                            class="w-[89px] py-1 rounded-full bg-black text-white">
-                            {{ formatTimeOffType(item.time_off.type) }}
-                        </div>
-                        <div v-else-if="!item.attendance.clock_in"
-                            class="w-[89px] py-1 rounded-full bg-gray-100 text-gray-500">
-                            Not Attend
-                        </div>
-                    </div>
+                    </template>
                 </div>
-            </template>
-            <div v-else class="text-center py-6 text-gray-400 text-14">
-                No attendance data available
             </div>
         </div>
         <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchAttendanceDashboard" />
@@ -286,7 +292,7 @@ const organizationId = computed(() => {
 });
 
 const getCurrentTime = computed(() =>
-    currentTime.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    currentTime.value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 );
 
 const getRemainingTime = computed(() => {
@@ -426,17 +432,24 @@ const closeModal = () => {
     selectedEmployee.value = null
 }
 
+const formatDateLocal = (date) => {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
 const fetchAttendanceDashboard = async (page = 1) => {
     try {
         const response = await dashboardService.getAttendanceDashboard(
             organizationId.value,
             page,
             pageSize.value,
-            date.value
+            formatDateLocal(date.value)
         )
 
         if (response.success) {
-            console.log(response.data)
             dashboard.value = response.data.data
             totalPages.value = response.data.data.paging.total_pages
             currentPage.value = response.data.data.paging.page
@@ -472,7 +485,6 @@ const handleSaveAttendance = async (formData) => {
         if (response.success) {
             await fetchAttendanceDashboard();
             closeModal();
-            console.log('Attendance updated successfully');
         } else {
             console.error('Failed to update attendance:', response.message);
         }
@@ -517,13 +529,49 @@ definePageMeta({
 </script>
 
 <style scoped>
-:deep(.dp__input) {
-    border: 0px !important;
-    padding: 16px 0px 16px 24px;
-    text-align: center;
+:deep(.dp__input_wrap) {
+    display: flex !important;
+    align-items: center !important;
+    flex-direction: row-reverse !important;
+    padding: 16px 14px !important;
+    border-radius: 8px !important;
+    width: fit-content !important;
+    position: static !important;
 }
 
 :deep(.dp__input_icons) {
-    padding: 6px 12px;
+    order: -1 !important;
+    position: static !important;
+    display: flex !important;
+    margin-right: 8px !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+}
+
+:deep(.dp__input_icon) {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+}
+
+:deep(.dp__input) {
+    min-width: 200px !important;
+    max-width: 100% !important;
+    text-align: center !important;
+    border: none !important;
+    outline: none !important;
+    padding: 0 !important;
+    margin-left: 10px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    font-family: 'Radio Canada' !important;
+    width: fit-content !important;
 }
 </style>

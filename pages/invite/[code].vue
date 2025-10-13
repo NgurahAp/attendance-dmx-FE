@@ -125,7 +125,6 @@ const fetchInvitation = async () => {
     const response = await organizationService.getInvitation(invitationCode.value);
 
     if (response.success) {
-      console.log(response.data)
       const organization = response.data.data.organization
       localStorage.setItem('organization-data', JSON.stringify(organization));
       invitation.value = response.data;
