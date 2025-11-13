@@ -153,7 +153,7 @@ const closeModal = () => {
 
 const getDocumentUrl = (doc) => {
     if (!doc) return null
-    const baseHost = 'uploads'
+    const baseHost = 'https://dreampeople.id/uploads'
     return `${baseHost}/${doc}`
 }
 

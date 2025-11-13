@@ -130,7 +130,7 @@ const organizationId = computed(() => {
 });
 
 const organizationInfo = computed(() => {
-    const baseHost = 'uploads'
+    const baseHost = 'https://dreampeople.id/uploads'
     return {
         logoUrl: orgData.value?.logo
             ? `${baseHost}/${orgData.value.logo}`

@@ -66,7 +66,7 @@ onMounted(() => {
 })
 
 const orgLogo = computed(() => {
-    const baseHost = 'uploads'
+    const baseHost = 'https://dreampeople.id/uploads'
     return orgData.value?.logo
         ? `${baseHost}/${orgData.value.logo}`
         : ''

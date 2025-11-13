@@ -89,7 +89,7 @@ const organizationLogoUrl = computed(() => {
   if (!invitation.value?.data?.organization?.logo) {
     return '/public/logo.jpeg'; // fallback to default logo
   }
-  const baseHost = 'uploads'
+  const baseHost = 'https://dreampeople.id/uploads'
   return `${baseHost}/${invitation.value.data.organization.logo}`;
 });
 
