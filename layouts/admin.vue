@@ -66,9 +66,9 @@ onMounted(() => {
 })
 
 const orgLogo = computed(() => {
-    const baseHost = config.public.apiBase.replace(/\/api$/, '')
+    const baseHost = config.public.apiAssetsUrl
     return orgData.value?.logo
-        ? `${baseHost}/uploads/${orgData.value.logo}`
+        ? `${baseHost}/${orgData.value.logo}`
         : ''
 })
 

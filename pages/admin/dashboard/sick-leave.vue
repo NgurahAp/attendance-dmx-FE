@@ -153,8 +153,8 @@ const closeModal = () => {
 
 const getDocumentUrl = (doc) => {
     if (!doc) return null
-    const baseHost = config.public.apiBase.replace(/\/api$/, '')
-    return `${baseHost}/uploads/${doc}`
+    const baseHost = config.public.apiAssetsUrl
+    return `${baseHost}/${doc}`
 }
 
 const formatRangeDates = (dates, withWeekday = true) => {

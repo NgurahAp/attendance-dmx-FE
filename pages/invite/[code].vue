@@ -89,8 +89,8 @@ const organizationLogoUrl = computed(() => {
   if (!invitation.value?.data?.organization?.logo) {
     return '/public/logo.jpeg'; // fallback to default logo
   }
-  const baseHost = config.public.apiBase.replace(/\/api$/, '')
-  return `${baseHost}/uploads/${invitation.value.data.organization.logo}`;
+  const baseHost = config.public.apiAssetsUrl
+  return `${baseHost}/${invitation.value.data.organization.logo}`;
 });
 
 const timeRemaining = computed(() => {

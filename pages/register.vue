@@ -62,8 +62,8 @@ const organizationLogoUrl = computed(() => {
     if (!orgData.value) {
         return '/public/logo.jpeg'; // fallback to default logo
     }
-    const baseHost = config.public.apiBase.replace(/\/api$/, '')
-    return `${baseHost}/uploads/${orgData.value.logo}`;
+    const baseHost = config.public.apiAssetsUrl
+    return `${baseHost}/${orgData.value.logo}`;
 });
 
 const { handleSubmit } = useForm({
