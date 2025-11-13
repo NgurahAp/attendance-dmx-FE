@@ -32,6 +32,14 @@ export default defineNuxtConfig({
     vite: {
         server: {
             allowedHosts: ['dreampeople.id']
-        }
-    }
+        },
+    },
+    nitro: {
+        devProxy: {
+            '/uploads': {
+                target: 'http://13.215.127.11:5005',
+                changeOrigin: true,
+            },
+        },
+    },
 });

@@ -203,7 +203,7 @@ const formatRangeDates = (dates, withWeekday = true) => {
 
 const getDocumentUrl = (doc) => {
     if (!doc) return null
-    const baseHost = config.public.apiAssetsUrl
+    const baseHost = 'uploads'
     return `${baseHost}/${doc}`
 }
 

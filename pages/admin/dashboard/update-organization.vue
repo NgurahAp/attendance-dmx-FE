@@ -130,7 +130,7 @@ const organizationId = computed(() => {
 });
 
 const organizationInfo = computed(() => {
-    const baseHost = config.public.apiAssetsUrl
+    const baseHost = 'uploads'
     return {
         logoUrl: orgData.value?.logo
             ? `${baseHost}/${orgData.value.logo}`

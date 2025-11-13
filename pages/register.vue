@@ -62,7 +62,7 @@ const organizationLogoUrl = computed(() => {
     if (!orgData.value) {
         return '/public/logo.jpeg'; // fallback to default logo
     }
-    const baseHost = config.public.apiAssetsUrl
+    const baseHost = 'uploads'
     return `${baseHost}/${orgData.value.logo}`;
 });
 
