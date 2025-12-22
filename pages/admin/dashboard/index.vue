@@ -171,8 +171,8 @@
                         </NuxtLink>
                     </div>
                     <template v-if="dashboard.todays_off.total === 0">
-                        <div class="text-14 font-medium text-center">
-                            There are no time off requests at the moment.
+                        <div class="text-14 font-medium text-center text-gray-300">
+                            Today's off is empty
                         </div>
                     </template>
                     <template v-else>

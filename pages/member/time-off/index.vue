@@ -95,9 +95,12 @@
         </div>
         
         <div class="fixed bottom-[130px] w-[342px] mx-auto">
-            <NuxtLink to="/member/time-off/request" class="mobile-btn-second">
+            <NuxtLink to="/member/time-off/request" class="mobile-btn-second" v-if="dashboard.off_balance > 0">
                 Request Time Off
             </NuxtLink>
+            <div class="mobile-btn-second opacity-50 cursor-not-allowed" v-else>
+                No Available Off Balance
+            </div>
         </div>
     </div>
 

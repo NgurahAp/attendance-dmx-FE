@@ -4,10 +4,26 @@
             class="flex fixed z-10 top-0 left-0 w-full h-full bg-[rgba(0,0,0,0.5)] transition-opacity duration-200 ease-[ease] [&.modal-enter-from]:opacity-0 [&.modal-leave-to]:opacity-0">
             <div @click.stop
                 class="w-[496px] m-auto rounded-3xl bg-white transition-all duration-200 ease-[ease] p-12 modal-container [.modal-enter-from_&]:scale-110 [.modal-leave-to_&]:scale-110">
-                <div class="text-24 font-semibold mb-8">
-                    Edit Time Off
+                <div class="flex mb-8">
+                    <div class="text-24 font-semibold">
+                        {{ employee.status == 'pending' ? 'Edit Time Off' : 'Time Off Detail' }}
+                    </div>
+                    <div class="text-center ml-auto">
+                        <div v-if="employee.status === 'pending'"
+                            class="w-[89px] py-1 rounded-full text-gray-300 bg-gray-75">
+                            Pending
+                        </div>
+                        <div v-if="employee.status === 'approved'"
+                            class="w-[89px] py-1 rounded-full text-white bg-teal">
+                            Approved
+                        </div>
+                        <div v-if="employee.status === 'rejected'"
+                            class="w-[89px] py-1 rounded-full text-white bg-black">
+                            Rejected
+                        </div>
+                    </div>
                 </div>
-                <div class="w-full flex items-center p-6 mb-8 border border-gray-100 rounded-2xl text-14">
+                <div class="w-full flex items-center p-6 mb-6 border border-gray-100 rounded-2xl text-14">
                     <UserAvatar 
                         :first-name="employee.organization_member.user.userDetails.first_name" 
                         :last-name="employee.organization_member.user.userDetails.last_name"
@@ -26,7 +42,42 @@
                         {{ employee.organization_member.position || 'N/A' }}
                     </div>
                 </div>
-                <div>
+                <div class="text-10 font-medium text-gray-300">
+                    Note
+                </div>
+                <div class="text-12 mb-6">
+                    {{ employee.note }}
+                </div>
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <div class="text-10 font-medium text-gray-300">
+                            Requested
+                        </div>
+                        <div class="text-12">
+                            {{ formatRangeDates(employee.created_at, false) }}
+                        </div>
+                    </div>
+                    <div v-if="employee.status !== 'pending'">
+                        <div class="text-10 font-medium text-gray-300 capitalize">
+                            {{ employee.status }}
+                        </div>
+                        <div class="text-12">
+                            {{ formatRangeDates(employee.updated_at, false) }}
+                        </div>
+                    </div>
+                    <div class="flex gap-2 self-end" v-if="employee.status !== 'pending'">
+                        <UserAvatar
+                            :first-name="employee.time_off_logs[0].creator.userDetails.first_name"
+                            :last-name="employee.time_off_logs[0].creator.userDetails.last_name"
+                            :size="'size-4 text-8'"    
+                        />
+                        <div class="text-12">
+                            {{ employee.time_off_logs[0].creator.userDetails.first_name }} {{
+                                employee.time_off_logs[0].creator.userDetails.last_name }}
+                        </div>
+                    </div>
+                </div>
+                <div v-if="employee.status == 'pending'">
                     <button type="button" :disabled="isProcessing" class="desktop-btn-main w-full mb-4"
                         @click="handleApproveTimeOff">
                         {{ isProcessing ? 'Processing...' : 'Accept Time Off' }}
@@ -47,8 +98,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="text-blue text-14 font-medium text-center cursor-pointer mt-6" @click="closeModal">
-                    Cancel Edit
+                <div class="text-blue text-14 font-medium text-center cursor-pointer mt-12" @click="closeModal">
+                    {{ employee.status == 'pending' ? 'Cancel Edit' : 'Close' }}
                 </div>
             </div>
         </div>
@@ -89,6 +140,26 @@ const toggleReject = () => {
         return reason.value = ''
     }
 }
+
+const formatRangeDates = (dates, withWeekday = true) => {
+    const options = { day: '2-digit', month: 'long', year: 'numeric' };
+    if (withWeekday) options.weekday = 'short';
+
+    if (!dates || dates.length === 0) return '-';
+
+    if (typeof dates === 'string') {
+        dates = [dates];
+    }
+
+    if (dates.length === 1) {
+        const dateObj = new Date(dates[0]);
+        return dateObj.toLocaleDateString('en-GB', options);
+    }
+
+    const startDate = new Date(dates[0]);
+    const endDate = new Date(dates[dates.length - 1]);
+    return `${startDate.toLocaleDateString('en-GB', options)} to ${endDate.toLocaleDateString('en-GB', options)}`;
+};
 
 const handleApproveTimeOff = async () => {
     await handleAction('approved')

@@ -230,17 +230,6 @@ const onSubmitOrganization = handleSubmit(async (formValues) => {
 })
 
 onMounted(() => {
-    const stored = localStorage.getItem('organization-data')
-    if (!stored) {
-        console.warn('No organization data found in localStorage')
-        navigateTo('/admin')
-        return
-    }
-    try {
-        orgData.value = JSON.parse(stored)
-    } catch (error) {
-        console.error('Failed to parse organization data:', error)
-    }
     fetchOrganizationData()
 })
 

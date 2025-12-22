@@ -80,8 +80,9 @@
                     </div>
                 </div>
             </div>
-            <div class="mb-6">
+            <div class="mb-6 flex">
                 <DropdownSortFilter id="filter" type="filter" v-model="selectedFilter" />
+                <button type="submit" class="desktop-btn-main w-full sm:w-fit px-6 text-sm !h-10 ml-auto" @click="openModal">Add Time Off</button>
             </div>
             <div class="border border-gray-100 rounded-2xl py-6 mb-6">
                 <div class="overflow-x-auto 2xl:overflow-visible">
@@ -157,6 +158,7 @@
             </div>
             <Pagination :current-page="currentPage" :total-pages="totalPages" @change-page="fetchDetailTimeOff" />
         </div>
+        <ModalAddTimeOff :user="dashboard?.user" :organization-id="organizationId" :show="showModal" @close="closeModal" @updated="fetchDetailTimeOff" />
     </template>
 </template>
 
@@ -178,6 +180,7 @@ const selectedFilter = ref(null)
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(1)
+const showModal = ref(false)
 
 const organizationId = computed(() => orgData.value?.id)
 
@@ -231,6 +234,14 @@ const fetchDetailTimeOff = async (page = 1) => {
         status.value = 'error'
         message.value = error.message || 'An error occurred while loading the dashboard'
     }
+}
+
+const openModal = (employee) => {
+    showModal.value = true
+}
+
+const closeModal = () => {
+    showModal.value = false
 }
 
 onMounted(() => {

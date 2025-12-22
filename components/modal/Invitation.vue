@@ -32,18 +32,17 @@
                             </div>
                             <div class="w-1/12"></div>
                         </div>
-                        <div v-for="(item, index) in members" :key="index"
-                            class="flex items-center gap-5 pl-5 py-3 border-t border-t-gray-75">
-                            <div class="flex flex-col w-4/12 h-16">
+                        <div v-for="(item, index) in members" :key="index" class="flex items-center gap-5 pl-5 py-3 border-t border-t-gray-75">
+                            <div class="flex flex-col w-4/12">
                                 <InputText :name="`members[${index}].email`" type="text" classes="input w-full h-[42px] px-4" />
                             </div>
-                            <div class="flex flex-col w-4/12 h-16">
+                            <div class="flex flex-col w-4/12">
                                 <InputText :name="`members[${index}].fullname`" type="text" classes="input w-full h-[42px] px-4" />
                             </div>
-                            <div class="flex flex-col w-3/12 h-16">
+                            <div class="flex flex-col w-3/12">
                                 <InputText :name="`members[${index}].position`" type="text" classes="input w-full h-[42px] px-4" />
                             </div>
-                            <div class="w-1/12 h-16">
+                            <div class="w-1/12">
                                 <template v-if="index > 0">
                                     <div @click="deleteMember"
                                         class="center cursor-pointer border rounded-lg size-[42px]">

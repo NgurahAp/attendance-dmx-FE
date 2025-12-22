@@ -116,7 +116,7 @@
                                     </div>
                                     <div v-if="item.status === 'approved'"
                                         class="w-[89px] py-1 rounded-full text-white bg-teal">
-                                        Accepted
+                                        Approved
                                     </div>
                                     <div v-if="item.status === 'rejected'"
                                         class="w-[89px] py-1 rounded-full text-white bg-black">

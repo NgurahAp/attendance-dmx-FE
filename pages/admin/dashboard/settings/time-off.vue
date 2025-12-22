@@ -60,7 +60,7 @@
             <button type="submit" :disabled="isSubmittingTimeOff"
                 :class="{ 'opacity-50 cursor-not-allowed': isSubmittingTimeOff }"
                 class="desktop-btn-main w-fit px-6 mt-4 mx-auto">
-                {{ isSubmittingTimeOff ? 'Processing...' : 'Create Time Off Policies' }}
+                {{ isSubmittingTimeOff ? 'Processing...' : 'Update Time Off Policies' }}
             </button>
         </form>
     </div>
@@ -74,9 +74,11 @@
 
 <script setup>
 import { useForm } from 'vee-validate';
+import { useOrganizationService } from '~/service/organizationService'
 import { useTimeOffService } from '~/service/timeoffService';
 import * as yup from 'yup'
 
+const organizationService = useOrganizationService()
 const timeoffService = useTimeOffService()
 
 const toast = useToast()
@@ -91,18 +93,70 @@ const isSubmittingTimeOff = ref(false)
 
 const organizationId = computed(() => orgData.value?.id)
 
-const { handleSubmit } = useForm({
+const { handleSubmit, values, setValues } = useForm({
     validationSchema: yup.object({
         type: yup.string().nullable(),
         annual_quota: yup.number().nullable(),
         carry_over_days: yup.number().nullable(),
-    }),
-    initialValues: {
-        type: 'sick_leave',
-        annual_quota: 0,
-        carry_over_days: 0,
-    },
+    })
 })
+
+const fetchOrganizationData = async () => {
+    try {
+        const response = await organizationService.getOrganization(1, 1)
+        if (response.success) {
+            const orgs = response.data.data.data.organizations
+            if (!orgs || orgs.length === 0) {
+                status.value = 'error'
+                message.value = 'No organizations found'
+                return
+            }
+            const org = orgs[0]
+            orgData.value = org
+
+            var timeOffPolicies = org.organization_time_off_policies.find(
+                (policy) => policy.type === 'paid_leave'
+            )
+
+            setValues({
+                type: 'paid_leave',
+                annual_quota: timeOffPolicies.annual_quota,
+                carry_over_days: timeOffPolicies.carry_over_days,
+            })
+
+            status.value = 'success'
+        } else {
+            status.value = 'error'
+            message.value = response.message || 'Failed to load organization'
+        }
+    } catch (error) {
+        status.value = 'error'
+        message.value = error.message || 'Error loading organization'
+        orgData.value = null
+    }
+}
+
+const type = computed(() => {
+    return values.type
+})
+
+watch(
+    type,
+    () => {
+        if(orgData.value) {
+            var timeOffPolicies = orgData.value.organization_time_off_policies.find(
+                (policy) => policy.type === type.value
+            )
+
+            setValues({
+                type: type.value,
+                annual_quota: timeOffPolicies.annual_quota,
+                carry_over_days: timeOffPolicies.carry_over_days,
+            })
+        }
+    },
+    { deep: true }
+)
 
 const onSubmitTimeOff = handleSubmit(async (formValues) => {
     try {
@@ -142,19 +196,7 @@ const onSubmitTimeOff = handleSubmit(async (formValues) => {
 })
 
 onMounted(() => {
-    const stored = localStorage.getItem('organization-data')
-    if (!stored) {
-        console.warn('No organization data found in localStorage')
-        navigateTo('/admin')
-        return
-    }
-    try {
-        orgData.value = JSON.parse(stored)
-        status.value = 'success'
-    } catch (error) {
-        console.error('Failed to parse organization data:', error)
-        status.value = 'error'
-    }
+    fetchOrganizationData()
 })
 
 definePageMeta({
