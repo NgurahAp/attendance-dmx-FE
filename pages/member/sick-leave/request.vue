@@ -130,14 +130,7 @@ const dashboard = ref(null);
 const validationSchema = yup.object({
     date: yup
         .mixed()
-        .required('Please select a date')
-        .test('future-date', 'Please select a future date', function(value) {
-            if (!value) return false;
-            const selectedDate = new Date(value);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            return selectedDate >= today;
-        }),
+        .required('Please select a date'),
     note: yup
         .string()
         .required('Please provide a reason for your time off')
